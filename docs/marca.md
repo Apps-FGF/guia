@@ -1,0 +1,33 @@
+# Marca
+
+Fonte: kit "G. LAB — Branding" (arquivos do projeto). Resumo do que vale para o G•uia:
+
+## Cores
+
+| Token | Valor | Uso no app |
+| --- | --- | --- |
+| `guia` | `#A82C3C` | Rubi cheio: botões principais (texto branco), ponto do ícone. Só em áreas de 24px ou mais |
+| `guia-text` | `#E0606C` | Rubi clareado: textos, links, ícones e a aba ativa no fundo escuro (contraste 4.5:1) |
+| `bg` | `#0B0B0C` | Fundo |
+| `surface` / `surface-raised` | `#141416` / `#1C1C1E` | Cartões / grafite (fundo do ícone) |
+| `ink` | `#FFFFFF` | Texto e o G |
+| `muted` | `#8E8E93` | Texto secundário |
+
+No `styles.css`: `--accent` = `guia-text` e `--accent-2` = `guia`.
+
+Regras: a marca é neutra primeiro (o Rubi só nos acentos); tema escuro é o padrão; nunca misturar a cor de outro app na mesma tela.
+
+## O G e o ícone
+
+- O G é sempre branco no escuro (grafite no claro). **Nunca na cor do app.**
+- Ícone: fundo grafite, G branco e o ponto vira um círculo Rubi com um check grafite (a tarefa concluída). Arquivo-fonte em `icons/icon.svg`; os PNGs (180, 192, 512 e maskable) saem dele.
+
+## Wordmark
+
+`G•uia` em Jost Medium, tracking -0,01em, e só o `•` leva cor (`guia-text`). No HTML: `G<span class="simbolo">•</span>uia`. O `•` da Jost é pequeno, então o CSS aumenta (1.35em) e centraliza na altura do x.
+
+Assinatura: wordmark + filete vertical + "G./LAB" em `muted` (login e Perfil).
+
+## Tipografia
+
+Só Jost: 500 para marca e títulos, 400 para texto. Rótulos em caixa alta com tracking. Os arquivos ficam em `fonts/` (sem depender do Google Fonts).

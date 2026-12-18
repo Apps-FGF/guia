@@ -1,0 +1,41 @@
+# Arquitetura
+
+Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` são exatamente o que o GitHub Pages publica.
+
+## Arquivos
+
+| Arquivo | O que é |
+| --- | --- |
+| `index.html` | Telas (entrar, boas-vindas, Início, Perfil), folha que sobe de baixo e os ícones em `<symbol>` |
+| `app.js` | Toda a lógica: login, sincronização com o Drive, telas, backup |
+| `styles.css` | Tema escuro da família com o Rubi do G•uia |
+| `config.js` | ID do cliente Google (`window.GUIA_CONFIG`) |
+| `sw.js` | Service worker (offline). O nome do `CACHE` muda a cada versão |
+| `manifest.webmanifest`, `icons/`, `fonts/` | Instalação na tela de início, ícone e fonte Jost |
+| `privacidade.html`, `termos.html` | Páginas exigidas pela tela de consentimento do Google |
+| `docs/` | Esta documentação |
+
+## Como o `app.js` é organizado
+
+Um único bloco `(function () { ... })()`, dividido por comentários `// ---------- Seção ----------`:
+
+1. **Estrutura da planilha:** `TABELAS` (abas e colunas) e `CHAVES` (nome da lista no aparelho).
+2. **Utilidades:** datas, ids, `guardar` (localStorage com JSON), `avisar`.
+3. **Sessão:** `{ modo: 'google' }` ou `{ modo: 'local', id }`.
+4. **Dados no aparelho:** `estado` com uma lista por aba e a `fila` de pendências. `registrar(tabela, item)` grava e põe na fila; `remover(tabela, id)` apaga.
+5. **Google:** login por redirecionamento (token no `#` do endereço), criação da planilha "Guia - dados", envio da fila e download de tudo.
+6. **Telas:** `SECOES` define título, ícone e tela pai; `irPara(nome)` troca de tela; `desenhar()` redesenha a tela atual.
+7. **Perfil, backup, modo sem conta, troca de acesso, boas-vindas e início.**
+
+## Como os dados andam
+
+- Cada item é uma linha da aba, identificada pelo `id`. `registrar` acrescenta a linha; `remover` apaga a linha da planilha; editar = apagar e incluir de novo com o mesmo `id` (`substituirVarios`).
+- No modo Google, cada mudança entra na `fila`. Sem internet, a fila espera; ao voltar, `sincronizar()` envia a fila e baixa tudo de novo da planilha.
+- No modo sem conta não há fila: o `estado` inteiro fica no localStorage.
+
+## Como criar um módulo (ex.: Lembretes na 0.2.0)
+
+1. Adicione a aba em `TABELAS` e em `CHAVES` (e em `NUMEROS`/`TEXTOS`, se tiver colunas de número). O app cria a aba nas planilhas que já existem na próxima sincronização.
+2. Crie o bloco da tela em `index.html` (`<div data-secao="...">`) e, se for uma aba do menu, o botão em `<nav>`.
+3. Registre a tela em `SECOES` e chame o desenho dela em `desenhar()`.
+4. Documente a aba em [dados.md](dados.md) e a versão no [CHANGELOG](../CHANGELOG.md).
