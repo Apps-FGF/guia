@@ -26,6 +26,8 @@
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor"/></symbol>
   <symbol id="i-lembrete" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2" fill="currentColor"/><circle cx="6" cy="12" r="2" fill="currentColor"/><circle cx="6" cy="17" r="2" fill="currentColor"/><path d="M11 7h9M11 12h9M11 17h9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m8.2 12.2 2.6 2.6 5-5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tarefa" viewBox="0 0 24 24"><path d="M19.5 9A8 8 0 0 0 5.2 7.2M4.5 15a8 8 0 0 0 14.3 1.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M5 3.5v4h4M19 20.5v-4h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
   <symbol id="i-celular" viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M10.5 17.8h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
 </svg>
@@ -86,8 +88,9 @@
       <p class="muted">O G•uia guarda seus lembretes e mostra o que precisa ser feito em cada dia.</p>
     </div>
     <div class="card lista-modulos">
-      <div class="modulo"><svg><use href="#i-lembrete"/></svg><div class="mod-txt"><b>Lembretes</b><small>Anote o que precisa fazer, com data e hora.</small></div></div>
-      <div class="modulo"><svg><use href="#i-check"/></svg><div class="mod-txt"><b>Concluídos</b><small>Marque o que já fez e acompanhe o que falta.</small></div></div>
+      <div class="modulo"><svg><use href="#i-lembrete"/></svg><div class="mod-txt"><b>Lembretes</b><small>O que precisa fazer uma vez, com data e hora se quiser.</small></div></div>
+      <div class="modulo"><svg><use href="#i-tarefa"/></svg><div class="mod-txt"><b>Tarefas</b><small>O que se repete: todo dia, em dias da semana ou num dia do mês.</small></div></div>
+      <div class="modulo"><svg><use href="#i-check"/></svg><div class="mod-txt"><b>Hoje</b><small>Marque o que fez. O que passar do dia aparece como não cumprido.</small></div></div>
     </div>
     <button class="primario largo" type="button" id="bv-continuar">Começar</button>
     <button class="link centro-bloco" type="button" id="bv-acesso">Mudar a forma de entrar</button>
@@ -99,6 +102,7 @@
   <nav class="menu" aria-label="Menu">
     <div class="menu-marca"><svg class="logo"><use href="#i-logo"/></svg> <span class="wordmark">G<span class="simbolo">•</span>uia</span></div>
     <button data-ir="home" aria-label="Início"><svg><use href="#i-home"/></svg><span>Início</span></button>
+    <button data-ir="tarefas" aria-label="Tarefas"><svg><use href="#i-tarefa"/></svg><span>Tarefas</span></button>
     <button data-ir="perfil" aria-label="Perfil"><svg><use href="#i-perfil"/></svg><span>Perfil</span></button>
     <div class="menu-status" id="menu-status" role="status" aria-live="polite"></div>
   </nav>
@@ -116,12 +120,31 @@
 
   <!-- ===== Início ===== -->
   <div data-secao="home" class="escondido">
-    <div class="rotulo">Hoje</div>
-    <section class="card vazio">
+    <div class="form-botoes">
+      <button class="cinza com-icone" type="button" id="h-lembrete"><svg><use href="#i-mais"/></svg>Lembrete</button>
+      <button class="primario com-icone" type="button" id="h-tarefa"><svg><use href="#i-mais"/></svg>Tarefa</button>
+    </div>
+    <div id="h-listas"></div>
+    <section class="card vazio escondido" id="h-vazio">
       <svg class="ic-grande"><use href="#i-lembrete"/></svg>
-      <b>Seus lembretes vão aparecer aqui</b>
-      <p class="muted pequeno">Criar, concluir e organizar lembretes chega na próxima versão.</p>
+      <b>Nada por aqui ainda</b>
+      <p class="muted pequeno">Crie um lembrete para algo que acontece uma vez, ou uma tarefa para o que se repete.</p>
     </section>
+    <button class="link centro-bloco" type="button" data-ir="concluidos">Ver lembretes concluídos</button>
+  </div>
+
+  <!-- ===== Tarefas (as que se repetem) ===== -->
+  <div data-secao="tarefas" class="escondido">
+    <button class="primario largo com-icone" type="button" id="t-nova"><svg><use href="#i-mais"/></svg>Nova tarefa</button>
+    <div class="rotulo" id="t-rotulo">Suas tarefas</div>
+    <section class="card card-lista"><ul id="t-lista"></ul></section>
+    <p class="muted pequeno legenda">As tarefas aparecem no Início nos dias marcados. Pausar uma tarefa tira ela do Início sem apagar.</p>
+  </div>
+
+  <!-- ===== Lembretes concluídos ===== -->
+  <div data-secao="concluidos" class="escondido">
+    <section class="card card-lista"><ul id="c-lista"></ul></section>
+    <p class="muted pequeno legenda">Toque no círculo para desfazer. Aparecem os 50 mais recentes.</p>
   </div>
 
   <!-- ===== Perfil ===== -->

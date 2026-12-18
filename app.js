@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  const VERSAO = '0.1.0';
+  const VERSAO = '0.2.0';
 
   // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -29,13 +29,20 @@
   // ---------- Estrutura da planilha ----------
   const NOME_PLANILHA = 'Guia - dados';
   const TABELAS = {
+    // lembrete: acontece uma vez. dia (AAAA-MM-DD) e hora (HH:MM) opcionais; feito_em vazio = pendente
+    Lembretes: ['id', 'titulo', 'dia', 'hora', 'obs', 'feito_em', 'registrado_em'],
+    // tarefa que se repete. frequencia = diaria | semanal | mensal; dias_semana = "1,4" (0 = domingo); dia_mes = 1 a 31;
+    // inicio = primeiro dia que conta (antes dele não há "não cumprida"); ativa = sim | nao (pausada)
+    Tarefas: ['id', 'titulo', 'frequencia', 'dias_semana', 'dia_mes', 'hora', 'obs', 'inicio', 'ativa', 'registrado_em'],
+    // tarefa feita num dia. id = tarefa_id@dia (o mesmo dia não conta duas vezes)
+    Conclusoes: ['id', 'tarefa_id', 'dia', 'registrado_em'],
     // escolhas da pessoa (chave/valor; vale a linha mais recente de cada chave)
     Preferencias: ['id', 'chave', 'valor', 'registrado_em'],
   };
   // nome da lista no aparelho para cada aba
-  const CHAVES = { Preferencias: 'prefs' };
-  const NUMEROS = {}; // colunas que são número
-  const TEXTOS = {};  // números que precisam continuar texto (zeros à esquerda)
+  const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Preferencias: 'prefs' };
+  const NUMEROS = { Tarefas: ['dia_mes'] }; // colunas que são número
+  const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio'], Conclusoes: ['dia'] }; // continuam texto
 
   const cfg = window.GUIA_CONFIG || {};
   const temGoogle = !!cfg.googleClientId; // sem ID do Google, só existe a opção "sem conta"
@@ -408,7 +415,9 @@
   // nome: [título, ícone, tela pai (para o botão voltar), bloco da página]
   const SECOES = {
     home: ['Guia', 'logo'],
+    tarefas: ['Tarefas', 'tarefa'],
     perfil: ['Perfil', 'perfil'],
+    concluidos: ['Concluídos', 'check', 'home'],
   };
   // aba do menu que fica acesa em cada tela
   const MENU_DE = (n) => (SECOES[n][2] ? MENU_DE(SECOES[n][2]) : n);
@@ -482,6 +491,290 @@
       box.appendChild(b);
     });
     return box;
+  }
+
+  // ---------- Lembretes e tarefas ----------
+  // Lembrete: acontece uma vez (data e hora opcionais). Concluir = gravar feito_em.
+  // Tarefa: se repete (diária, semanal em dias da semana, mensal num dia do mês). Concluir vale só para aquele dia
+  //   e vira uma linha em Conclusoes (id = tarefa_id@dia). Ocorrência que passa do dia sem conclusão = "não cumprida".
+  const HORA_PADRAO = '08:00';
+  const DIAS_NAO_CUMPRIDAS = 7; // quantos dias para trás o Início mostra tarefas não cumpridas
+  const DIAS_PROXIMOS = 7;      // quantos dias para frente o Início mostra as tarefas
+  const SEMANA = [['0', 'dom'], ['1', 'seg'], ['2', 'ter'], ['3', 'qua'], ['4', 'qui'], ['5', 'sex'], ['6', 'sáb']];
+  const FREQUENCIAS = [['diaria', 'Diária'], ['semanal', 'Semanal'], ['mensal', 'Mensal']];
+  const dataDe = (s) => { const [a, m, d] = String(s).split('-').map(Number); return new Date(a, m - 1, d); };
+  const somaDias = (s, n) => { const d = dataDe(s); d.setDate(d.getDate() + n); return iso(d); };
+  const ehDia = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+  const ehHora = (s) => /^\d{2}:\d{2}$/.test(String(s || ''));
+  const ordenarTitulo = (a, b) => String(a.titulo).localeCompare(String(b.titulo), 'pt-BR');
+  function nomeDia(dia) {
+    const h = hoje();
+    if (dia === h) return 'Hoje';
+    if (dia === somaDias(h, 1)) return 'Amanhã';
+    if (dia === somaDias(h, -1)) return 'Ontem';
+    const n = NOMES_DIA[dataDe(dia).getDay()];
+    return n.charAt(0).toUpperCase() + n.slice(1) + ', ' + diaCurto(dia) + (dia.slice(0, 4) !== h.slice(0, 4) ? '/' + dia.slice(0, 4) : '');
+  }
+
+  function tarefaNoDia(t, dia) {
+    if (t.ativa === 'nao') return false;
+    if (ehDia(t.inicio) && dia < t.inicio) return false;
+    const d = dataDe(dia);
+    if (t.frequencia === 'diaria') return true;
+    if (t.frequencia === 'semanal') return String(t.dias_semana).split(',').includes(String(d.getDay()));
+    if (t.frequencia === 'mensal') {
+      const ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); // dia 31 em mês de 30 cai no último dia
+      return d.getDate() === Math.min(Number(t.dia_mes) || 1, ultimo);
+    }
+    return false;
+  }
+  function descreverTarefa(t) {
+    let f = 'Todo dia';
+    if (t.frequencia === 'semanal') {
+      const dias = String(t.dias_semana).split(',').filter(Boolean);
+      f = dias.length === 7 ? 'Todo dia' : 'Toda semana: ' + SEMANA.filter(([v]) => dias.includes(v)).map(([, n]) => n).join(', ');
+    } else if (t.frequencia === 'mensal') f = 'Todo mês, dia ' + t.dia_mes;
+    return [f, t.hora, t.ativa === 'nao' ? 'pausada' : ''].filter(Boolean).join(' · ');
+  }
+  const conclusaoDe = (t, dia) => estado.conclusoes.find((c) => c.tarefa_id === t.id && c.dia === dia);
+
+  function marcarTarefa(t, dia) {
+    const c = conclusaoDe(t, dia);
+    if (c) { remover('Conclusoes', c.id); salvou('Desmarcada'); return; }
+    registrar('Conclusoes', { id: t.id + '@' + dia, tarefa_id: t.id, dia, registrado_em: new Date().toISOString() });
+    salvou('Feito!');
+  }
+  function marcarLembrete(l) {
+    const feito = l.feito_em ? '' : new Date().toISOString();
+    substituirVarios('Lembretes', [Object.assign({}, l, { feito_em: feito, registrado_em: new Date().toISOString() })]);
+    salvou(feito ? 'Feito!' : 'Desmarcado');
+  }
+
+  // botões do formulário (Apagar + Salvar) e envio
+  function botoesForm(f, editar, aoApagar) {
+    const botoes = el('div', 'form-botoes espaco-cima');
+    if (editar) {
+      const apagar = el('button', 'cinza perigo', 'Apagar'); apagar.type = 'button'; apagar.onclick = aoApagar;
+      botoes.appendChild(apagar);
+    }
+    const ok = el('button', 'primario', editar ? 'Salvar' : 'Criar'); ok.type = 'submit'; botoes.appendChild(ok);
+    f.appendChild(botoes);
+  }
+
+  function abrirLembrete(item) {
+    const editar = !!item;
+    item = item || {};
+    abrirFolha(editar ? 'Editar lembrete' : 'Novo lembrete', (c) => {
+      const f = el('form', 'formulario'); f.noValidate = true;
+      const titulo = campo(f, 'O que lembrar', 'input', { maxlength: 80, placeholder: 'ex.: Levar o carro na revisão', required: '', autocomplete: 'off' }, item.titulo);
+      const duas = el('div', 'duas'); f.appendChild(duas);
+      const dia = campo(duas, 'Data (opcional)', 'input', { type: 'date' }, editar ? item.dia : hoje());
+      const hora = campo(duas, 'Hora (opcional)', 'input', { type: 'time' }, editar ? item.hora : HORA_PADRAO);
+      const obs = campo(f, 'Observação (opcional)', 'input', { maxlength: 160, autocomplete: 'off' }, item.obs);
+      f.appendChild(el('div', 'muted pequeno dica-campo', 'Sem data, o lembrete fica no grupo "Sem data" do Início.'));
+      botoesForm(f, editar, () => {
+        if (!confirm('Apagar o lembrete "' + item.titulo + '"?')) return;
+        remover('Lembretes', item.id); fecharFolha(); salvou('Lembrete apagado');
+      });
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        const t = titulo.value.trim().replace(/\s+/g, ' ');
+        if (!t) { avisar('Escreva o que lembrar'); titulo.focus(); return; }
+        const d = ehDia(dia.value) ? dia.value : '';
+        const novo = {
+          id: editar ? item.id : novoId(), titulo: t, dia: d, hora: d && ehHora(hora.value) ? hora.value : '',
+          obs: obs.value.trim(), feito_em: item.feito_em || '', registrado_em: new Date().toISOString(),
+        };
+        if (editar) substituirVarios('Lembretes', [novo]); else registrar('Lembretes', novo);
+        fecharFolha(); salvou(editar ? 'Lembrete salvo' : 'Lembrete criado');
+      };
+      c.appendChild(f);
+      if (!editar) setTimeout(() => titulo.focus(), 80);
+    });
+  }
+
+  function abrirTarefa(item) {
+    const editar = !!item;
+    item = item || {};
+    let freq = item.frequencia || 'diaria';
+    let dias = item.dias_semana ? String(item.dias_semana).split(',').filter(Boolean) : [String(new Date().getDay())];
+    abrirFolha(editar ? 'Editar tarefa' : 'Nova tarefa', (c) => {
+      const f = el('form', 'formulario'); f.noValidate = true;
+      const titulo = campo(f, 'Tarefa', 'input', { maxlength: 80, placeholder: 'ex.: Regar as plantas', required: '', autocomplete: 'off' }, item.titulo);
+      const seg = segmentado(FREQUENCIAS, freq, (v) => { freq = v; mostrarFreq(); });
+      seg.classList.add('tres'); f.appendChild(seg);
+      // semanal: um ou mais dias da semana
+      const boxSemana = el('div', 'campo-extra');
+      boxSemana.appendChild(el('span', 'rot-campo', 'Em quais dias'));
+      const esc = el('div', 'escolhas dias-semana');
+      SEMANA.forEach(([v, n]) => {
+        const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', String(dias.includes(v)));
+        b.onclick = () => {
+          dias = dias.includes(v) ? dias.filter((x) => x !== v) : dias.concat(v);
+          b.setAttribute('aria-pressed', String(dias.includes(v)));
+        };
+        esc.appendChild(b);
+      });
+      boxSemana.appendChild(esc); f.appendChild(boxSemana);
+      // mensal: dia do mês
+      const boxMes = el('div', 'campo-extra');
+      const diaMes = campo(boxMes, 'Dia do mês', 'input', { type: 'number', inputmode: 'numeric', min: 1, max: 31, placeholder: 'ex.: 10' }, item.dia_mes || new Date().getDate());
+      boxMes.appendChild(el('div', 'muted pequeno dica-campo', 'Nos meses sem esse dia (ex.: 31), a tarefa aparece no último dia do mês.'));
+      f.appendChild(boxMes);
+      function mostrarFreq() {
+        boxSemana.classList.toggle('escondido', freq !== 'semanal');
+        boxMes.classList.toggle('escondido', freq !== 'mensal');
+      }
+      mostrarFreq();
+      const hora = campo(f, 'Hora (opcional)', 'input', { type: 'time' }, editar ? item.hora : HORA_PADRAO);
+      const obs = campo(f, 'Observação (opcional)', 'input', { maxlength: 160, autocomplete: 'off' }, item.obs);
+      let pausa = null;
+      if (editar) {
+        const l = el('label', 'linha-chave'); l.appendChild(el('span', '', 'Pausada'));
+        pausa = el('input', 'chave'); pausa.type = 'checkbox'; pausa.checked = item.ativa === 'nao';
+        l.appendChild(pausa); f.appendChild(l);
+      }
+      botoesForm(f, editar, () => {
+        if (!confirm('Apagar a tarefa "' + item.titulo + '"? O histórico do que foi feito também sai.')) return;
+        emLoteDe(() => {
+          estado.conclusoes.filter((x) => x.tarefa_id === item.id).forEach((x) => remover('Conclusoes', x.id));
+          remover('Tarefas', item.id);
+        });
+        fecharFolha(); salvou('Tarefa apagada');
+      });
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        const t = titulo.value.trim().replace(/\s+/g, ' ');
+        if (!t) { avisar('Dê um nome à tarefa'); titulo.focus(); return; }
+        const dm = Math.round(Number(diaMes.value));
+        if (freq === 'semanal' && !dias.length) { avisar('Escolha pelo menos um dia da semana'); return; }
+        if (freq === 'mensal' && !(dm >= 1 && dm <= 31)) { avisar('Dia do mês entre 1 e 31'); diaMes.focus(); return; }
+        const novo = {
+          id: editar ? item.id : novoId(), titulo: t, frequencia: freq,
+          dias_semana: freq === 'semanal' ? dias.slice().sort().join(',') : '', dia_mes: freq === 'mensal' ? dm : '',
+          hora: ehHora(hora.value) ? hora.value : '', obs: obs.value.trim(),
+          inicio: editar && ehDia(item.inicio) ? item.inicio : hoje(), ativa: pausa && pausa.checked ? 'nao' : 'sim',
+          registrado_em: new Date().toISOString(),
+        };
+        if (editar) substituirVarios('Tarefas', [novo]); else registrar('Tarefas', novo);
+        fecharFolha(); salvou(editar ? 'Tarefa salva' : 'Tarefa criada');
+      };
+      c.appendChild(f);
+      if (!editar) setTimeout(() => titulo.focus(), 80);
+    });
+  }
+  $('h-lembrete').onclick = () => abrirLembrete();
+  $('h-tarefa').onclick = () => abrirTarefa();
+  $('t-nova').onclick = () => abrirTarefa();
+
+  // uma linha da lista: círculo para marcar + texto (toque abre para editar) + hora
+  // o = { titulo, detalhe, hora, feito, atrasado, marcar(), abrir() }
+  function itemLinha(o) {
+    const li = el('li', 'item' + (o.feito ? ' feito' : '') + (o.atrasado ? ' atrasado' : ''));
+    const b = el('button', 'marcar'); b.type = 'button';
+    b.setAttribute('aria-label', (o.feito ? 'Desmarcar ' : 'Marcar como feito: ') + o.titulo);
+    b.innerHTML = '<svg><use href="#i-ok"/></svg>';
+    b.onclick = (e) => { e.stopPropagation(); o.marcar(); };
+    li.appendChild(b);
+    const t = el('div', 'item-txt'); t.appendChild(el('span', 'ml', o.titulo));
+    if (o.detalhe) t.appendChild(el('small', '', o.detalhe));
+    li.appendChild(t);
+    if (o.hora) li.appendChild(el('span', 'quando', o.hora));
+    li.onclick = o.abrir;
+    return li;
+  }
+  const linhaTarefa = (t, dia, extra) => itemLinha({
+    titulo: t.titulo, hora: t.hora, feito: !!conclusaoDe(t, dia),
+    detalhe: [extra, t.obs].filter(Boolean).join(' · '),
+    atrasado: extra === 'não cumprida' || (dia === hoje() && !conclusaoDe(t, dia) && t.hora && t.hora < horaAgora()),
+    marcar: () => marcarTarefa(t, dia), abrir: () => abrirTarefa(t),
+  });
+  const linhaLembrete = (l, extra) => itemLinha({
+    titulo: l.titulo, hora: l.hora, feito: !!l.feito_em,
+    detalhe: [extra, l.obs].filter(Boolean).join(' · '),
+    atrasado: !l.feito_em && ehDia(l.dia) && (l.dia < hoje() || (l.dia === hoje() && l.hora && l.hora < horaAgora())),
+    marcar: () => marcarLembrete(l), abrir: () => abrirLembrete(l),
+  });
+  const horaAgora = () => { const d = new Date(); return dd(d.getHours()) + ':' + dd(d.getMinutes()); };
+  const porHora = (a, b) => (a.hora || '99') < (b.hora || '99') ? -1 : (a.hora || '99') > (b.hora || '99') ? 1 : 0;
+
+  function grupo(box, titulo, linhas) {
+    if (!linhas.length) return;
+    box.appendChild(el('div', 'rotulo', titulo));
+    const card = el('section', 'card card-lista'); const ul = el('ul');
+    linhas.forEach((l) => ul.appendChild(l));
+    card.appendChild(ul); box.appendChild(card);
+  }
+
+  // ---------- Início ----------
+  function desenharHome() {
+    const h = hoje();
+    const box = $('h-listas'); box.innerHTML = '';
+    const tarefas = estado.tarefas.slice().sort(ordenarTitulo);
+    const lembretes = estado.lembretes;
+
+    // Não cumpridos: tarefas dos últimos dias sem conclusão + lembretes de dias passados não feitos
+    const perdidos = [];
+    for (let i = DIAS_NAO_CUMPRIDAS; i >= 1; i--) {
+      const dia = somaDias(h, -i);
+      tarefas.filter((t) => tarefaNoDia(t, dia) && !conclusaoDe(t, dia)).sort(porHora)
+        .forEach((t) => perdidos.push({ dia, li: linhaTarefa(t, dia, 'não cumprida') }));
+    }
+    lembretes.filter((l) => !l.feito_em && ehDia(l.dia) && l.dia < h)
+      .forEach((l) => perdidos.push({ dia: l.dia, li: linhaLembrete(l, nomeDia(l.dia)) }));
+    perdidos.sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0));
+    // nas tarefas, mostra o dia no detalhe
+    const linhasPerdidas = perdidos.map((p) => { const s = p.li.querySelector('small'); if (s && s.textContent.startsWith('não cumprida')) s.textContent = s.textContent.replace('não cumprida', 'não cumprida · ' + nomeDia(p.dia)); return p.li; });
+
+    // Hoje: pendentes primeiro (por hora), feitos no fim
+    const deHoje = tarefas.filter((t) => tarefaNoDia(t, h)).map((t) => ({ hora: t.hora, feito: !!conclusaoDe(t, h), li: linhaTarefa(t, h) }))
+      .concat(lembretes.filter((l) => l.dia === h).map((l) => ({ hora: l.hora, feito: !!l.feito_em, li: linhaLembrete(l) })));
+    deHoje.sort((a, b) => (a.feito !== b.feito ? (a.feito ? 1 : -1) : porHora(a, b)));
+
+    // Próximos: tarefas semanais e mensais dos próximos dias (as diárias ficariam repetidas em todo dia)
+    // e todos os lembretes futuros, separados por dia
+    const futuros = [];
+    for (let i = 1; i <= DIAS_PROXIMOS; i++) {
+      const dia = somaDias(h, i);
+      tarefas.filter((t) => t.frequencia !== 'diaria' && tarefaNoDia(t, dia)).forEach((t) => futuros.push({ dia, hora: t.hora, li: linhaTarefa(t, dia) }));
+    }
+    lembretes.filter((l) => !l.feito_em && ehDia(l.dia) && l.dia > h).forEach((l) => futuros.push({ dia: l.dia, hora: l.hora, li: linhaLembrete(l) }));
+    futuros.sort((a, b) => (a.dia !== b.dia ? (a.dia < b.dia ? -1 : 1) : porHora(a, b)));
+    const linhasFuturas = []; let d0 = null;
+    futuros.forEach((f) => { if (f.dia !== d0) { d0 = f.dia; linhasFuturas.push(el('li', 'titulo-grupo', nomeDia(f.dia))); } linhasFuturas.push(f.li); });
+
+    const semData = lembretes.filter((l) => !l.feito_em && !ehDia(l.dia)).sort(ordenarTitulo).map((l) => linhaLembrete(l));
+
+    const temAlgo = linhasPerdidas.length || deHoje.length || linhasFuturas.length || semData.length;
+    grupo(box, 'Não cumpridos', linhasPerdidas);
+    if (deHoje.length) grupo(box, 'Hoje', deHoje.map((x) => x.li));
+    else if (temAlgo) { box.appendChild(el('div', 'rotulo', 'Hoje')); box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nada marcado para hoje.')); }
+    grupo(box, 'Próximos', linhasFuturas);
+    grupo(box, 'Sem data', semData);
+    $('h-vazio').classList.toggle('escondido', !!temAlgo);
+  }
+
+  // ---------- Tela de tarefas ----------
+  function desenharTarefas() {
+    const ul = $('t-lista'); ul.innerHTML = '';
+    const lista = estado.tarefas.slice().sort((a, b) => ((a.ativa === 'nao') - (b.ativa === 'nao')) || ordenarTitulo(a, b));
+    $('t-rotulo').textContent = 'Suas tarefas' + (lista.length ? ' (' + lista.length + ')' : '');
+    if (!lista.length) ul.appendChild(el('li', 'vazio', 'Nenhuma tarefa ainda. Crie uma para o que se repete.'));
+    lista.forEach((t) => {
+      const li = el('li', 'item-clica' + (t.ativa === 'nao' ? ' pausada' : ''));
+      const tx = el('div', 'item-txt'); tx.appendChild(el('span', 'ml', t.titulo)); tx.appendChild(el('small', '', descreverTarefa(t)));
+      li.appendChild(tx); li.appendChild(el('span', 'marca-escolha', '›'));
+      li.onclick = () => abrirTarefa(t);
+      ul.appendChild(li);
+    });
+  }
+
+  // ---------- Lembretes concluídos ----------
+  function desenharConcluidos() {
+    const ul = $('c-lista'); ul.innerHTML = '';
+    const lista = estado.lembretes.filter((l) => l.feito_em).sort((a, b) => (a.feito_em < b.feito_em ? 1 : -1)).slice(0, 50);
+    if (!lista.length) ul.appendChild(el('li', 'vazio', 'Nenhum lembrete concluído ainda.'));
+    lista.forEach((l) => ul.appendChild(linhaLembrete(l, 'feito em ' + new Date(l.feito_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))));
   }
 
   // ---------- Perfil ----------
@@ -612,8 +905,10 @@
   function desenhar() {
     if ($('tela-app').classList.contains('escondido')) return;
     desenharAlertaBackup();
-    if (secao === 'perfil') desenharPerfil();
-    // Início: por enquanto só o estado vazio (os lembretes chegam na 0.2.0)
+    if (secao === 'home') desenharHome();
+    else if (secao === 'tarefas') desenharTarefas();
+    else if (secao === 'concluidos') desenharConcluidos();
+    else if (secao === 'perfil') desenharPerfil();
   }
 
   document.addEventListener('visibilitychange', () => {
