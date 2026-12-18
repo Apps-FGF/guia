@@ -2,6 +2,15 @@
 
 Todas as mudanças do G•uia, por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 0.3.0 · 18/12/2026
+
+Ajustes pedidos depois da 0.2.0.
+
+- **Lembretes e tarefas separados.** O menu agora é Tarefas (tela inicial), Lembretes e Perfil. Tarefas mostra *Não cumpridas*, *Hoje* e *Próximas*, com o link "Ver todas as tarefas" para editar e pausar. Lembretes mostra *Atrasados*, *Hoje*, *Próximos* e *Sem data*, com o link para os concluídos.
+- **Prioridade nas tarefas:** urgente, alta, média (padrão) ou baixa. As listas vêm da mais urgente para a menos e depois pela hora. Urgente, alta e baixa aparecem como etiqueta.
+- **Despertador no iPhone:** o lembrete com data e hora pode criar um alarme no app Relógio, pelo atalho "Guia Despertador" do app Atalhos (passo a passo dentro do app e em `docs/despertador.md`). Para hoje ou amanhã, o alarme é criado ao salvar; para depois, pelo ícone de relógio ao lado do lembrete.
+- Colunas novas no fim das abas: `Lembretes.despertador` e `Tarefas.prioridade`.
+
 ## 0.2.0 · 18/12/2026
 
 Lembretes e tarefas que se repetem.

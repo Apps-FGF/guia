@@ -426,3 +426,18 @@ button.com-icone svg { width: 20px; height: 20px; }
 #tela-app .form-botoes { margin-bottom: 18px; }
 label.linha-chave { flex-direction: row !important; align-items: center; justify-content: space-between; }
 .dica-campo { margin-top: -6px; }
+
+/* ===== prioridade e despertador (0.3.0) ===== */
+.segmentado.quatro { grid-template-columns: repeat(4, 1fr); }
+.prio { flex: none; font-size: 12px; font-weight: 600; letter-spacing: .02em; padding: 3px 8px; border-radius: 99px; line-height: 1.2; }
+.prio-urgente { background: var(--accent-2); color: #fff; }
+.prio-alta { border: 1px solid var(--accent); color: var(--accent); }
+.prio-baixa { color: var(--muted); border: 1px solid var(--borda); }
+li.item.feito .prio { opacity: .45; }
+li button.alarme { flex: none; width: 34px; height: 34px; padding: 0; margin-right: -6px; color: var(--accent); display: flex; align-items: center; justify-content: center; }
+li button.alarme svg { width: 22px; height: 22px; }
+.formulario button.link.pequeno { font-size: 14px; }
+.ajuda { font-size: 15px; line-height: 1.5; }
+.ajuda p { margin: 0 0 12px; }
+.ajuda ol { margin: 0 0 14px; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.ajuda li { display: list-item; border: 0; padding: 0; }

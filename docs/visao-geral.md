@@ -10,22 +10,24 @@ Irmãos: G/inga (corpo: treino e dieta), G+iro (finanças) e G_rifo (conheciment
 - **Os dados são da pessoa.** Ficam no Google Drive dela ou no próprio aparelho. Não existe servidor nosso.
 - **Funciona sem internet.** Tudo é salvo no aparelho e sobe para o Drive quando der.
 
-## Situação atual (0.2.0)
+## Situação atual (0.3.0)
 
 | Pronto | Ainda não |
 | --- | --- |
 | Entrar com Google ou sem conta, trocar a forma de acesso | Avisos no horário |
-| Lembretes (uma vez) e tarefas (diária, semanal, mensal) | Listas ou etiquetas |
-| Início com Não cumpridos, Hoje, Próximos e Sem data | |
+| Tarefas (diária, semanal, mensal) com prioridade, em tela própria | Listas ou etiquetas |
+| Lembretes (uma vez) em tela própria, com despertador no iPhone pelo Atalhos | |
 | Backup e restauração, offline, aviso de nova versão | |
 
 ## Regras combinadas
 
 - Hora é opcional; o formulário já vem com **08:00**.
-- Tarefa não feita no dia **não some**: aparece em *Não cumpridos* (últimos 7 dias) e pode ser marcada depois.
+- Tarefa não feita no dia **não some**: aparece em *Não cumpridas* (últimos 7 dias) e pode ser marcada depois.
+- Lembretes e tarefas ficam em **telas separadas**; a tela inicial é a de tarefas.
+- Prioridade das tarefas: urgente, alta, média (padrão), baixa; as listas vêm da mais urgente para a menos.
 - Na tarefa semanal dá para escolher mais de um dia; na mensal, dia 31 em mês curto cai no último dia.
 
 ## Próximos passos (rascunho, combinado passo a passo)
 
-1. **0.3.0, avisos pelo Google Agenda** (decidido em 18/12/2026): no modo Google, o Guia cria e atualiza eventos com alerta no Google Agenda da pessoa, incluindo a repetição das tarefas. Pede a permissão do Agenda. O modo sem conta continua sem avisos.
+1. **0.4.0, avisos pelo Google Agenda** (decidido em 18/12/2026): no modo Google, o Guia cria e atualiza eventos com alerta no Google Agenda da pessoa, incluindo a repetição das tarefas. Pede a permissão do Agenda. O modo sem conta continua sem avisos.
 2. Depois: listas ou etiquetas.
