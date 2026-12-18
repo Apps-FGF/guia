@@ -17,6 +17,7 @@ PWA em HTML/CSS/JS puro, sem build, publicada pelo GitHub Pages a partir do bran
 | [docs/visao-geral.md](docs/visao-geral.md) | O que é o app, o que já faz e o que vem a seguir |
 | [docs/arquitetura.md](docs/arquitetura.md) | Arquivos, telas, login, sincronização e como criar um módulo |
 | [docs/dados.md](docs/dados.md) | Abas da planilha e chaves do aparelho |
+| [docs/despertador.md](docs/despertador.md) | Como o lembrete cria alarme no Relógio do iPhone |
 | [docs/marca.md](docs/marca.md) | Cores, fonte, ícone e wordmark do G•uia |
 | [docs/publicacao.md](docs/publicacao.md) | Como publicar e como lançar uma versão nova |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de versões |

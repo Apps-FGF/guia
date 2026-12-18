@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  const VERSAO = '0.2.0';
+  const VERSAO = '0.3.0';
 
   // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -30,10 +30,13 @@
   const NOME_PLANILHA = 'Guia - dados';
   const TABELAS = {
     // lembrete: acontece uma vez. dia (AAAA-MM-DD) e hora (HH:MM) opcionais; feito_em vazio = pendente
-    Lembretes: ['id', 'titulo', 'dia', 'hora', 'obs', 'feito_em', 'registrado_em'],
+    // despertador = sim | nao (cria alarme no Relógio do iPhone pelo app Atalhos). Desde 0.3.0
+    // Colunas novas entram SEMPRE no fim: a planilha é lida pela posição das colunas.
+    Lembretes: ['id', 'titulo', 'dia', 'hora', 'obs', 'feito_em', 'registrado_em', 'despertador'],
     // tarefa que se repete. frequencia = diaria | semanal | mensal; dias_semana = "1,4" (0 = domingo); dia_mes = 1 a 31;
     // inicio = primeiro dia que conta (antes dele não há "não cumprida"); ativa = sim | nao (pausada)
-    Tarefas: ['id', 'titulo', 'frequencia', 'dias_semana', 'dia_mes', 'hora', 'obs', 'inicio', 'ativa', 'registrado_em'],
+    // prioridade = urgente | alta | media | baixa (vazio = media). Desde 0.3.0
+    Tarefas: ['id', 'titulo', 'frequencia', 'dias_semana', 'dia_mes', 'hora', 'obs', 'inicio', 'ativa', 'registrado_em', 'prioridade'],
     // tarefa feita num dia. id = tarefa_id@dia (o mesmo dia não conta duas vezes)
     Conclusoes: ['id', 'tarefa_id', 'dia', 'registrado_em'],
     // escolhas da pessoa (chave/valor; vale a linha mais recente de cada chave)
@@ -415,9 +418,10 @@
   // nome: [título, ícone, tela pai (para o botão voltar), bloco da página]
   const SECOES = {
     home: ['Guia', 'logo'],
-    tarefas: ['Tarefas', 'tarefa'],
+    lembretes: ['Lembretes', 'lembrete'],
     perfil: ['Perfil', 'perfil'],
-    concluidos: ['Concluídos', 'check', 'home'],
+    'todas-tarefas': ['Todas as tarefas', 'tarefa', 'home'],
+    concluidos: ['Concluídos', 'check', 'lembretes'],
   };
   // aba do menu que fica acesa em cada tela
   const MENU_DE = (n) => (SECOES[n][2] ? MENU_DE(SECOES[n][2]) : n);
@@ -498,10 +502,44 @@
   // Tarefa: se repete (diária, semanal em dias da semana, mensal num dia do mês). Concluir vale só para aquele dia
   //   e vira uma linha em Conclusoes (id = tarefa_id@dia). Ocorrência que passa do dia sem conclusão = "não cumprida".
   const HORA_PADRAO = '08:00';
-  const DIAS_NAO_CUMPRIDAS = 7; // quantos dias para trás o Início mostra tarefas não cumpridas
-  const DIAS_PROXIMOS = 7;      // quantos dias para frente o Início mostra as tarefas
+  const DIAS_NAO_CUMPRIDAS = 7; // quantos dias para trás a tela inicial mostra tarefas não cumpridas
+  const DIAS_PROXIMOS = 7;      // quantos dias para frente a tela inicial mostra as tarefas
   const SEMANA = [['0', 'dom'], ['1', 'seg'], ['2', 'ter'], ['3', 'qua'], ['4', 'qui'], ['5', 'sex'], ['6', 'sáb']];
   const FREQUENCIAS = [['diaria', 'Diária'], ['semanal', 'Semanal'], ['mensal', 'Mensal']];
+  const PRIORIDADES = [['urgente', 'Urgente'], ['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa']];
+  const PESO = { urgente: 0, alta: 1, media: 2, baixa: 3 };
+  const prioridadeDe = (t) => (PESO[t.prioridade] !== undefined ? t.prioridade : 'media');
+  const porPrioridade = (a, b) => PESO[prioridadeDe(a)] - PESO[prioridadeDe(b)];
+
+  // ---------- Despertador no iPhone (app Atalhos) ----------
+  // Um app web não cria alarme no Relógio. O caminho é um atalho "Guia Despertador", criado uma vez pela pessoa,
+  // que recebe "HH:MM|título" e usa a ação "Criar Alarme". O Guia só abre o link shortcuts://run-shortcut.
+  // O alarme do Relógio não tem data: toca na próxima vez que der aquele horário.
+  const ATALHO = 'Guia Despertador';
+  const ehIphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function criarAlarme(l) {
+    if (!ehHora(l.hora)) { avisar('Coloque uma hora no lembrete para criar o alarme'); return; }
+    if (!ehIphone()) { avisar('O despertador funciona só no iPhone (pelo app Atalhos)'); return; }
+    location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(ATALHO) + '&input=text&text=' + encodeURIComponent(l.hora + '|' + l.titulo);
+  }
+  function abrirAjudaDespertador() {
+    abrirFolha('Despertador no iPhone', (c) => {
+      c.innerHTML = '<div class="ajuda">' +
+        '<p>O Guia cria o alarme no app <b>Relógio</b> por meio de um atalho do app <b>Atalhos</b>. Você monta esse atalho uma vez só:</p>' +
+        '<ol>' +
+        '<li>Abra o app <b>Atalhos</b> e toque em <b>+</b> para criar um atalho novo.</li>' +
+        '<li>Dê o nome <b>' + ATALHO + '</b> (exatamente assim).</li>' +
+        '<li>Adicione a ação <b>Dividir Texto</b>. Em texto, escolha <b>Entrada do Atalho</b>. Em separador, escolha <b>Personalizado</b> e digite <b>|</b> (barra vertical).</li>' +
+        '<li>Adicione <b>Obter Item da Lista</b> e deixe <b>Primeiro Item</b> (é a hora).</li>' +
+        '<li>Adicione outra <b>Obter Item da Lista</b>, da lista <b>Texto Dividido</b>, e troque para <b>Último Item</b> (é o título).</li>' +
+        '<li>Adicione <b>Criar Alarme</b>. Em hora, escolha o primeiro <b>Item da Lista</b>. Toque na seta para ver mais e, em rótulo, escolha o segundo <b>Item da Lista</b>.</li>' +
+        '<li>Pronto. No Guia, marque <b>Despertador no iPhone</b> no lembrete, com uma hora.</li>' +
+        '</ol>' +
+        '<p class="muted pequeno">Na primeira vez, o iPhone pergunta se pode abrir o Atalhos e se o atalho pode criar alarmes: toque em Abrir e em Permitir.</p>' +
+        '<p class="muted pequeno">O alarme do Relógio não guarda data: ele toca na próxima vez que der aquele horário. Por isso o Guia cria o alarme sozinho só para lembretes de hoje ou de amanhã. Para os outros, toque no relógio ao lado do lembrete no dia (ou na véspera).</p>' +
+        '</div>';
+    });
+  }
   const dataDe = (s) => { const [a, m, d] = String(s).split('-').map(Number); return new Date(a, m - 1, d); };
   const somaDias = (s, n) => { const d = dataDe(s); d.setDate(d.getDate() + n); return iso(d); };
   const ehDia = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
@@ -534,7 +572,8 @@
       const dias = String(t.dias_semana).split(',').filter(Boolean);
       f = dias.length === 7 ? 'Todo dia' : 'Toda semana: ' + SEMANA.filter(([v]) => dias.includes(v)).map(([, n]) => n).join(', ');
     } else if (t.frequencia === 'mensal') f = 'Todo mês, dia ' + t.dia_mes;
-    return [f, t.hora, t.ativa === 'nao' ? 'pausada' : ''].filter(Boolean).join(' · ');
+    const p = PRIORIDADES.find(([v]) => v === prioridadeDe(t))[1];
+    return [p, f, t.hora, t.ativa === 'nao' ? 'pausada' : ''].filter(Boolean).join(' · ');
   }
   const conclusaoDe = (t, dia) => estado.conclusoes.find((c) => c.tarefa_id === t.id && c.dia === dia);
 
@@ -571,7 +610,12 @@
       const dia = campo(duas, 'Data (opcional)', 'input', { type: 'date' }, editar ? item.dia : hoje());
       const hora = campo(duas, 'Hora (opcional)', 'input', { type: 'time' }, editar ? item.hora : HORA_PADRAO);
       const obs = campo(f, 'Observação (opcional)', 'input', { maxlength: 160, autocomplete: 'off' }, item.obs);
-      f.appendChild(el('div', 'muted pequeno dica-campo', 'Sem data, o lembrete fica no grupo "Sem data" do Início.'));
+      f.appendChild(el('div', 'muted pequeno dica-campo', 'Sem data, o lembrete fica no grupo "Sem data".'));
+      const lDesp = el('label', 'linha-chave'); lDesp.appendChild(el('span', '', 'Despertador no iPhone'));
+      const desp = el('input', 'chave'); desp.type = 'checkbox'; desp.checked = item.despertador === 'sim';
+      lDesp.appendChild(desp); f.appendChild(lDesp);
+      const ajuda = el('button', 'link pequeno dica-campo', 'Como configurar o despertador (uma vez só)'); ajuda.type = 'button';
+      ajuda.onclick = abrirAjudaDespertador; f.appendChild(ajuda);
       botoesForm(f, editar, () => {
         if (!confirm('Apagar o lembrete "' + item.titulo + '"?')) return;
         remover('Lembretes', item.id); fecharFolha(); salvou('Lembrete apagado');
@@ -584,9 +628,14 @@
         const novo = {
           id: editar ? item.id : novoId(), titulo: t, dia: d, hora: d && ehHora(hora.value) ? hora.value : '',
           obs: obs.value.trim(), feito_em: item.feito_em || '', registrado_em: new Date().toISOString(),
+          despertador: desp.checked ? 'sim' : 'nao',
         };
+        if (desp.checked && !novo.hora) { avisar('Para o despertador, coloque data e hora'); hora.focus(); return; }
         if (editar) substituirVarios('Lembretes', [novo]); else registrar('Lembretes', novo);
         fecharFolha(); salvou(editar ? 'Lembrete salvo' : 'Lembrete criado');
+        // alarme novo ou com hora/data trocada, para hoje ou amanhã: já abre o Atalhos
+        const mudou = !editar || item.despertador !== 'sim' || item.hora !== novo.hora || item.dia !== novo.dia || item.titulo !== novo.titulo;
+        if (desp.checked && mudou && (novo.dia === hoje() || novo.dia === somaDias(hoje(), 1)) && ehIphone()) setTimeout(() => criarAlarme(novo), 300);
       };
       c.appendChild(f);
       if (!editar) setTimeout(() => titulo.focus(), 80);
@@ -601,6 +650,11 @@
     abrirFolha(editar ? 'Editar tarefa' : 'Nova tarefa', (c) => {
       const f = el('form', 'formulario'); f.noValidate = true;
       const titulo = campo(f, 'Tarefa', 'input', { maxlength: 80, placeholder: 'ex.: Regar as plantas', required: '', autocomplete: 'off' }, item.titulo);
+      let prio = prioridadeDe(item);
+      f.appendChild(el('span', 'rot-campo', 'Prioridade'));
+      const segP = segmentado(PRIORIDADES, prio, (v) => { prio = v; });
+      segP.classList.add('quatro', 'prioridades'); f.appendChild(segP);
+      f.appendChild(el('span', 'rot-campo', 'Repete'));
       const seg = segmentado(FREQUENCIAS, freq, (v) => { freq = v; mostrarFreq(); });
       seg.classList.add('tres'); f.appendChild(seg);
       // semanal: um ou mais dias da semana
@@ -654,7 +708,7 @@
           dias_semana: freq === 'semanal' ? dias.slice().sort().join(',') : '', dia_mes: freq === 'mensal' ? dm : '',
           hora: ehHora(hora.value) ? hora.value : '', obs: obs.value.trim(),
           inicio: editar && ehDia(item.inicio) ? item.inicio : hoje(), ativa: pausa && pausa.checked ? 'nao' : 'sim',
-          registrado_em: new Date().toISOString(),
+          registrado_em: new Date().toISOString(), prioridade: prio,
         };
         if (editar) substituirVarios('Tarefas', [novo]); else registrar('Tarefas', novo);
         fecharFolha(); salvou(editar ? 'Tarefa salva' : 'Tarefa criada');
@@ -663,7 +717,7 @@
       if (!editar) setTimeout(() => titulo.focus(), 80);
     });
   }
-  $('h-lembrete').onclick = () => abrirLembrete();
+  $('l-novo').onclick = () => abrirLembrete();
   $('h-tarefa').onclick = () => abrirTarefa();
   $('t-nova').onclick = () => abrirTarefa();
 
@@ -679,18 +733,26 @@
     const t = el('div', 'item-txt'); t.appendChild(el('span', 'ml', o.titulo));
     if (o.detalhe) t.appendChild(el('small', '', o.detalhe));
     li.appendChild(t);
+    if (o.prioridade && o.prioridade !== 'media') li.appendChild(el('span', 'prio prio-' + o.prioridade, PRIORIDADES.find(([v]) => v === o.prioridade)[1]));
     if (o.hora) li.appendChild(el('span', 'quando', o.hora));
+    if (o.alarme) {
+      const a = el('button', 'alarme'); a.type = 'button'; a.setAttribute('aria-label', 'Criar alarme no Relógio');
+      a.innerHTML = '<svg><use href="#i-alarme"/></svg>';
+      a.onclick = (e) => { e.stopPropagation(); o.alarme(); };
+      li.appendChild(a);
+    }
     li.onclick = o.abrir;
     return li;
   }
   const linhaTarefa = (t, dia, extra) => itemLinha({
-    titulo: t.titulo, hora: t.hora, feito: !!conclusaoDe(t, dia),
+    titulo: t.titulo, hora: t.hora, feito: !!conclusaoDe(t, dia), prioridade: prioridadeDe(t),
     detalhe: [extra, t.obs].filter(Boolean).join(' · '),
-    atrasado: extra === 'não cumprida' || (dia === hoje() && !conclusaoDe(t, dia) && t.hora && t.hora < horaAgora()),
+    atrasado: String(extra || '').startsWith('não cumprida') || (dia === hoje() && !conclusaoDe(t, dia) && t.hora && t.hora < horaAgora()),
     marcar: () => marcarTarefa(t, dia), abrir: () => abrirTarefa(t),
   });
   const linhaLembrete = (l, extra) => itemLinha({
     titulo: l.titulo, hora: l.hora, feito: !!l.feito_em,
+    alarme: l.despertador === 'sim' && !l.feito_em && ehHora(l.hora) ? () => criarAlarme(l) : null,
     detalhe: [extra, l.obs].filter(Boolean).join(' · '),
     atrasado: !l.feito_em && ehDia(l.dia) && (l.dia < hoje() || (l.dia === hoje() && l.hora && l.hora < horaAgora())),
     marcar: () => marcarLembrete(l), abrir: () => abrirLembrete(l),
@@ -706,58 +768,65 @@
     card.appendChild(ul); box.appendChild(card);
   }
 
-  // ---------- Início ----------
+  // ---------- Tela inicial: tarefas do dia ----------
+  // pendentes primeiro; entre elas, da mais urgente para a menos, e depois pela hora
+  const ordemTarefa = (a, b) => (a.feito !== b.feito ? (a.feito ? 1 : -1) : porPrioridade(a.t, b.t) || porHora(a.t, b.t) || ordenarTitulo(a.t, b.t));
   function desenharHome() {
     const h = hoje();
     const box = $('h-listas'); box.innerHTML = '';
-    const tarefas = estado.tarefas.slice().sort(ordenarTitulo);
-    const lembretes = estado.lembretes;
+    const tarefas = estado.tarefas;
 
-    // Não cumpridos: tarefas dos últimos dias sem conclusão + lembretes de dias passados não feitos
-    const perdidos = [];
+    // Não cumpridas: tarefas dos últimos dias que passaram sem conclusão (mais antigas primeiro)
+    const perdidas = [];
     for (let i = DIAS_NAO_CUMPRIDAS; i >= 1; i--) {
       const dia = somaDias(h, -i);
-      tarefas.filter((t) => tarefaNoDia(t, dia) && !conclusaoDe(t, dia)).sort(porHora)
-        .forEach((t) => perdidos.push({ dia, li: linhaTarefa(t, dia, 'não cumprida') }));
+      tarefas.filter((t) => tarefaNoDia(t, dia) && !conclusaoDe(t, dia)).map((t) => ({ t, feito: false })).sort(ordemTarefa)
+        .forEach(({ t }) => perdidas.push(linhaTarefa(t, dia, 'não cumprida · ' + nomeDia(dia))));
     }
-    lembretes.filter((l) => !l.feito_em && ehDia(l.dia) && l.dia < h)
-      .forEach((l) => perdidos.push({ dia: l.dia, li: linhaLembrete(l, nomeDia(l.dia)) }));
-    perdidos.sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0));
-    // nas tarefas, mostra o dia no detalhe
-    const linhasPerdidas = perdidos.map((p) => { const s = p.li.querySelector('small'); if (s && s.textContent.startsWith('não cumprida')) s.textContent = s.textContent.replace('não cumprida', 'não cumprida · ' + nomeDia(p.dia)); return p.li; });
+    const deHoje = tarefas.filter((t) => tarefaNoDia(t, h)).map((t) => ({ t, feito: !!conclusaoDe(t, h) })).sort(ordemTarefa).map(({ t }) => linhaTarefa(t, h));
 
-    // Hoje: pendentes primeiro (por hora), feitos no fim
-    const deHoje = tarefas.filter((t) => tarefaNoDia(t, h)).map((t) => ({ hora: t.hora, feito: !!conclusaoDe(t, h), li: linhaTarefa(t, h) }))
-      .concat(lembretes.filter((l) => l.dia === h).map((l) => ({ hora: l.hora, feito: !!l.feito_em, li: linhaLembrete(l) })));
-    deHoje.sort((a, b) => (a.feito !== b.feito ? (a.feito ? 1 : -1) : porHora(a, b)));
-
-    // Próximos: tarefas semanais e mensais dos próximos dias (as diárias ficariam repetidas em todo dia)
-    // e todos os lembretes futuros, separados por dia
-    const futuros = [];
+    // Próximas: semanais e mensais dos próximos dias (as diárias ficariam repetidas em todo dia)
+    const futuras = [];
     for (let i = 1; i <= DIAS_PROXIMOS; i++) {
       const dia = somaDias(h, i);
-      tarefas.filter((t) => t.frequencia !== 'diaria' && tarefaNoDia(t, dia)).forEach((t) => futuros.push({ dia, hora: t.hora, li: linhaTarefa(t, dia) }));
+      const doDia = tarefas.filter((t) => t.frequencia !== 'diaria' && tarefaNoDia(t, dia)).map((t) => ({ t, feito: false })).sort(ordemTarefa);
+      if (doDia.length) { futuras.push(el('li', 'titulo-grupo', nomeDia(dia))); doDia.forEach(({ t }) => futuras.push(linhaTarefa(t, dia))); }
     }
-    lembretes.filter((l) => !l.feito_em && ehDia(l.dia) && l.dia > h).forEach((l) => futuros.push({ dia: l.dia, hora: l.hora, li: linhaLembrete(l) }));
-    futuros.sort((a, b) => (a.dia !== b.dia ? (a.dia < b.dia ? -1 : 1) : porHora(a, b)));
-    const linhasFuturas = []; let d0 = null;
-    futuros.forEach((f) => { if (f.dia !== d0) { d0 = f.dia; linhasFuturas.push(el('li', 'titulo-grupo', nomeDia(f.dia))); } linhasFuturas.push(f.li); });
 
-    const semData = lembretes.filter((l) => !l.feito_em && !ehDia(l.dia)).sort(ordenarTitulo).map((l) => linhaLembrete(l));
+    const temAlgo = estado.tarefas.some((t) => t.ativa !== 'nao');
+    grupo(box, 'Não cumpridas', perdidas);
+    if (deHoje.length) grupo(box, 'Hoje', deHoje);
+    else if (temAlgo) { box.appendChild(el('div', 'rotulo', 'Hoje')); box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhuma tarefa para hoje.')); }
+    grupo(box, 'Próximas', futuras);
+    $('h-vazio').classList.toggle('escondido', !!temAlgo || !!perdidas.length);
+  }
 
-    const temAlgo = linhasPerdidas.length || deHoje.length || linhasFuturas.length || semData.length;
-    grupo(box, 'Não cumpridos', linhasPerdidas);
-    if (deHoje.length) grupo(box, 'Hoje', deHoje.map((x) => x.li));
-    else if (temAlgo) { box.appendChild(el('div', 'rotulo', 'Hoje')); box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nada marcado para hoje.')); }
-    grupo(box, 'Próximos', linhasFuturas);
+  // ---------- Lembretes ----------
+  function desenharLembretes() {
+    const h = hoje();
+    const box = $('l-listas'); box.innerHTML = '';
+    const pend = estado.lembretes.filter((l) => !l.feito_em);
+    const porDiaHora = (a, b) => (a.dia !== b.dia ? (a.dia < b.dia ? -1 : 1) : porHora(a, b));
+    const atrasados = pend.filter((l) => ehDia(l.dia) && l.dia < h).sort(porDiaHora).map((l) => linhaLembrete(l, nomeDia(l.dia)));
+    // hoje: pendentes por hora; os concluídos hoje ficam riscados no fim
+    const deHoje = estado.lembretes.filter((l) => l.dia === h).sort((a, b) => (!!a.feito_em !== !!b.feito_em ? (a.feito_em ? 1 : -1) : porHora(a, b))).map((l) => linhaLembrete(l));
+    const proximos = []; let d0 = null;
+    pend.filter((l) => ehDia(l.dia) && l.dia > h).sort(porDiaHora).forEach((l) => {
+      if (l.dia !== d0) { d0 = l.dia; proximos.push(el('li', 'titulo-grupo', nomeDia(l.dia))); }
+      proximos.push(linhaLembrete(l));
+    });
+    const semData = pend.filter((l) => !ehDia(l.dia)).sort(ordenarTitulo).map((l) => linhaLembrete(l));
+    grupo(box, 'Atrasados', atrasados);
+    grupo(box, 'Hoje', deHoje);
+    grupo(box, 'Próximos', proximos);
     grupo(box, 'Sem data', semData);
-    $('h-vazio').classList.toggle('escondido', !!temAlgo);
+    $('l-vazio').classList.toggle('escondido', !!box.children.length);
   }
 
   // ---------- Tela de tarefas ----------
   function desenharTarefas() {
     const ul = $('t-lista'); ul.innerHTML = '';
-    const lista = estado.tarefas.slice().sort((a, b) => ((a.ativa === 'nao') - (b.ativa === 'nao')) || ordenarTitulo(a, b));
+    const lista = estado.tarefas.slice().sort((a, b) => ((a.ativa === 'nao') - (b.ativa === 'nao')) || porPrioridade(a, b) || ordenarTitulo(a, b));
     $('t-rotulo').textContent = 'Suas tarefas' + (lista.length ? ' (' + lista.length + ')' : '');
     if (!lista.length) ul.appendChild(el('li', 'vazio', 'Nenhuma tarefa ainda. Crie uma para o que se repete.'));
     lista.forEach((t) => {
@@ -906,7 +975,8 @@
     if ($('tela-app').classList.contains('escondido')) return;
     desenharAlertaBackup();
     if (secao === 'home') desenharHome();
-    else if (secao === 'tarefas') desenharTarefas();
+    else if (secao === 'lembretes') desenharLembretes();
+    else if (secao === 'todas-tarefas') desenharTarefas();
     else if (secao === 'concluidos') desenharConcluidos();
     else if (secao === 'perfil') desenharPerfil();
   }
