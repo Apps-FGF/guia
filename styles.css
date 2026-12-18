@@ -398,3 +398,31 @@ button.cinza.perigo { color: var(--danger); }
 .vazio { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 28px 20px; }
 .vazio .ic-grande { margin-bottom: 6px; }
 .vazio p { margin: 0; }
+
+/* ===== lembretes e tarefas (0.2.0) ===== */
+.card-lista { padding-top: 6px; padding-bottom: 6px; }
+li.item { justify-content: flex-start; gap: 12px; cursor: pointer; }
+li.item .item-txt { flex: 1; }
+li .quando { flex: none; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+li.item.atrasado .quando, li.item.atrasado .item-txt small { color: var(--accent); }
+button.marcar { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid var(--borda-forte); background: none;
+  display: flex; align-items: center; justify-content: center; }
+button.marcar svg { width: 16px; height: 16px; color: #fff; opacity: 0; }
+li.item.atrasado button.marcar { border-color: var(--accent); }
+li.item.feito button.marcar { background: var(--accent-2); border-color: var(--accent-2); }
+li.item.feito button.marcar svg { opacity: 1; }
+li.item.feito .ml { color: var(--muted); text-decoration: line-through; font-weight: 500; }
+li.item.feito .quando { opacity: .5; }
+li.pausada .ml { color: var(--muted); }
+.marca-escolha { flex: none; color: var(--muted); }
+.nada-hoje { margin: 0 0 18px; }
+.campo-extra { display: flex; flex-direction: column; gap: 7px; }
+.rot-campo { font-size: 14px; color: #c7c7cc; font-weight: 500; }
+.dias-semana button { min-width: 46px; }
+.segmentado.tres { grid-template-columns: repeat(3, 1fr); }
+button.com-icone { display: flex; align-items: center; justify-content: center; gap: 8px; }
+button.com-icone svg { width: 20px; height: 20px; }
+.form-botoes .cinza { flex: 1; }
+#tela-app .form-botoes { margin-bottom: 18px; }
+label.linha-chave { flex-direction: row !important; align-items: center; justify-content: space-between; }
+.dica-campo { margin-top: -6px; }

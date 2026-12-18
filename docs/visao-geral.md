@@ -10,15 +10,22 @@ Irmãos: G/inga (corpo: treino e dieta), G+iro (finanças) e G_rifo (conheciment
 - **Os dados são da pessoa.** Ficam no Google Drive dela ou no próprio aparelho. Não existe servidor nosso.
 - **Funciona sem internet.** Tudo é salvo no aparelho e sobe para o Drive quando der.
 
-## Situação atual (0.1.0)
+## Situação atual (0.2.0)
 
 | Pronto | Ainda não |
 | --- | --- |
-| Entrar com Google ou sem conta, trocar a forma de acesso | Lembretes |
-| Boas-vindas, Início (vazio) e Perfil | Avisos (notificações) |
-| Backup e restauração, offline, aviso de nova versão | Repetição, listas |
+| Entrar com Google ou sem conta, trocar a forma de acesso | Avisos no horário |
+| Lembretes (uma vez) e tarefas (diária, semanal, mensal) | Listas ou etiquetas |
+| Início com Não cumpridos, Hoje, Próximos e Sem data | |
+| Backup e restauração, offline, aviso de nova versão | |
+
+## Regras combinadas
+
+- Hora é opcional; o formulário já vem com **08:00**.
+- Tarefa não feita no dia **não some**: aparece em *Não cumpridos* (últimos 7 dias) e pode ser marcada depois.
+- Na tarefa semanal dá para escolher mais de um dia; na mensal, dia 31 em mês curto cai no último dia.
 
 ## Próximos passos (rascunho, combinado passo a passo)
 
-1. **0.2.0, Lembretes V1:** criar, editar, concluir e apagar lembretes, com data e hora opcionais. Início mostrando atrasados, hoje e próximos.
-2. Depois, um por versão: avisos no horário, repetição (diária, semanal, mensal), listas ou etiquetas.
+1. **0.3.0, avisos pelo Google Agenda** (decidido em 18/12/2026): no modo Google, o Guia cria e atualiza eventos com alerta no Google Agenda da pessoa, incluindo a repetição das tarefas. Pede a permissão do Agenda. O modo sem conta continua sem avisos.
+2. Depois: listas ou etiquetas.

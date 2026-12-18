@@ -6,7 +6,7 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 
 | Arquivo | O que é |
 | --- | --- |
-| `index.html` | Telas (entrar, boas-vindas, Início, Perfil), folha que sobe de baixo e os ícones em `<symbol>` |
+| `index.html` | Telas (entrar, boas-vindas, Início, Tarefas, Concluídos, Perfil), folha que sobe de baixo e os ícones em `<symbol>` |
 | `app.js` | Toda a lógica: login, sincronização com o Drive, telas, backup |
 | `styles.css` | Tema escuro da família com o Rubi do G•uia |
 | `config.js` | ID do cliente Google (`window.GUIA_CONFIG`) |
@@ -25,7 +25,8 @@ Um único bloco `(function () { ... })()`, dividido por comentários `// -------
 4. **Dados no aparelho:** `estado` com uma lista por aba e a `fila` de pendências. `registrar(tabela, item)` grava e põe na fila; `remover(tabela, id)` apaga.
 5. **Google:** login por redirecionamento (token no `#` do endereço), criação da planilha "Guia - dados", envio da fila e download de tudo.
 6. **Telas:** `SECOES` define título, ícone e tela pai; `irPara(nome)` troca de tela; `desenhar()` redesenha a tela atual.
-7. **Perfil, backup, modo sem conta, troca de acesso, boas-vindas e início.**
+7. **Lembretes e tarefas:** `tarefaNoDia(t, dia)` diz se a tarefa cai num dia; formulários `abrirLembrete` e `abrirTarefa`; `desenharHome` monta os grupos do Início; `desenharTarefas` e `desenharConcluidos`. Constantes no topo da seção: `HORA_PADRAO`, `DIAS_NAO_CUMPRIDAS`, `DIAS_PROXIMOS`.
+8. **Perfil, backup, modo sem conta, troca de acesso, boas-vindas e início.**
 
 ## Como os dados andam
 
@@ -33,7 +34,7 @@ Um único bloco `(function () { ... })()`, dividido por comentários `// -------
 - No modo Google, cada mudança entra na `fila`. Sem internet, a fila espera; ao voltar, `sincronizar()` envia a fila e baixa tudo de novo da planilha.
 - No modo sem conta não há fila: o `estado` inteiro fica no localStorage.
 
-## Como criar um módulo (ex.: Lembretes na 0.2.0)
+## Como criar um módulo
 
 1. Adicione a aba em `TABELAS` e em `CHAVES` (e em `NUMEROS`/`TEXTOS`, se tiver colunas de número). O app cria a aba nas planilhas que já existem na próxima sincronização.
 2. Crie o bloco da tela em `index.html` (`<div data-secao="...">`) e, se for uma aba do menu, o botão em `<nav>`.
