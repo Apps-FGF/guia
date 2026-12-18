@@ -1,2 +1,22 @@
-# guia
-G•uia  
+# G•uia (Guia)
+
+App de lembretes pessoais da família **G./LAB**. Marca: Rubi `#A82C3C` só nos acentos (`#E0606C` em texto), fundo preto/grafite, fonte Jost (em `fonts/`), ícone do G com o ponto-check em `icons/`.
+
+Endereço do app: **https://apps-fgf.github.io/guia/** (depois de ativar o GitHub Pages, veja [docs/publicacao.md](docs/publicacao.md)).
+
+O G•uia usa a mesma base do G/inga ([apps-fgf/ginga](https://github.com/apps-fgf/ginga)) e do G+iro ([apps-fgf/giro](https://github.com/apps-fgf/giro)), branch `gh-pages`: mesma stack, mesmo jeito de salvar dados e mesmo deploy. Só mudam a cor e as funcionalidades.
+
+## Em uma frase
+
+PWA em HTML/CSS/JS puro, sem build, publicada pelo GitHub Pages a partir do branch `gh-pages`. Entra com Google (dados numa planilha no Drive da pessoa) ou sem conta (nome + PIN, dados no aparelho). Funciona offline.
+
+## Documentação
+
+| Documento | O que tem |
+| --- | --- |
+| [docs/visao-geral.md](docs/visao-geral.md) | O que é o app, o que já faz e o que vem a seguir |
+| [docs/arquitetura.md](docs/arquitetura.md) | Arquivos, telas, login, sincronização e como criar um módulo |
+| [docs/dados.md](docs/dados.md) | Abas da planilha e chaves do aparelho |
+| [docs/marca.md](docs/marca.md) | Cores, fonte, ícone e wordmark do G•uia |
+| [docs/publicacao.md](docs/publicacao.md) | Como publicar e como lançar uma versão nova |
+| [CHANGELOG.md](CHANGELOG.md) | Histórico de versões |
