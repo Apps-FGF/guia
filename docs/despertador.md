@@ -7,22 +7,31 @@ Desde a 0.3.0, um lembrete com data e hora pode criar um alarme no app **Relógi
 O Guia é um app web: o iOS não deixa app web criar alarme. O app **Atalhos** pode (ação *Criar Alarme*), e um app web pode abrir um atalho por link:
 
 ```
-shortcuts://run-shortcut?name=Guia%20Despertador&input=text&text=07:30
+shortcuts://run-shortcut?name=Guia%20Despertador&input=text&text=07:30%0ALigar%20para%20o%20dentista
 ```
 
-O Guia manda **só a hora** (`HH:MM`). Desde a 0.3.1 o atalho tem duas ações; a versão 0.3.0 mandava também o título e pedia para dividir o texto, mas a ação *Criar Alarme* não aceitava o pedaço de texto como horário.
+Desde a 0.4.0 o Guia manda **duas linhas**: a hora (`HH:MM`) e o título. (A 0.3.0 separava por `|` e o *Criar Alarme* não aceitava o pedaço de texto como horário; a 0.3.1 mandava só a hora.)
 
-## Montar o atalho (uma vez, no iPhone)
+## Instalar com um toque (link do iCloud)
 
-1. Abra o app **Atalhos** (aba Atalhos) e toque no **+**.
-2. Toque no nome "Novo Atalho" › **Renomear** › **Guia Despertador** (exatamente assim; está na constante `ATALHO` do `app.js`).
-3. Ação **Obter Datas da Entrada** (busque "datas"). Ela já vem ligada à *Entrada do Atalho*.
-4. Ação **Criar Alarme** (busque "alarme").
-5. Na Criar Alarme, toque no horário › **Selecionar Variável** › bloco **Datas**.
-6. Toque em OK.
-7. No Guia, formulário do lembrete › "Como configurar o despertador" › **Testar o atalho** (cria um alarme para daqui a 2 minutos).
+Um atalho pronto pode ser instalado por um link `https://www.icloud.com/shortcuts/...`. Para gerar o link (feito uma vez, por quem mantém o app):
 
-O alarme fica com o rótulo padrão do Relógio. Na primeira vez o iOS pergunta se pode abrir o Atalhos e se o atalho pode criar alarmes.
+1. Monte o atalho à mão no iPhone (passos abaixo) e teste.
+2. No app Atalhos, segure o atalho › **Compartilhar** › **Copiar Link do iCloud**.
+3. Cole o link em `config.js`, em `atalhoDespertador`, e publique uma versão.
+
+Com o link preenchido, a ajuda do despertador mostra **Instalar o atalho** (abre o Atalhos, que pede *Adicionar Atalho*) e **Testar o atalho**. Sem o link, mostra o passo a passo.
+
+## Montar o atalho à mão
+
+1. App **Atalhos** › **+**.
+2. Renomear para **Guia Despertador** (constante `ATALHO` do `app.js`).
+3. **Dividir Texto**: *Entrada do Atalho* por *Novas Linhas* (o padrão).
+4. **Obter Item da Lista**: *Primeiro Item* (a hora).
+5. **Obter Datas da Entrada**: do *Item da Lista* acima.
+6. **Obter Item da Lista** de *Texto Dividido*: *Último Item* (o título).
+7. **Criar Alarme**: hora = bloco *Datas*; rótulo = o último *Item da Lista*.
+8. OK. No Guia: formulário do lembrete › "Como configurar o despertador" › **Testar o atalho** (alarme "Teste do Guia" daqui a 2 minutos).
 
 ## Como o Guia usa
 

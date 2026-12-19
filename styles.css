@@ -449,3 +449,17 @@ li button.alarme svg { width: 22px; height: 22px; }
   display: flex; align-items: center; justify-content: center; margin-top: 1px; }
 .ajuda .passo-t { font-weight: 600; margin-bottom: 2px; }
 .ajuda li.passo p { margin: 0; color: #c7c7cc; font-size: 14px; }
+
+/* ===== seletor de dia (0.4.0), igual ao do G/inga ===== */
+.seletor-dia { margin: 0 0 14px; }
+.seletor-linha { display: flex; align-items: center; gap: 10px; }
+button.quadradinho { width: 44px; height: 44px; flex: none; padding: 0; font-size: 22px; line-height: 1; }
+.dia-meio { flex: 1; position: relative; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--borda); cursor: pointer; }
+.dia-meio b { font-size: 15px; }
+.dia-meio input.dia-escondido { position: absolute; inset: 0; opacity: 0; height: 100%; min-height: 0; cursor: pointer; }
+.voltar-hoje { margin-top: 10px; font-size: 14px; }
+a.botao-link { display: block; text-align: center; text-decoration: none; border-radius: 14px; font-weight: 600; margin-bottom: 10px; }
+.ajuda button.cinza.largo { margin-bottom: 4px; }
+.ajuda details summary { margin-top: 6px; }
+a.botao-link.primario { background: var(--accent-2); color: #fff; padding: 14px; }
