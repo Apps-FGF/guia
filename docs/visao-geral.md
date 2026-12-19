@@ -10,13 +10,14 @@ Irmãos: G/inga (corpo: treino e dieta), G+iro (finanças) e G_rifo (conheciment
 - **Os dados são da pessoa.** Ficam no Google Drive dela ou no próprio aparelho. Não existe servidor nosso.
 - **Funciona sem internet.** Tudo é salvo no aparelho e sobe para o Drive quando der.
 
-## Situação atual (0.3.0)
+## Situação atual (0.4.0)
 
 | Pronto | Ainda não |
 | --- | --- |
 | Entrar com Google ou sem conta, trocar a forma de acesso | Avisos no horário |
-| Tarefas (diária, semanal, mensal) com prioridade, em tela própria | Listas ou etiquetas |
-| Lembretes (uma vez) em tela própria, com despertador no iPhone pelo Atalhos | |
+| Tarefas (uma vez, diária, semanal, mensal) com prioridade, em tela própria | Listas ou etiquetas |
+| Seletor de dia em Tarefas e Lembretes (passado e futuro; dá para adiantar) | |
+| Lembretes (uma vez) em tela própria, com despertador (com título) no iPhone pelo Atalhos | |
 | Backup e restauração, offline, aviso de nova versão | |
 
 ## Regras combinadas
@@ -29,5 +30,5 @@ Irmãos: G/inga (corpo: treino e dieta), G+iro (finanças) e G_rifo (conheciment
 
 ## Próximos passos (rascunho, combinado passo a passo)
 
-1. **0.4.0, avisos pelo Google Agenda** (decidido em 18/12/2026): no modo Google, o Guia cria e atualiza eventos com alerta no Google Agenda da pessoa, incluindo a repetição das tarefas. Pede a permissão do Agenda. O modo sem conta continua sem avisos.
+1. **0.5.0, avisos pelo Google Agenda** (decidido em 18/12/2026): no modo Google, o Guia cria e atualiza eventos com alerta no Google Agenda da pessoa, incluindo a repetição das tarefas. Pede a permissão do Agenda. O modo sem conta continua sem avisos.
 2. Depois: listas ou etiquetas.

@@ -9,7 +9,7 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `index.html` | Telas (entrar, boas-vindas, Tarefas do dia, Lembretes, Todas as tarefas, Concluídos, Perfil), folha que sobe de baixo e os ícones em `<symbol>` |
 | `app.js` | Toda a lógica: login, sincronização com o Drive, telas, backup |
 | `styles.css` | Tema escuro da família com o Rubi do G•uia |
-| `config.js` | ID do cliente Google (`window.GUIA_CONFIG`) |
+| `config.js` | ID do cliente Google e link do iCloud do atalho do despertador (`window.GUIA_CONFIG`) |
 | `sw.js` | Service worker (offline). O nome do `CACHE` muda a cada versão |
 | `manifest.webmanifest`, `icons/`, `fonts/` | Instalação na tela de início, ícone e fonte Jost |
 | `privacidade.html`, `termos.html` | Páginas exigidas pela tela de consentimento do Google |
@@ -25,7 +25,7 @@ Um único bloco `(function () { ... })()`, dividido por comentários `// -------
 4. **Dados no aparelho:** `estado` com uma lista por aba e a `fila` de pendências. `registrar(tabela, item)` grava e põe na fila; `remover(tabela, id)` apaga.
 5. **Google:** login por redirecionamento (token no `#` do endereço), criação da planilha "Guia - dados", envio da fila e download de tudo.
 6. **Telas:** `SECOES` define título, ícone e tela pai; `irPara(nome)` troca de tela; `desenhar()` redesenha a tela atual.
-7. **Lembretes e tarefas:** `tarefaNoDia(t, dia)` diz se a tarefa cai num dia; formulários `abrirLembrete` e `abrirTarefa`; `desenharHome` monta as tarefas do dia (tela inicial), `desenharLembretes` os lembretes, `desenharTarefas` a lista de todas as tarefas e `desenharConcluidos` os lembretes feitos. `criarAlarme` abre o atalho do despertador. Constantes no topo da seção: `HORA_PADRAO`, `DIAS_NAO_CUMPRIDAS`, `DIAS_PROXIMOS`.
+7. **Lembretes e tarefas:** `tarefaNoDia(t, dia)` diz se a tarefa cai num dia; formulários `abrirLembrete` e `abrirTarefa`; `desenharHome` monta as tarefas do dia (tela inicial), `desenharLembretes` os lembretes, `desenharTarefas` a lista de todas as tarefas e `desenharConcluidos` os lembretes feitos. `criarAlarme` abre o atalho do despertador. `diaTela` guarda o dia aberto em cada tela e `desenharSeletorDia` desenha o ‹ data ›. Constantes no topo da seção: `HORA_PADRAO`, `DIAS_NAO_CUMPRIDAS`, `DIAS_PROXIMOS`.
 8. **Perfil, backup, modo sem conta, troca de acesso, boas-vindas e início.**
 
 ## Como os dados andam

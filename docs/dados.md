@@ -7,15 +7,15 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | Aba | Colunas | Desde |
 | --- | --- | --- |
 | `Lembretes` | id, titulo, dia, hora, obs, feito_em, registrado_em, despertador | 0.2.0 (despertador: 0.3.0) |
-| `Tarefas` | id, titulo, frequencia, dias_semana, dia_mes, hora, obs, inicio, ativa, registrado_em, prioridade | 0.2.0 (prioridade: 0.3.0) |
+| `Tarefas` | id, titulo, frequencia, dias_semana, dia_mes, hora, obs, inicio, ativa, registrado_em, prioridade, data | 0.2.0 (prioridade: 0.3.0; data: 0.4.0) |
 | `Conclusoes` | id, tarefa_id, dia, registrado_em | 0.2.0 |
 | `Preferencias` | id, chave, valor, registrado_em | 0.1.0 |
 
 > **Regra:** a planilha é lida pela **posição** das colunas. Coluna nova entra sempre **no fim** da aba, nunca no meio.
 
 - **Lembretes:** `dia` (AAAA-MM-DD) e `hora` (HH:MM) podem ficar vazios. `feito_em` vazio = pendente; preenchido = data e hora em que foi concluído. `despertador` = `sim` ou `nao` (veja [despertador.md](despertador.md)).
-- **Tarefas:** `frequencia` = `diaria`, `semanal` ou `mensal`. Semanal usa `dias_semana` (ex.: `1,4` = segunda e quinta; 0 = domingo). Mensal usa `dia_mes` (1 a 31; em mês sem esse dia, vale o último). `inicio` = dia em que a tarefa foi criada (antes dele não há "não cumprida"). `ativa` = `sim` ou `nao` (pausada). `prioridade` = `urgente`, `alta`, `media` ou `baixa` (vazio conta como `media`).
-- **Conclusoes:** uma linha por tarefa feita num dia, com `id` = `tarefa_id@dia`. Ocorrência sem conclusão depois que o dia passou = não cumprida. Apagar a tarefa apaga as conclusões dela.
+- **Tarefas:** `frequencia` = `unica` (uma vez, no dia `data`), `diaria`, `semanal` ou `mensal`. Semanal usa `dias_semana` (ex.: `1,4` = segunda e quinta; 0 = domingo). Mensal usa `dia_mes` (1 a 31; em mês sem esse dia, vale o último). `inicio` = dia em que a tarefa foi criada (antes dele não há "não cumprida"). `ativa` = `sim` ou `nao` (pausada). `prioridade` = `urgente`, `alta`, `media` ou `baixa` (vazio conta como `media`).
+- **Conclusoes:** uma linha por tarefa feita num dia, com `id` = `tarefa_id@dia`. Ocorrência sem conclusão depois que o dia passou = não cumprida. Conclusão num dia futuro = tarefa adiantada. Apagar a tarefa apaga as conclusões dela.
 
 `Preferencias` é chave/valor: vale a linha mais recente de cada chave. Hoje guarda `boas_vindas` (quando a pessoa passou pela tela de boas-vindas).
 

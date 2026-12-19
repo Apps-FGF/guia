@@ -2,6 +2,14 @@
 
 Todas as mudanças do G•uia, por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 0.4.0 · 19/12/2026
+
+- **Seletor de dia** (‹ data ›, como no G/inga) em Tarefas e Lembretes, para o passado e para o futuro. Num dia passado dá para marcar o que ficou para trás; num dia futuro, marcar é **adiantar**. Novo lembrete ou tarefa já vem com o dia aberto na tela. "Voltar para hoje" aparece quando o dia não é hoje.
+- **Tarefa "Uma vez"**: tarefa para um dia específico (com prioridade e hora), que aparece em Próximas e pode ser marcada antes do dia.
+- **Alarme com o título do lembrete:** o Guia manda a hora e o título em duas linhas; o atalho "Guia Despertador" agora separa as linhas e usa o título como rótulo do alarme.
+- **Instalar o atalho com um toque:** com o link do iCloud em `config.js` (`atalhoDespertador`), a ajuda mostra o botão "Instalar o atalho". Sem o link, mostra o passo a passo para montar à mão.
+- Coluna nova no fim da aba `Tarefas`: `data` (dia da tarefa "Uma vez").
+
 ## 0.3.1 · 19/12/2026
 
 - **Despertador mais simples:** o Guia manda só a hora para o atalho, que agora tem duas ações (*Obter Datas da Entrada* e *Criar Alarme*). A versão anterior dividia o texto e o iPhone não aceitava criar o alarme.
