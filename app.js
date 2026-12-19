@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  const VERSAO = '0.3.0';
+  const VERSAO = '0.3.1';
 
   // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -513,31 +513,49 @@
 
   // ---------- Despertador no iPhone (app Atalhos) ----------
   // Um app web não cria alarme no Relógio. O caminho é um atalho "Guia Despertador", criado uma vez pela pessoa,
-  // que recebe "HH:MM|título" e usa a ação "Criar Alarme". O Guia só abre o link shortcuts://run-shortcut.
-  // O alarme do Relógio não tem data: toca na próxima vez que der aquele horário.
+  // com só duas ações: "Obter Datas da Entrada" (transforma o texto "07:30" em horário) e "Criar Alarme".
+  // O Guia abre o link shortcuts://run-shortcut mandando só a hora. O alarme do Relógio não tem data:
+  // toca na próxima vez que der aquele horário.
   const ATALHO = 'Guia Despertador';
   const ehIphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const linkAtalho = (hora) => 'shortcuts://run-shortcut?name=' + encodeURIComponent(ATALHO) + '&input=text&text=' + encodeURIComponent(hora);
   function criarAlarme(l) {
     if (!ehHora(l.hora)) { avisar('Coloque uma hora no lembrete para criar o alarme'); return; }
     if (!ehIphone()) { avisar('O despertador funciona só no iPhone (pelo app Atalhos)'); return; }
-    location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(ATALHO) + '&input=text&text=' + encodeURIComponent(l.hora + '|' + l.titulo);
+    location.href = linkAtalho(l.hora);
+  }
+  function testarAlarme() {
+    if (!ehIphone()) { avisar('O teste funciona só no iPhone'); return; }
+    const d = new Date(Date.now() + 2 * 60000);
+    location.href = linkAtalho(dd(d.getHours()) + ':' + dd(d.getMinutes()));
   }
   function abrirAjudaDespertador() {
     abrirFolha('Despertador no iPhone', (c) => {
-      c.innerHTML = '<div class="ajuda">' +
-        '<p>O Guia cria o alarme no app <b>Relógio</b> por meio de um atalho do app <b>Atalhos</b>. Você monta esse atalho uma vez só:</p>' +
-        '<ol>' +
-        '<li>Abra o app <b>Atalhos</b> e toque em <b>+</b> para criar um atalho novo.</li>' +
-        '<li>Dê o nome <b>' + ATALHO + '</b> (exatamente assim).</li>' +
-        '<li>Adicione a ação <b>Dividir Texto</b>. Em texto, escolha <b>Entrada do Atalho</b>. Em separador, escolha <b>Personalizado</b> e digite <b>|</b> (barra vertical).</li>' +
-        '<li>Adicione <b>Obter Item da Lista</b> e deixe <b>Primeiro Item</b> (é a hora).</li>' +
-        '<li>Adicione outra <b>Obter Item da Lista</b>, da lista <b>Texto Dividido</b>, e troque para <b>Último Item</b> (é o título).</li>' +
-        '<li>Adicione <b>Criar Alarme</b>. Em hora, escolha o primeiro <b>Item da Lista</b>. Toque na seta para ver mais e, em rótulo, escolha o segundo <b>Item da Lista</b>.</li>' +
-        '<li>Pronto. No Guia, marque <b>Despertador no iPhone</b> no lembrete, com uma hora.</li>' +
-        '</ol>' +
-        '<p class="muted pequeno">Na primeira vez, o iPhone pergunta se pode abrir o Atalhos e se o atalho pode criar alarmes: toque em Abrir e em Permitir.</p>' +
-        '<p class="muted pequeno">O alarme do Relógio não guarda data: ele toca na próxima vez que der aquele horário. Por isso o Guia cria o alarme sozinho só para lembretes de hoje ou de amanhã. Para os outros, toque no relógio ao lado do lembrete no dia (ou na véspera).</p>' +
-        '</div>';
+      const passos = [
+        ['Abra o app <b>Atalhos</b>', 'É o app de ícone colorido com dois quadrados. Fique na aba <b>Atalhos</b>, embaixo.'],
+        ['Toque no <b>+</b>', 'Fica no canto de cima, à direita. Abre um atalho novo, vazio.'],
+        ['Dê o nome', 'Toque no nome lá em cima (“Novo Atalho”), depois em <b>Renomear</b>, e escreva <b>' + ATALHO + '</b>, exatamente assim.'],
+        ['Primeira ação: <b>Obter Datas da Entrada</b>', 'Toque na barra de busca de ações embaixo, digite <b>datas</b> e toque em <b>Obter Datas da Entrada</b>. Ela já vem ligada à <b>Entrada do Atalho</b>, que é a hora que o Guia manda. Não mude nada.'],
+        ['Segunda ação: <b>Criar Alarme</b>', 'Busque <b>alarme</b> e toque em <b>Criar Alarme</b>. Ela entra logo abaixo da primeira.'],
+        ['Ligue a hora do alarme às datas', 'Na ação Criar Alarme, toque no horário em azul. Em vez de escolher uma hora, toque em <b>Selecionar Variável</b> e depois no bloco <b>Datas</b> da ação de cima. O horário vira o bloco <b>Datas</b>.'],
+        ['Salve', 'Toque em <b>OK</b> (ou no <b>X</b>, no iOS mais novo). O atalho está pronto.'],
+        ['Teste', 'Volte ao Guia e toque em <b>Testar o atalho</b>, aqui embaixo. Ele cria um alarme para daqui a 2 minutos. Na primeira vez o iPhone pergunta se pode abrir o Atalhos e se pode criar alarmes: toque em <b>Abrir</b> e em <b>Permitir</b>.'],
+      ];
+      const box = el('div', 'ajuda');
+      box.appendChild(Object.assign(el('p'), { innerHTML: 'O Guia cria o alarme no app <b>Relógio</b> com a ajuda de um atalho que você monta <b>uma vez só</b>, com duas ações.' }));
+      const ol = el('ol', 'passos');
+      passos.forEach(([t, d], i) => {
+        const li = el('li', 'passo');
+        li.appendChild(el('span', 'passo-n', String(i + 1)));
+        const tx = el('div'); tx.appendChild(Object.assign(el('div', 'passo-t'), { innerHTML: t })); tx.appendChild(Object.assign(el('p'), { innerHTML: d }));
+        li.appendChild(tx); ol.appendChild(li);
+      });
+      box.appendChild(ol);
+      const teste = el('button', 'primario largo', 'Testar o atalho'); teste.type = 'button'; teste.onclick = testarAlarme;
+      box.appendChild(teste);
+      box.appendChild(Object.assign(el('p', 'muted pequeno espaco-cima'), { innerHTML: 'Se o teste der erro, confira o nome do atalho (com espaço e as maiúsculas) e se o horário da ação Criar Alarme é o bloco <b>Datas</b>.' }));
+      box.appendChild(el('p', 'muted pequeno', 'O alarme do Relógio não guarda data: toca na próxima vez que der aquele horário. Por isso o Guia cria o alarme sozinho só para lembretes de hoje ou de amanhã. Para os outros, toque no relógio ao lado do lembrete no dia (ou na véspera).'));
+      c.appendChild(box);
     });
   }
   const dataDe = (s) => { const [a, m, d] = String(s).split('-').map(Number); return new Date(a, m - 1, d); };

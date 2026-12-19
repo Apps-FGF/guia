@@ -441,3 +441,11 @@ li button.alarme svg { width: 22px; height: 22px; }
 .ajuda p { margin: 0 0 12px; }
 .ajuda ol { margin: 0 0 14px; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
 .ajuda li { display: list-item; border: 0; padding: 0; }
+/* passo a passo do despertador */
+.ajuda ol.passos { list-style: none; padding: 0; gap: 0; }
+.ajuda li.passo { display: flex; align-items: flex-start; justify-content: flex-start; gap: 12px; padding: 12px 0; border-top: 1px solid var(--linha); }
+.ajuda li.passo:first-child { border-top: 0; }
+.passo-n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-2); color: #fff; font-weight: 600; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.ajuda .passo-t { font-weight: 600; margin-bottom: 2px; }
+.ajuda li.passo p { margin: 0; color: #c7c7cc; font-size: 14px; }
