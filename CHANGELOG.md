@@ -2,6 +2,11 @@
 
 Todas as mudanças do G•uia, por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 0.3.1 · 19/12/2026
+
+- **Despertador mais simples:** o Guia manda só a hora para o atalho, que agora tem duas ações (*Obter Datas da Entrada* e *Criar Alarme*). A versão anterior dividia o texto e o iPhone não aceitava criar o alarme.
+- Passo a passo refeito, um passo por vez, com o botão **Testar o atalho** (alarme daqui a 2 minutos).
+
 ## 0.3.0 · 18/12/2026
 
 Ajustes pedidos depois da 0.2.0.
