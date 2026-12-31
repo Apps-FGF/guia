@@ -2,8 +2,8 @@
 // A versão nova é baixada inteira por trás e entra quando a pessoa toca em "Atualizar" (ou na próxima abertura).
 // IMPORTANTE: troque o nome do CACHE a cada versão publicada; é isso que faz o aviso de "Nova versão" aparecer.
 // O prefixo "guia-" continua, para apagar as versões antigas deste app.
-const CACHE = 'guia-v1.4.0';
-const ARQUIVOS = ['./', 'index.html', 'styles.css', 'app.js', 'nucleo/backup.js', 'nucleo/dados.js', 'nucleo/drive.js', 'nucleo/telas.js', 'nucleo/evolucao.js', 'nucleo/metas.js', 'nucleo/metas-tela.js', 'nucleo/inicio.js', 'modulos/guia.js', 'modulos/guia-evolucao.js', 'config.js', 'manifest.webmanifest', 'privacidade.html', 'termos.html', 'icons/genese.svg', 'icons/genese-favicon.svg', 'icons/genese-180.png', 'fonts/jost-latin.woff2', 'fonts/jost-latin-ext.woff2'];
+const CACHE = 'guia-v1.5.0';
+const ARQUIVOS = ['./', 'index.html', 'styles.css', 'app.js', 'nucleo/backup.js', 'nucleo/dados.js', 'nucleo/drive.js', 'nucleo/telas.js', 'nucleo/evolucao.js', 'nucleo/metas.js', 'nucleo/metas-tela.js', 'nucleo/inicio.js', 'nucleo/avisos.js', 'modulos/guia.js', 'modulos/guia-evolucao.js', 'config.js', 'manifest.webmanifest', 'privacidade.html', 'termos.html', 'icons/genese.svg', 'icons/genese-favicon.svg', 'icons/genese-180.png', 'fonts/jost-latin.woff2', 'fonts/jost-latin-ext.woff2'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS.map((u) => new Request(u, { cache: 'reload' }))))); self.skipWaiting(); });
 // apaga só as versões antigas deste app: os outros apps da família guardam os arquivos deles no mesmo endereço
 self.addEventListener('activate', (e) => {
@@ -19,5 +19,17 @@ self.addEventListener('fetch', (e) => {
     if (guardado) return guardado;
     // o que não está na lista: busca na internet
     return fetch(e.request, { cache: 'no-cache' });
+  }));
+});
+// avisos (docs/avisos.md). O iPhone mostra e abre sozinho o formato que o serviço manda; isto cobre os outros navegadores.
+self.addEventListener('push', (e) => {
+  let n = {}; try { n = e.data.json().notification || {}; } catch (x) { /* sem texto: mostra o padrão, porque todo aviso tem de aparecer */ }
+  e.waitUntil(self.registration.showNotification(n.title || 'Gênese', { body: n.body || 'Toque para abrir.', icon: 'icons/genese-192.png', lang: 'pt-BR' }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((js) => {
+    const aberta = js.find((j) => j.url.indexOf(self.registration.scope) === 0);
+    return aberta ? aberta.focus() : self.clients.openWindow(self.registration.scope);
   }));
 });
