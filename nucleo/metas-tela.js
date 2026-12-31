@@ -44,7 +44,7 @@ function registrarMeta(m, dia) {
   fontesDeMeta()[m.fonte].abrir(dia);
 }
 const linhasMetas = (dia) => metasDoDia(dia).map(({ m, e }) => linhaMeta(m, e, dia));
-const linhasMetasPendentes = () => metasDoDia(hoje()).filter((x) => !x.e.pronta).map(({ m, e }) => linhaMeta(m, e, hoje()));
+const linhasMetasPendentes = (modulo) => metasDoDia(hoje(), modulo).filter((x) => !x.e.pronta).map(({ m, e }) => linhaMeta(m, e, hoje()));
 // diárias de ontem (ainda dá tempo de marcar) e a semana que acabou de fechar sem chegar ao alvo
 function linhasMetasPerdidas() {
   const l = [];
@@ -63,7 +63,7 @@ function camposAlvo(box, m, valor) {
     return { ler: () => Math.max(0, Math.round((Number(h.value) || 0) * 60 + (Number(min.value) || 0))), foco: h, campos: [h, min] };
   }
   const q = campo(box, 'Quantidade' + (m.unidade ? ' (' + m.unidade + ')' : ''), 'input', { inputmode: 'decimal', placeholder: '0', autocomplete: 'off' }, valor ? String(valor).replace('.', ',') : '');
-  return { ler: () => lerNumero(q.value), foco: q, campos: [q] };
+  return { ler: () => lerNumero(q.value), foco: q, campos: [q], definir: (v) => { q.value = String(v).replace('.', ','); } };
 }
 // lista do que dá para virar meta, por módulo
 function escolherMeta() {
@@ -96,6 +96,7 @@ function abrirMeta(item, fonte) {
       f.appendChild(el('span', 'rot-campo', 'Conta por'));
       f.appendChild(segmentado(fo.periodos.map((p) => [p, p === 'semana' ? 'Semana' : 'Dia']), periodo, (v) => { periodo = v; prever(); }));
     }
+    let salvarSugestao = null; const antesDoAlvo = el('div', 'formulario'); if (fo.sugerir) f.appendChild(antesDoAlvo);
     if (tipo !== 'feito') { rotAlvo = el('span', 'rot-campo'); f.appendChild(rotAlvo); alvo = camposAlvo(f, { tipo, unidade }, editar ? Number(item.alvo) : 0); alvo.campos.forEach((i) => { i.oninput = () => prever(); }); }
     f.appendChild(el('span', 'rot-campo', 'Em quais dias'));
     const esc = el('div', 'escolhas dias-semana');
@@ -112,6 +113,7 @@ function abrirMeta(item, fonte) {
       previa.textContent = periodo !== 'semana' ? 'O app cria uma tarefa' + (tipo === 'feito' ? '' : ' de ' + valorMeta(r, r.alvo)) + ' em cada dia escolhido.'
         : 'O app cria tarefas de cerca de ' + valorMeta(r, dividir(r, r.alvo, dias.length)) + ' em cada dia escolhido. O que faltar num dia vai para os seguintes, até domingo. A meta é cumprida com ' + valorMeta(r, r.alvo) + ' na semana.';
     }
+    if (fo.sugerir) salvarSugestao = fo.sugerir(antesDoAlvo, !editar, (v) => { alvo.definir(v); prever(); });
     prever();
     if (editar) {
       f.appendChild(el('p', 'muted pequeno', 'Mudar o alvo ou os dias vale ' + (periodo === 'semana' ? 'desta semana' : 'de hoje') + ' em diante. O que já passou fica como estava.'));
@@ -127,8 +129,10 @@ function abrirMeta(item, fonte) {
       ev.preventDefault(); const t = titulo.value.trim().replace(/\s+/g, ' '); const r = rascunho();
       if (!t) { avisar('Dê um nome à meta'); titulo.focus(); return; }
       if (!r.alvo) { avisar('Coloque o alvo da meta'); alvo.foco.focus(); return; }
+      if (fo.faixa && (r.alvo < fo.faixa[0] || r.alvo > fo.faixa[1])) { avisar('Coloque um alvo entre ' + valorMeta(r, fo.faixa[0]) + ' e ' + valorMeta(r, fo.faixa[1])); alvo.foco.focus(); return; }
       if (!dias.length) { avisar('Escolha pelo menos um dia da semana'); return; }
       if (tipo === 'tempo' && r.alvo > 1440 * (periodo === 'semana' ? dias.length : 1)) { avisar('Esse tempo não cabe nos dias escolhidos'); alvo.foco.focus(); return; }
+      if (salvarSugestao) salvarSugestao();
       salvarMeta({
         id: editar ? item.id : novoId(), titulo: t, modulo: fo.modulo.id, fonte: fo.fonte, tipo, periodo, alvo: r.alvo, unidade,
         dias_semana: dias.length === 7 ? '' : dias.slice().sort().join(','), inicio: editar ? item.inicio : hoje(), fim: '', seguinte: '', registrado_em: new Date().toISOString(),

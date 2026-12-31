@@ -92,7 +92,7 @@ input, select, textarea { font-size: 16px; }
 /* sem zoom de toque duplo (o de pinça é travado no app.js) */
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 input::placeholder { color: #636366; }
-input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px #e0606c33; }
+input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
 .linha { display: flex; gap: 10px; margin-top: 12px; }
 .linha input { flex: 1; }
 .sem-margem { margin-top: 0; }
@@ -378,6 +378,7 @@ input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webk
 .wordmark .simbolo { color: var(--accent); }
 /* o • da Jost é pequeno: um pouco maior para ler como o marcador de lista do G•uia */
 .wordmark .simbolo { font-size: 1.35em; line-height: 0; vertical-align: -.18em; margin: 0 .03em; }
+.wordmark .simbolo.barra { font-size: 1em; vertical-align: 0; margin: 0; }
 .assinatura { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 26px 0 8px; color: var(--muted); font-size: 13px; }
 .assinatura .wordmark { color: var(--text); font-size: 17px; }
 .assinatura i { width: 1px; height: 18px; background: var(--borda); }
@@ -412,7 +413,7 @@ li .quando { flex: none; color: var(--muted); font-size: 14px; font-variant-nume
 li.item.atrasado .quando, li.item.atrasado .item-txt small { color: var(--accent); }
 button.marcar { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid var(--borda-forte); background: none;
   display: flex; align-items: center; justify-content: center; }
-button.marcar svg { width: 16px; height: 16px; color: #fff; opacity: 0; }
+button.marcar svg { width: 16px; height: 16px; color: var(--no-accent); opacity: 0; }
 li.item.atrasado button.marcar { border-color: var(--accent); }
 li.item.feito button.marcar { background: var(--accent-2); border-color: var(--accent-2); }
 li.item.feito button.marcar svg { opacity: 1; }
@@ -474,6 +475,7 @@ a.botao-link.primario { background: var(--accent-2); color: var(--no-accent); pa
 body.neutro { --accent: #ffffff; --accent-2: #ffffff; --no-accent: #0b0b0c; --accent-soft: #1c1c1e; }
 /* cor de cada módulo, para usar dentro das telas neutras */
 .cor-guia { --accent: #e0606c; --accent-2: #a82c3c; --no-accent: #ffffff; --accent-soft: #2a1519; }
+.cor-ginga { --accent: #3ccb7f; --accent-2: #3ccb7f; --no-accent: #0b0b0c; --accent-soft: #182620; }
 
 /* ===== anel de progresso ===== */
 .anel { position: relative; flex: none; }
@@ -559,9 +561,9 @@ ul.nv-regras li { display: block; color: var(--muted); }
 .nv-festa { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 12px 0 4px; }
 .nv-festa .nv-selo { width: 96px; height: 96px; font-size: 44px; animation: nv-surge .5s ease-out; }
 @keyframes nv-surge { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .nv-festa .nv-selo { animation: none; } 
+@media (prefers-reduced-motion: reduce) { .nv-festa .nv-selo { animation: none; } }
 /* ===== Metas ===== */
-button.marcar.parcial { border-color: transparent; background: radial-gradient(closest-side, var(--card) 76%, transparent 78%), conic-gradient(var(--accent) var(--parte), var(--borda-forte) 0); }
+button.marcar.parcial { border-color: transparent; background: radial-gradient(closest-side, var(--card) 76%, transparent 78%), conic-gradient(var(--accent) var(--parte), var(--borda-forte) 0); background-origin: border-box; }
 .meta-card { padding: 16px; }
 button.meta-topo { width: 100%; display: flex; align-items: center; gap: 12px; padding: 0 0 12px; background: none; color: var(--text); text-align: left; border-radius: 0; font-weight: 400; }
 .meta-topo .item-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -571,3 +573,12 @@ button.meta-topo { width: 100%; display: flex; align-items: center; gap: 12px; p
 .meta-pe { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
 .meta-pe button { flex: none; padding: 8px 14px; font-size: 14px; }
 .previa-meta { margin: 4px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--card-2); color: #c7c7cc; font-size: 14px; }
+
+/* ===== G/inga: hidratação ===== */
+.ag-meta { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: -6px 0 18px; }
+.ag-meta:empty { display: none; }
+button.sem-dia { background: none; padding: 4px 0; font-weight: 400; }
+button.sem-dia[aria-pressed="true"] { color: var(--accent); font-weight: 500; }
+button.sem-dia .anel-n { color: var(--text); }
+button.quadradinho:disabled { opacity: .35; cursor: default; }
+#ag-anel .anel b { font-size: 28px; } /* cabe "10.000 ml" */
