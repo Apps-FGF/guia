@@ -117,8 +117,9 @@ const evolucao = (function () {
   const niveis = () => { const atual = nivelDe(total()); return NIVEIS.map(([, nome], i) => {
     const r = linhaNivel(i + 1); return { n: i + 1, nome, xp: limite(i + 1), alcancado: i + 1 <= atual, dia: r && vale(r) ? r.dia : '' };
   }); };
+  const ganhoEntre = (de, ate) => estado.evolucao.reduce((s, r) => s + (vale(r) && r.dia >= de && r.dia <= ate ? Number(r.xp) || 0 : 0), 0);
   const historico = () => estado.evolucao.filter((r) => r.tipo !== NIVEL)
     .sort((a, b) => (a.dia !== b.dia ? (a.dia < b.dia ? 1 : -1) : String(a.registrado_em) < String(b.registrado_em) ? 1 : -1));
 
-  return { modulo, conciliar, resumo, niveis, historico, vale, INICIO, TETO_DIA };
+  return { modulo, conciliar, resumo, niveis, historico, ganhoEntre, vale, INICIO, TETO_DIA };
 })();

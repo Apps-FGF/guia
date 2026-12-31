@@ -243,6 +243,7 @@ async function sincronizar() {
     await enviarFila();
     await baixarTudo();
     continuarMigracao(); // veio do modo sem conta: junta os dados do aparelho aos do Drive
+    evolucao.conciliar(); // o que foi feito em outro aparelho também entra no histórico de XP
     ultimoErro = '';
     guardar.gravar('guia-sinc', Date.now());
   } catch (e) {

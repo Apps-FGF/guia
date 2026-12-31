@@ -11,10 +11,12 @@ let mostrandoSalvo = false;
 let salvoTimer = null;
 function salvou(txt) {
   terminouEdicao();
-  salvoTxt = txt || ''; mostrandoSalvo = true;
+  const { ganho, nivel } = evolucao.conciliar();
+  salvoTxt = (txt || '') + (ganho ? ' ' + (ganho > 0 ? '+' : '−') + Math.abs(ganho) + ' XP' : ''); mostrandoSalvo = true;
   clearTimeout(salvoTimer); salvoTimer = null;
   if (!ehGoogle()) salvoTimer = setTimeout(esconderSalvo, 3200);
   desenhar(); atualizarStatus(); sincronizar();
+  if (nivel) festejarNivel(nivel);
 }
 function esconderSalvo() { mostrandoSalvo = false; salvoTimer = null; atualizarStatus(); }
 
@@ -64,6 +66,7 @@ const SECOES = {
   inicio: ['Início', 'genese'],
   tarefas: ['Tarefas', 'logo', '', 'guia'],
   lembretes: ['Lembretes', 'logo', '', 'guia'],
+  evolucao: ['Evolução', 'logo', '', 'guia'],
   'todas-tarefas': ['Todas as tarefas', 'tarefa', 'tarefas', 'guia'],
   concluidos: ['Concluídos', 'check', 'lembretes', 'guia'],
   perfil: ['Perfil', 'perfil'],

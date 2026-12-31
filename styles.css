@@ -512,3 +512,35 @@ button.area-topo:active { transform: none; background: var(--card-2); }
 /* ===== abas dentro de um módulo ===== */
 .abas-modulo { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; margin-bottom: 14px; }
 .abas-modulo button[aria-pressed="true"] { background: #2c2c2e; color: var(--text); }
+
+/* ===== Evolução: nível e XP ===== */
+button.nv-faixa { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; color: var(--text); text-align: left; font-weight: 400; }
+.nv-selo { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent); color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.nv-selo.grande { width: 72px; height: 72px; font-size: 32px; border-width: 3px; }
+.nv-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.nv-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nv-linha b { font-size: 17px; color: var(--text); font-weight: 600; }
+.nv-txt small { color: var(--muted); font-size: 13px; }
+.nv-faixa .seta { color: var(--muted); font-size: 22px; }
+.nv-barra { display: block; height: 8px; border-radius: 99px; background: #ffffff1a; overflow: hidden; }
+.nv-barra i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width .5s ease-out; }
+.nv-cab { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.nv-cab h2, .nv-festa h2 { color: var(--text); font-size: 24px; line-height: 1.2; margin: 0; }
+.nv-cab small { font-size: 13px; }
+.nv-falta { margin: 9px 0 0; }
+.nv-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.nv-nums div { background: var(--card-2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; }
+.nv-nums b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.nv-lista li { justify-content: flex-start; gap: 12px; }
+.nv-lista .item-txt { flex: 1; }
+.nv-lista .nv-selo { width: 30px; height: 30px; font-size: 14px; }
+.nv-lista .futuro .nv-selo { border-color: var(--borda-forte); color: var(--muted); }
+.nv-lista .futuro .ml { color: var(--muted); }
+ul.nv-regras li { display: block; color: var(--muted); }
+.xp-valor { flex: none; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.desfeito .ml { text-decoration: line-through; }
+.desfeito .ml, .desfeito .xp-valor { color: var(--muted); }
+.nv-festa { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 12px 0 4px; }
+.nv-festa .nv-selo { width: 96px; height: 96px; font-size: 44px; animation: nv-surge .5s ease-out; }
+@keyframes nv-surge { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .nv-festa .nv-selo { animation: none; } .nv-barra i { transition: none; } }
