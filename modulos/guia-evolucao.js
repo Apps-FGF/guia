@@ -33,25 +33,17 @@ evolucao.modulo('guia', {
     : estado.lembretes.some((l) => l.id === ref)),
 });
 
-// ---------- Faixa de nível no Início ----------
+// ---------- Nível no topo do Início ----------
 const numero = (n) => Number(n).toLocaleString('pt-BR');
 const dataCompleta = (d) => d.split('-').reverse().join('/');
 const contagemComecou = () => hoje() >= evolucao.INICIO;
-function barraNivel(r) {
-  const b = el('div', 'nv-barra'); b.setAttribute('role', 'img'); b.setAttribute('aria-label', Math.floor(r.parte * 100) + '% do caminho até o próximo nível');
-  const i = el('i'); i.style.width = (r.parte * 100).toFixed(1) + '%'; b.appendChild(i); return b;
-}
 const textoFalta = (r) => (!contagemComecou() ? 'A contagem começa em ' + dataCompleta(evolucao.INICIO)
   : r.proximo ? 'Faltam ' + numero(r.falta) + ' XP para ' + r.proximo : 'Você chegou ao último nível');
-function desenharFaixaNivel() {
-  const box = $('inicio-nivel'); box.innerHTML = '';
+const anelNivel = (r, cls, texto) => anel([{ valor: r.parte }], 1, cls, [String(r.nivel), texto]);
+function desenharSeloNivel() {
+  const box = $('topo-acao'); box.innerHTML = '';
   const r = evolucao.resumo();
-  const b = el('button', 'card nv-faixa'); b.type = 'button';
-  b.appendChild(el('span', 'nv-selo', String(r.nivel)));
-  const t = el('span', 'nv-txt');
-  const linha = el('span', 'nv-linha'); linha.appendChild(el('b', '', r.nome)); linha.appendChild(el('span', '', numero(r.xp) + ' XP')); t.appendChild(linha);
-  t.appendChild(barraNivel(r)); t.appendChild(el('small', '', textoFalta(r)));
-  b.appendChild(t); b.appendChild(el('span', 'seta', '›'));
+  const b = el('button', 'selo-nivel'); b.type = 'button'; b.appendChild(anelNivel(r, 'selo'));
   b.setAttribute('aria-label', 'Nível ' + r.nivel + ', ' + r.nome + ', ' + numero(r.xp) + ' XP. ' + textoFalta(r) + '. Abrir a Evolução');
   b.onclick = () => irPara('evolucao'); box.appendChild(b);
 }
@@ -83,11 +75,8 @@ function linhaXp(r) {
 function desenharEvolucao() {
   const r = evolucao.resumo(); const h = hoje();
   const topo = $('e-nivel'); topo.innerHTML = '';
-  const cab = el('div', 'nv-cab'); cab.appendChild(el('span', 'nv-selo grande', String(r.nivel)));
-  const t = el('div'); t.appendChild(el('small', 'muted', 'Nível ' + r.nivel)); t.appendChild(el('h2', '', r.nome));
-  if (r.desde) t.appendChild(el('small', 'muted', 'desde ' + dataCompleta(r.desde)));
-  cab.appendChild(t); topo.appendChild(cab); topo.appendChild(barraNivel(r));
-  topo.appendChild(el('p', 'muted pequeno nv-falta', numero(r.xp) + (r.ate ? ' de ' + numero(r.ate) : '') + ' XP · ' + textoFalta(r)));
+  const cab = el('div', 'anel-centro'); cab.appendChild(anelNivel(r, 'grande', r.nome)); topo.appendChild(cab);
+  topo.appendChild(el('p', 'muted pequeno nv-falta', numero(r.xp) + (r.ate ? ' de ' + numero(r.ate) : '') + ' XP · ' + textoFalta(r) + (r.desde ? ' · desde ' + dataCompleta(r.desde) : '')));
   const nums = el('div', 'nv-nums');
   const segunda = somaDias(h, -((dataDe(h).getDay() + 6) % 7));
   [['Hoje', evolucao.ganhoEntre(h, h)], ['Nesta semana', evolucao.ganhoEntre(segunda, h)]].forEach(([n, v]) => {

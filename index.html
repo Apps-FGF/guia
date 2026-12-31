@@ -31,6 +31,8 @@
   <symbol id="i-meta" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/></g><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-alarme" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 9.2V13l2.6 1.8M4 5.5 6.8 3M20 5.5 17.2 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-evolucao" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
   <symbol id="i-celular" viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M10.5 17.8h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
 </svg>
@@ -104,35 +106,36 @@
 <div id="tela-app" class="escondido carregando">
   <nav class="menu" aria-label="Menu">
     <div class="menu-marca"><svg class="logo"><use href="#i-genese"/></svg> <span class="wordmark">Gênese</span></div>
-    <button data-ir="inicio" data-aba="inicio" aria-label="Início"><svg><use href="#i-home"/></svg><span>Início</span></button>
-    <button data-ir="metas" data-aba="metas" aria-label="Metas"><svg><use href="#i-meta"/></svg><span>Metas</span></button>
-    <button data-ir="tarefas" data-aba="guia" aria-label="G•uia"><svg class="logo cor-guia"><use href="#i-logo"/></svg><span>G•uia</span></button>
-    <button data-ir="perfil" data-aba="perfil" aria-label="Perfil"><svg><use href="#i-perfil"/></svg><span>Perfil</span></button>
+    <!-- dentro de um módulo, o G volta ao Início; as telas do módulo entram por montarMenus (nucleo/telas.js) -->
+    <button class="menu-volta fora" type="button" data-ir="inicio" aria-label="Voltar ao Início do Gênese"><svg class="logo"><use href="#i-genese"/></svg></button>
+    <div class="menu-grupo" data-menu="casa">
+      <button type="button" data-ir="inicio"><svg><use href="#i-home"/></svg><span>Início</span></button>
+      <button type="button" data-ir="metas"><svg><use href="#i-meta"/></svg><span>Metas</span></button>
+      <button type="button" data-ir="perfil"><svg><use href="#i-perfil"/></svg><span>Perfil</span></button>
+    </div>
+    <button class="menu-criar" id="menu-criar" type="button" aria-label="Criar"><svg><use href="#i-mais"/></svg><span>Criar</span></button>
     <div class="menu-status" id="menu-status" role="status" aria-live="polite"></div>
   </nav>
 
   <main id="conteudo"><div class="pagina">
   <header class="topo">
     <button class="voltar escondido" id="voltar" aria-label="Voltar"><svg><use href="#i-voltar"/></svg></button>
-    <span class="ic-secao" id="ic-secao"></span>
-    <div>
+    <div class="topo-txt">
       <h1 id="titulo-secao"></h1>
       <div class="data" id="data-hoje"></div>
     </div>
+    <div id="topo-acao"></div>
   </header>
   <div class="alerta-backup escondido" id="alerta-backup"></div>
 
   <!-- ===== Início do Gênese (nucleo/inicio.js) ===== -->
   <div data-secao="inicio" class="escondido inicio">
-    <div id="inicio-nivel"></div>
-    <section class="card dia" id="inicio-dia"></section>
+    <div class="anel-centro" id="inicio-anel"></div>
+    <section class="card proximas escondido" id="inicio-dia"></section>
+    <div id="inicio-areas"></div>
     <div>
       <div class="rotulo">Seus últimos 7 dias</div>
-      <section class="card semana" id="inicio-semana"></section>
-    </div>
-    <div>
-      <div class="rotulo">Áreas da sua vida</div>
-      <div id="inicio-areas"></div>
+      <section class="semana" id="inicio-semana"></section>
     </div>
   </div>
 
@@ -148,22 +151,15 @@
     <details class="registros escondido" id="m-encerradas"><summary>Metas encerradas</summary><ul id="m-fim"></ul></details>
   </div>
 
-  <!-- ===== Módulo G•uia: abas do topo ===== -->
-  <div class="segmentado abas-modulo escondido" data-abas="guia">
-    <button type="button" data-ir="tarefas">Tarefas</button>
-    <button type="button" data-ir="lembretes">Lembretes</button>
-    <button type="button" data-ir="evolucao">Evolução</button>
-  </div>
-
   <!-- ===== G•uia: tarefas do dia ===== -->
   <div data-secao="tarefas" class="escondido">
     <div class="seletor-dia" data-dia-de="tarefas"></div>
-    <button class="primario largo com-icone" type="button" id="h-tarefa"><svg><use href="#i-mais"/></svg>Nova tarefa</button>
+    <div class="anel-centro" id="h-anel"></div>
     <div id="h-listas"></div>
     <section class="card vazio escondido" id="h-vazio">
       <svg class="ic-grande"><use href="#i-tarefa"/></svg>
       <b>Nenhuma tarefa ainda</b>
-      <p class="muted pequeno">Tarefas são o que se repete: todo dia, em dias da semana ou num dia do mês.</p>
+      <p class="muted pequeno">Tarefas são o que se repete: todo dia, em dias da semana ou num dia do mês. Toque no + para criar.</p>
     </section>
     <button class="link centro-bloco" type="button" data-ir="todas-tarefas">Ver todas as tarefas</button>
   </div>
@@ -171,12 +167,12 @@
   <!-- ===== Lembretes ===== -->
   <div data-secao="lembretes" class="escondido">
     <div class="seletor-dia" data-dia-de="lembretes"></div>
-    <button class="primario largo com-icone" type="button" id="l-novo"><svg><use href="#i-mais"/></svg>Novo lembrete</button>
+    <div class="anel-centro" id="l-anel"></div>
     <div id="l-listas"></div>
     <section class="card vazio escondido" id="l-vazio">
       <svg class="ic-grande"><use href="#i-lembrete"/></svg>
       <b>Nenhum lembrete pendente</b>
-      <p class="muted pequeno">Lembretes são o que acontece uma vez, com data e hora se quiser.</p>
+      <p class="muted pequeno">Lembretes são o que acontece uma vez, com data e hora se quiser. Toque no + para criar.</p>
     </section>
     <button class="link centro-bloco" type="button" data-ir="concluidos">Ver lembretes concluídos</button>
   </div>

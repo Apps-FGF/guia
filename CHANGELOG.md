@@ -2,6 +2,15 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.4.0 · 31/12/2026
+
+Layout novo, o "Anel". É o padrão que os próximos módulos vão seguir.
+
+- **Início:** um anel grande mostra quanto do dia já foi, com a cor de cada módulo. Embaixo, as três próximas coisas a fazer, uma linha por módulo e os últimos 7 dias em anéis pequenos. O nível fica no canto de cima e abre a Evolução.
+- **Menu:** dentro de um módulo, ele mostra as telas do módulo, e o G volta ao Início. Fora dele, o botão + cria tarefa ou lembrete.
+- **G•uia:** anel com o que foi feito no dia, em Tarefas e em Lembretes; o + fica no topo. As tarefas não cumpridas viram uma linha só, que abre com um toque.
+- Nada muda nos dados, na planilha nem nos backups.
+
 ## 1.3.0 · 31/12/2026
 
 Estrutura das metas. As metas de cada área entram junto com o módulo dela.

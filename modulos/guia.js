@@ -272,8 +272,6 @@ function abrirTarefa(item) {
     if (!editar) setTimeout(() => titulo.focus(), 80);
   });
 }
-$('l-novo').onclick = () => abrirLembrete();
-$('h-tarefa').onclick = () => abrirTarefa();
 $('t-nova').onclick = () => abrirTarefa();
 
 // uma linha da lista: círculo para marcar + texto (toque abre para editar) + hora
@@ -351,6 +349,20 @@ function desenharSeletorDia(qual) {
 // pendentes primeiro; entre elas, da mais urgente para a menos, e depois pela hora
 const ordemTarefa = (a, b) => (a.feito !== b.feito ? (a.feito ? 1 : -1) : porPrioridade(a.t, b.t) || porHora(a.t, b.t) || ordenarTitulo(a.t, b.t));
 const tarefasDoDia = (dia) => estado.tarefas.filter((t) => tarefaNoDia(t, dia)).map((t) => ({ t, feito: !!conclusaoDe(t, dia) })).sort(ordemTarefa);
+function anelDoDia(id, feitos, total) {
+  const box = $(id); box.innerHTML = '';
+  if (total) box.appendChild(anel([{ valor: feitos }], total, 'grande', [feitos + ' de ' + total, feitos === 1 ? 'feito' : 'feitos']));
+}
+let perdidasAbertas = false; // a lista de não cumpridas fica fechada até a pessoa tocar
+function grupoPerdidas(box, linhas) {
+  if (!linhas.length) return;
+  const det = el('details', 'perdidas'); det.open = perdidasAbertas;
+  const s = el('summary'); s.appendChild(el('b', '', String(linhas.length))); s.appendChild(el('span', '', linhas.length === 1 ? 'não cumprida nos últimos dias' : 'não cumpridas nos últimos dias'));
+  s.insertAdjacentHTML('beforeend', '<svg class="ic-seta" aria-hidden="true"><use href="#i-seta"/></svg>');
+  const ul = el('ul'); linhas.forEach((l) => ul.appendChild(l));
+  det.appendChild(s); det.appendChild(ul); det.ontoggle = () => { perdidasAbertas = det.open; };
+  box.appendChild(det);
+}
 function desenharTarefasDoDia() {
   desenharSeletorDia('tarefas');
   const h = hoje();
@@ -358,11 +370,13 @@ function desenharTarefasDoDia() {
   const tarefas = estado.tarefas;
   const temAlgo = tarefas.some((t) => t.ativa !== 'nao');
   const d = diaTela.tarefas;
+  const doDia = tarefasDoDia(d), metasDia = metasQueContam(d);
+  anelDoDia('h-anel', doDia.filter((x) => x.feito).length + metasDia.filter((x) => x.e.pronta).length, doDia.length + metasDia.length);
 
   if (d !== h) {
     // outro dia: as tarefas daquele dia. No passado, o que ficou sem marcar é "não cumprida";
     // no futuro, marcar = adiantar.
-    const linhas = tarefasDoDia(d).map(({ t, feito }) => linhaTarefa(t, d, d < h && !feito ? 'não cumprida' : ''));
+    const linhas = doDia.map(({ t, feito }) => linhaTarefa(t, d, d < h && !feito ? 'não cumprida' : ''));
     const metas = linhasMetas(d); grupo(box, 'Tarefas das metas', metas);
     if (linhas.length) grupo(box, d < h ? 'Tarefas do dia' : 'Tarefas do dia (marque para adiantar)', linhas);
     else if (!metas.length) { box.appendChild(el('div', 'rotulo', 'Tarefas do dia')); box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhuma tarefa neste dia.')); }
@@ -382,12 +396,12 @@ function desenharTarefasDoDia() {
   const futuras = [];
   for (let i = 1; i <= DIAS_PROXIMOS; i++) {
     const dia = somaDias(h, i);
-    const doDia = tarefasDoDia(dia).filter((x) => x.t.frequencia !== 'diaria');
-    if (doDia.length) { futuras.push(el('li', 'titulo-grupo', nomeDia(dia))); doDia.forEach(({ t }) => futuras.push(linhaTarefa(t, dia))); }
+    const naoDiarias = tarefasDoDia(dia).filter((x) => x.t.frequencia !== 'diaria');
+    if (naoDiarias.length) { futuras.push(el('li', 'titulo-grupo', nomeDia(dia))); naoDiarias.forEach(({ t }) => futuras.push(linhaTarefa(t, dia))); }
   }
 
   const metas = linhasMetas(h);
-  grupo(box, 'Não cumpridas', perdidas.concat(linhasMetasPerdidas()));
+  grupoPerdidas(box, perdidas.concat(linhasMetasPerdidas()));
   grupo(box, 'Tarefas das metas', metas);
   if (deHoje.length) grupo(box, 'Hoje', deHoje);
   else if (temAlgo) { box.appendChild(el('div', 'rotulo', 'Hoje')); box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhuma tarefa para hoje.')); }
@@ -402,6 +416,7 @@ function desenharLembretes() {
   const box = $('l-listas'); box.innerHTML = '';
   const d = diaTela.lembretes;
   const doDia = (dia) => estado.lembretes.filter((l) => l.dia === dia).sort((a, b) => (!!a.feito_em !== !!b.feito_em ? (a.feito_em ? 1 : -1) : porHora(a, b)));
+  const noDia = doDia(d); anelDoDia('l-anel', noDia.filter((l) => l.feito_em).length, noDia.length);
   if (d !== h) {
     const linhas = doDia(d).map((l) => linhaLembrete(l));
     if (linhas.length) grupo(box, 'Lembretes do dia', linhas);
@@ -473,6 +488,11 @@ MODULOS.push({
     if (!ativas && !lemb) return 'Tarefas e lembretes do seu dia';
     return plural(ativas, 'tarefa ativa', 'tarefas ativas') + ' · ' + plural(lemb, 'lembrete pendente', 'lembretes pendentes');
   },
+  telas: [
+    { id: 'tarefas', nome: 'Tarefas', icone: 'tarefa', criar: ['Nova tarefa', () => abrirTarefa()] },
+    { id: 'lembretes', nome: 'Lembretes', icone: 'lembrete', criar: ['Novo lembrete', () => abrirLembrete()] },
+    { id: 'evolucao', nome: 'Evolução', icone: 'evolucao' },
+  ],
   acoes: [
     ['Tarefa', () => { diaTela.tarefas = hoje(); abrirTarefa(); }],
     ['Lembrete', () => { diaTela.lembretes = hoje(); abrirLembrete(); }],

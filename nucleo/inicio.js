@@ -4,16 +4,17 @@
  *   id, nome, marca (HTML do nome), icone, area, tela (primeira tela do módulo)
  *   progresso(dia) -> { feitos, total }   o que foi planejado e feito num dia
  *   pendentes()    -> [li, ...]           o que falta hoje, do mais importante para o menos
- *   resumo()       -> texto curto para o cartão do módulo
+ *   resumo()       -> texto curto para a linha do módulo
  *   metas          -> metas possíveis com os registros do módulo (opcional; veja nucleo/metas.js)
- *   acoes          -> [[texto, função]]   atalhos para criar algo
+ *   acoes          -> [[texto, função]]   o que o + do menu cria
+ *   telas          -> [{ id, nome, icone, criar: [texto, função] }]   menu do módulo (até 4); criar = o + do topo (opcional)
  * A cor do módulo vem da classe "cor-<id>" no styles.css.
  *
- * #inicio-nivel é preenchido por desenharFaixaNivel (modulos/guia-evolucao.js).
+ * O nível, no canto do topo, vem de desenharSeloNivel (modulos/guia-evolucao.js).
  */
 'use strict';
 
-const MAX_NO_INICIO = 5; // quantos itens pendentes o Início mostra
+const MAX_NO_INICIO = 3; // quantos itens pendentes o Início mostra
 
 function primeiroNome() {
   const u = usuarioLocal();
@@ -24,39 +25,36 @@ function saudacao() {
   return (h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (n ? ', ' + n : '');
 }
 
-// anel do dia: cada módulo ocupa a sua parte, na sua cor
-function anelDoDia(partes, total) {
-  const R = 34, volta = 2 * Math.PI * R;
-  const feitos = partes.reduce((s, p) => s + p.feitos, 0);
-  let antes = 0, arcos = '';
-  partes.forEach((p) => {
-    if (!p.feitos) return;
-    const tam = volta * p.feitos / total;
-    arcos += '<circle class="cor-' + p.id + '" cx="40" cy="40" r="' + R + '" stroke="var(--accent)" stroke-dasharray="' + tam.toFixed(2) + ' ' + (volta - tam).toFixed(2) + '" stroke-dashoffset="' + (-antes).toFixed(2) + '"/>';
+// anel de progresso, o desenho que se repete no app todo.
+// partes = [{ valor, id }]: cada módulo ocupa a sua parte, na sua cor (sem id, vale a cor da tela)
+function anel(partes, total, cls, centro) {
+  const cheias = partes.filter((p) => p.valor > 0);
+  const vao = cheias.length > 1 ? 0.8 : 0; let antes = 0, arcos = '';
+  cheias.forEach((p) => {
+    const tam = 100 * Math.min(1, p.valor / total);
+    arcos += '<circle' + (p.id ? ' class="cor-' + p.id + '"' : '') + ' cx="50" cy="50" r="45" pathLength="100" stroke="var(--accent)" stroke-dasharray="' + Math.max(0.5, tam - vao).toFixed(2) + ' 200" stroke-dashoffset="' + (-antes).toFixed(2) + '"/>';
     antes += tam;
   });
-  const box = el('div', 'anel');
-  box.innerHTML = '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="' + R + '" stroke="#ffffff1a"/>' + arcos + '</svg>';
-  const n = el('div', 'anel-n'); n.appendChild(el('b', '', String(feitos))); n.appendChild(el('small', '', 'de ' + total)); box.appendChild(n);
+  const box = el('div', 'anel ' + (cls || ''));
+  box.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" stroke="#ffffff1a"/>' + arcos + '</svg>';
+  const n = el('div', 'anel-n'); n.appendChild(el('b', '', centro[0])); if (centro[1]) n.appendChild(el('small', '', centro[1])); box.appendChild(n);
   return box;
 }
+const porCento = (p) => (p.total ? Math.floor(100 * p.feitos / p.total) + '%' : '');
+const somaDosModulos = (dia) => MODULOS.map((m) => m.progresso(dia)).reduce((a, p) => ({ feitos: a.feitos + p.feitos, total: a.total + p.total }), { feitos: 0, total: 0 });
 
 function desenharDia() {
+  const partes = MODULOS.map((m) => ({ id: m.id, valor: m.progresso(hoje()).feitos }));
+  const s = somaDosModulos(hoje());
+  const topo = $('inicio-anel'); topo.innerHTML = '';
+  topo.appendChild(anel(partes, s.total, 'enorme', !s.total ? ['Livre', 'nada marcado para hoje']
+    : [porCento(s), s.feitos === s.total ? 'tudo feito por hoje' : s.feitos + ' de ' + s.total + ' no seu dia']));
+
+  // o que vem agora
   const box = $('inicio-dia'); box.innerHTML = '';
-  const partes = MODULOS.map((m) => Object.assign({ id: m.id }, m.progresso(hoje())));
-  const total = partes.reduce((s, p) => s + p.total, 0);
-  const falta = total - partes.reduce((s, p) => s + p.feitos, 0);
   const listas = MODULOS.map((m) => ({ m, itens: m.pendentes() })).filter((x) => x.itens.length);
-  const pendentes = listas.reduce((s, x) => s + x.itens.length, 0);
-
-  const topo = el('div', 'dia-topo');
-  if (total) topo.appendChild(anelDoDia(partes, total));
-  const t = el('div', 'dia-txt'); topo.appendChild(t);
-  t.appendChild(el('h2', '', !total ? (pendentes ? 'Dia livre, com pendências' : 'Seu dia está livre') : !falta ? 'Tudo feito por hoje' : falta === total ? 'Seu dia começa aqui' : 'Você está avançando'));
-  t.appendChild(el('p', 'muted', !total ? (pendentes ? 'Nada marcado para hoje, mas há lembretes atrasados.' : 'Nada marcado para hoje. Aproveite, ou planeje algo.')
-    : !falta ? 'Aproveite o resto do dia.' : falta === 1 ? 'Falta 1 coisa para hoje.' : 'Faltam ' + falta + ' coisas para hoje.'));
-  box.appendChild(topo);
-
+  const pendentes = listas.reduce((t, x) => t + x.itens.length, 0);
+  box.classList.toggle('escondido', !pendentes);
   let vagas = MAX_NO_INICIO;
   listas.forEach(({ m, itens }) => {
     if (vagas <= 0) return;
@@ -69,40 +67,34 @@ function desenharDia() {
   }
 }
 
-// últimos 7 dias: quanto do planejado foi feito em cada um. Dia sem nada planejado fica só marcado, não é falha.
+// últimos 7 dias: quanto do planejado foi feito em cada um. Dia sem nada planejado fica tracejado, não é falha.
 function desenharSemana() {
   const box = $('inicio-semana'); box.innerHTML = '';
   for (let i = 6; i >= 0; i--) {
-    const dia = somaDias(hoje(), -i);
-    const s = MODULOS.map((m) => m.progresso(dia)).reduce((a, p) => ({ feitos: a.feitos + p.feitos, total: a.total + p.total }), { feitos: 0, total: 0 });
+    const dia = somaDias(hoje(), -i); const s = somaDosModulos(dia);
     const nome = NOMES_DIA[dataDe(dia).getDay()];
     const col = el('div', 'sem-dia' + (i === 0 ? ' hoje' : '') + (s.total ? '' : ' livre')); col.setAttribute('role', 'img');
     col.setAttribute('aria-label', (i === 0 ? 'Hoje' : nome) + ': ' + (s.total ? s.feitos + ' de ' + s.total : 'nada planejado'));
-    const barra = el('div', 'sem-barra'); const cheio = el('i'); cheio.style.height = (s.total ? Math.round(100 * s.feitos / s.total) : 0) + '%';
-    barra.appendChild(cheio); col.appendChild(barra); col.appendChild(el('span', '', i === 0 ? 'hoje' : nome.slice(0, 3)));
+    col.appendChild(el('span', '', i === 0 ? 'hoje' : nome.slice(0, 3)));
+    col.appendChild(anel([{ valor: s.feitos }], s.total, 'mini', [String(dataDe(dia).getDate())]));
     box.appendChild(col);
   }
 }
 
+// uma linha por módulo: marca, resumo e quanto do dia dele já foi
 function desenharAreas() {
   const box = $('inicio-areas'); box.innerHTML = '';
   MODULOS.forEach((m) => {
-    const c = el('section', 'card area cor-' + m.id);
-    const abrir = el('button', 'area-topo'); abrir.type = 'button'; abrir.setAttribute('aria-label', 'Abrir o ' + m.nome);
-    abrir.innerHTML = '<span class="area-ic"><svg><use href="#i-' + m.icone + '"/></svg></span><span class="item-txt"><b>' + m.marca + '</b></span><span class="seta">›</span>';
-    abrir.querySelector('.item-txt').appendChild(el('small', '', m.resumo()));
-    abrir.onclick = () => irPara(m.tela);
-    c.appendChild(abrir);
-    const acoes = el('div', 'area-acoes');
-    m.acoes.forEach(([txt, fn]) => {
-      const b = el('button', 'cinza com-icone'); b.type = 'button'; b.innerHTML = '<svg><use href="#i-mais"/></svg>'; b.appendChild(el('span', '', txt)); b.onclick = fn;
-      acoes.appendChild(b);
-    });
-    c.appendChild(acoes); box.appendChild(c);
+    const b = el('button', 'area cor-' + m.id); b.type = 'button';
+    b.innerHTML = '<svg class="logo" aria-hidden="true"><use href="#i-' + m.icone + '"/></svg><span class="item-txt"><b>' + m.marca + '</b></span>';
+    b.querySelector('.item-txt').appendChild(el('small', '', m.resumo()));
+    b.appendChild(el('span', 'area-pct', porCento(m.progresso(hoje()))));
+    b.insertAdjacentHTML('beforeend', '<svg class="ic-seta" aria-hidden="true"><use href="#i-seta"/></svg>');
+    b.onclick = () => irPara(m.tela); box.appendChild(b);
   });
 }
 
 function desenharInicio() {
   $('titulo-secao').textContent = saudacao();
-  desenharFaixaNivel(); desenharDia(); desenharSemana(); desenharAreas();
+  desenharSeloNivel(); desenharDia(); desenharAreas(); desenharSemana();
 }
