@@ -321,21 +321,23 @@ function grupo(box, titulo, linhas) {
   card.appendChild(ul); box.appendChild(card);
 }
 
-// ---------- Seletor de dia (‹ data ›), como no G/inga, mas também para o futuro ----------
-function desenharSeletorDia(qual) {
+// ---------- Seletor de dia (‹ data ›), como no G/inga, mas também para o futuro (menos quando vem "ate") ----------
+function desenharSeletorDia(qual, ate) {
   const box = document.querySelector('[data-dia-de="' + qual + '"]');
   box.innerHTML = '';
   const d = diaTela[qual];
   const ant = el('button', 'cinza quadradinho', '‹'); ant.type = 'button'; ant.setAttribute('aria-label', 'Dia anterior');
   ant.onclick = () => { diaTela[qual] = somaDias(d, -1); desenhar(); };
   const prox = el('button', 'cinza quadradinho', '›'); prox.type = 'button'; prox.setAttribute('aria-label', 'Próximo dia');
+  prox.disabled = !!ate && d >= ate;
   prox.onclick = () => { diaTela[qual] = somaDias(d, 1); desenhar(); };
   const meio = el('label', 'dia-meio');
   const n = NOMES_DIA[dataDe(d).getDay()];
   const rel = d === hoje() ? 'Hoje' : d === somaDias(hoje(), -1) ? 'Ontem' : d === somaDias(hoje(), 1) ? 'Amanhã' : n.charAt(0).toUpperCase() + n.slice(1);
   meio.appendChild(el('b', '', rel + ', ' + dataDe(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '') + (d.slice(0, 4) !== hoje().slice(0, 4) ? ' de ' + d.slice(0, 4) : '')));
   const inp = el('input'); inp.type = 'date'; inp.value = d; inp.className = 'dia-escondido'; inp.setAttribute('aria-label', 'Escolher dia');
-  inp.addEventListener('change', () => { if (inp.value) { diaTela[qual] = inp.value; desenhar(); } });
+  if (ate) inp.max = ate;
+  inp.addEventListener('change', () => { if (inp.value) { diaTela[qual] = ate && inp.value > ate ? ate : inp.value; desenhar(); } });
   meio.appendChild(inp);
   const linha = el('div', 'seletor-linha'); linha.appendChild(ant); linha.appendChild(meio); linha.appendChild(prox); box.appendChild(linha);
   if (d !== hoje()) {
@@ -472,15 +474,14 @@ MODULOS.push({
   id: 'guia', nome: 'G•uia', icone: 'logo', tela: 'tarefas',
   marca: '<span class="wordmark">G<span class="simbolo">•</span>uia</span>',
   progresso(dia) {
-    const t = tarefasDoDia(dia), l = lembretesDoDia(dia), m = metasQueContam(dia);
-    return { feitos: t.filter((x) => x.feito).length + l.filter((x) => x.feito_em).length + m.filter((x) => x.e.pronta).length, total: t.length + l.length + m.length };
+    const t = tarefasDoDia(dia), l = lembretesDoDia(dia);
+    return { feitos: t.filter((x) => x.feito).length + l.filter((x) => x.feito_em).length, total: t.length + l.length };
   },
-  // lembretes atrasados, lembretes de hoje, tarefas das metas e tarefas de hoje (da mais urgente para a menos)
+  // lembretes atrasados, lembretes de hoje e tarefas de hoje (da mais urgente para a menos). As metas vêm do módulo de cada uma
   pendentes() {
     const h = hoje(); const aFazer = estado.lembretes.filter((l) => !l.feito_em && ehDia(l.dia));
     return aFazer.filter((l) => l.dia < h).sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : porHora(a, b))).map((l) => linhaLembrete(l, 'atrasado · ' + nomeDia(l.dia)))
       .concat(aFazer.filter((l) => l.dia === h).sort(porHora).map((l) => linhaLembrete(l, 'lembrete')))
-      .concat(linhasMetasPendentes())
       .concat(tarefasDoDia(h).filter((x) => !x.feito).map(({ t }) => linhaTarefa(t, h)));
   },
   resumo() {

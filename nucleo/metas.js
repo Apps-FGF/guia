@@ -13,7 +13,10 @@
  *     unidade: '',                   só para quantidade: 'g', 'grifos'
  *     periodos: ['semana', 'dia'],   o primeiro é o sugerido
  *     registros: () => [{ dia, valor, registrado_em }],   o dia soma todos; em "feito", valor 1
- *     abrir: (dia) => {},            abre a tela do módulo para registrar
+ *     abrir: (dia) => {},            abre o registro do módulo naquele dia
+ *     faixa: [500, 10000],           menor e maior alvo aceitos (opcional)
+ *     sugerir: (form, nova, definir) => salvar   campos a mais no cadastro que sugerem o alvo (opcional);
+ *                                    definir(valor) preenche o alvo; salvar() roda ao gravar a meta
  *   }]
  * Mudar o alvo ou os dias não mexe no passado: a meta antiga termina (fim) e outra continua dela (seguinte).
  *
@@ -86,12 +89,12 @@ function metaNoDia(m, dia) {
 }
 
 const metasAtuais = () => estado.metas.filter((m) => !m.fim).sort((a, b) => ordenarTitulo(a, b));
-// tarefas das metas num dia: o que falta primeiro
-const metasDoDia = (dia) => estado.metas.map((m) => ({ m, e: metaNoDia(m, dia) })).filter((x) => x.e)
+// tarefas das metas num dia (de um módulo só, se vier o id dele): o que falta primeiro
+const metasDoDia = (dia, modulo) => estado.metas.filter((m) => !modulo || m.modulo === modulo).map((m) => ({ m, e: metaNoDia(m, dia) })).filter((x) => x.e)
   .sort((a, b) => (a.e.pronta - b.e.pronta) || ordenarTitulo(a.m, b.m));
 /* O que conta no anel e nas barras do Início. Na semanal, um dia passado que ficou abaixo não é falha,
  * porque o resto foi para os outros dias; só o último dia da semana mostra que ela não fechou. */
-const metasQueContam = (dia) => metasDoDia(dia).filter(({ m, e }) => (m.periodo !== 'semana' ? true
+const metasQueContam = (dia, modulo) => metasDoDia(dia, modulo).filter(({ m, e }) => (m.periodo !== 'semana' ? true
   : e.semana.cumprida ? e.feito > 0 : dia >= hoje() || e.pronta || e.falhou));
 
 // grava a meta; se o alvo ou os dias mudaram e já há período anterior, começa uma nova versão neste período

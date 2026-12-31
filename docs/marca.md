@@ -17,6 +17,8 @@ No `styles.css`: `--accent` = `guia-text` e `--accent-2` = `guia`.
 
 Regras: a marca é neutra primeiro (o Rubi só nos acentos); tema escuro é o padrão; nunca misturar a cor de outro app na mesma tela.
 
+No módulo G/inga, `--accent` e `--accent-2` são o verde `#3CCB7F`, com texto preto em cima.
+
 ## O G e o ícone
 
 - O G é sempre branco no escuro (grafite no claro). **Nunca na cor do app.**

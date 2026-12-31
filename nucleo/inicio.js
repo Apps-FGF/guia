@@ -3,6 +3,8 @@
  * O Início não conhece nenhum módulo por dentro. Cada módulo se apresenta em MODULOS (veja modulos/guia.js) com:
  *   id, nome, marca (HTML do nome), icone, area, tela (primeira tela do módulo)
  *   progresso(dia) -> { feitos, total }   o que foi planejado e feito num dia
+ *                                         inclui as metas do próprio módulo: metasQueContam(dia, id)
+ *   parte()        -> 0 a 1               quanto do dia de hoje já foi, se der para medir melhor que feitos/total (opcional)
  *   pendentes()    -> [li, ...]           o que falta hoje, do mais importante para o menos
  *   resumo()       -> texto curto para a linha do módulo
  *   metas          -> metas possíveis com os registros do módulo (opcional; veja nucleo/metas.js)
@@ -41,6 +43,7 @@ function anel(partes, total, cls, centro) {
   return box;
 }
 const porCento = (p) => (p.total ? Math.floor(100 * p.feitos / p.total) + '%' : '');
+const porCentoDoModulo = (m) => { const p = m.parte ? m.parte() : null; return p === null ? porCento(m.progresso(hoje())) : Math.floor(100 * p) + '%'; };
 const somaDosModulos = (dia) => MODULOS.map((m) => m.progresso(dia)).reduce((a, p) => ({ feitos: a.feitos + p.feitos, total: a.total + p.total }), { feitos: 0, total: 0 });
 
 function desenharDia() {
@@ -55,28 +58,34 @@ function desenharDia() {
   const listas = MODULOS.map((m) => ({ m, itens: m.pendentes() })).filter((x) => x.itens.length);
   const pendentes = listas.reduce((t, x) => t + x.itens.length, 0);
   box.classList.toggle('escondido', !pendentes);
-  let vagas = MAX_NO_INICIO;
+  let vagas = MAX_NO_INICIO, resto = null; // resto = primeiro módulo com itens que não couberam
   listas.forEach(({ m, itens }) => {
+    if (itens.length > vagas && !resto) resto = m;
     if (vagas <= 0) return;
     const ul = el('ul', 'cor-' + m.id); itens.slice(0, vagas).forEach((li) => ul.appendChild(li)); vagas -= itens.length;
     box.appendChild(ul);
   });
   if (pendentes > MAX_NO_INICIO) {
     const b = el('button', 'link ver-mais', 'Ver mais ' + (pendentes - MAX_NO_INICIO)); b.type = 'button';
-    b.onclick = () => irPara(listas[listas.length - 1].m.tela); box.appendChild(b);
+    b.onclick = () => irPara(resto.tela); box.appendChild(b);
   }
 }
 
+// um dia da semana com o anel pequeno; tag = div ou button
+function colunaDia(tag, dia, valor, total, descricao) {
+  const eHoje = dia === hoje(); const nome = NOMES_DIA[dataDe(dia).getDay()];
+  const col = el(tag, 'sem-dia' + (eHoje ? ' hoje' : '') + (total ? '' : ' livre'));
+  col.setAttribute('aria-label', (eHoje ? 'Hoje' : nome) + ': ' + descricao);
+  col.appendChild(el('span', '', eHoje ? 'hoje' : nome.slice(0, 3)));
+  col.appendChild(anel([{ valor: total ? valor : 0 }], total, 'mini', [String(dataDe(dia).getDate())]));
+  return col;
+}
 // últimos 7 dias: quanto do planejado foi feito em cada um. Dia sem nada planejado fica tracejado, não é falha.
 function desenharSemana() {
   const box = $('inicio-semana'); box.innerHTML = '';
   for (let i = 6; i >= 0; i--) {
     const dia = somaDias(hoje(), -i); const s = somaDosModulos(dia);
-    const nome = NOMES_DIA[dataDe(dia).getDay()];
-    const col = el('div', 'sem-dia' + (i === 0 ? ' hoje' : '') + (s.total ? '' : ' livre')); col.setAttribute('role', 'img');
-    col.setAttribute('aria-label', (i === 0 ? 'Hoje' : nome) + ': ' + (s.total ? s.feitos + ' de ' + s.total : 'nada planejado'));
-    col.appendChild(el('span', '', i === 0 ? 'hoje' : nome.slice(0, 3)));
-    col.appendChild(anel([{ valor: s.feitos }], s.total, 'mini', [String(dataDe(dia).getDate())]));
+    const col = colunaDia('div', dia, s.feitos, s.total, s.total ? s.feitos + ' de ' + s.total : 'nada planejado'); col.setAttribute('role', 'img');
     box.appendChild(col);
   }
 }
@@ -88,7 +97,7 @@ function desenharAreas() {
     const b = el('button', 'area cor-' + m.id); b.type = 'button';
     b.innerHTML = '<svg class="logo" aria-hidden="true"><use href="#i-' + m.icone + '"/></svg><span class="item-txt"><b>' + m.marca + '</b></span>';
     b.querySelector('.item-txt').appendChild(el('small', '', m.resumo()));
-    b.appendChild(el('span', 'area-pct', porCento(m.progresso(hoje()))));
+    b.appendChild(el('span', 'area-pct', porCentoDoModulo(m)));
     b.insertAdjacentHTML('beforeend', '<svg class="ic-seta" aria-hidden="true"><use href="#i-seta"/></svg>');
     b.onclick = () => irPara(m.tela); box.appendChild(b);
   });

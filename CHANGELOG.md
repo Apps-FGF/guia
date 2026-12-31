@@ -2,6 +2,16 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.6.0 · 31/12/2026
+
+O G/inga entra no Gênese, começando só pela Hidratação.
+
+- **Hidratação:** anel com a água do dia, seis botões para somar (de 20 ml a 1.000 ml), outra quantidade pelo +, registros do dia e os últimos 7 dias. Dá para voltar a um dia passado e completar.
+- **Primeira meta de módulo:** "Beber água", por dia. O cadastro sugere a quantidade pelo peso (35 ml por quilo) e aceita outro valor. Ela vira tarefa do dia e vale XP como as outras metas.
+- **Início:** o G/inga tem a linha e a cor dele. A meta de água conta na parte do G/inga, não na do G•uia.
+- **Correção:** os estilos da aba Metas só apareciam em aparelhos com "Reduzir Movimento" ligado.
+- Aba nova na planilha: `Agua`. O app G/inga e a planilha dele não são lidos nem alterados.
+
 ## 1.5.1 · 31/12/2026
 
 - **Menu mais embaixo:** no iPhone, o menu desce para perto do fim da tela. O iOS deixava uma faixa vazia embaixo dele.
