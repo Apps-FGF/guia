@@ -10,6 +10,7 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `nucleo/dados.js` | Abas da planilha (`TABELAS`), utilidades, sessão, cópia no aparelho e fila |
 | `nucleo/drive.js` | Login, planilha e sincronização. Único arquivo que conversa com o Google |
 | `nucleo/telas.js` | Status, menu, troca de tela (`SECOES`) e a folha |
+| `nucleo/inicio.js` | Início do Gênese: junta o dia de todos os módulos, sem conhecer nenhum por dentro |
 | `modulos/guia.js` | Módulo G•uia: tarefas, lembretes e despertador |
 | `app.js` | Perfil, backup na tela, entrada sem conta, troca de acesso e início |
 | `nucleo/backup.js` | Monta, confere e compara o backup `.json` (sem tela e sem Google) |
@@ -29,8 +30,8 @@ Os arquivos dividem as mesmas variáveis e são carregados na ordem do `index.ht
 3. **Sessão:** `{ modo: 'google' }` ou `{ modo: 'local', id }`.
 4. **Dados no aparelho:** `estado` com uma lista por aba e a `fila` de pendências. `registrar(tabela, item)` grava e põe na fila; `remover(tabela, id)` apaga.
 5. **Google:** login por redirecionamento (token no `#` do endereço), criação da planilha "Guia - dados", envio da fila e download de tudo.
-6. **Telas:** `SECOES` define título, ícone e tela pai; `irPara(nome)` troca de tela; `desenhar()` redesenha a tela atual.
-7. **Lembretes e tarefas:** `tarefaNoDia(t, dia)` diz se a tarefa cai num dia; formulários `abrirLembrete` e `abrirTarefa`; `desenharHome` monta as tarefas do dia (tela inicial), `desenharLembretes` os lembretes, `desenharTarefas` a lista de todas as tarefas e `desenharConcluidos` os lembretes feitos. `criarAlarme` abre o atalho do despertador. `diaTela` guarda o dia aberto em cada tela e `desenharSeletorDia` desenha o ‹ data ›. Constantes no topo da seção: `HORA_PADRAO`, `DIAS_NAO_CUMPRIDAS`, `DIAS_PROXIMOS`.
+6. **Telas:** `SECOES` define título, ícone, tela pai e módulo; `MODULOS` é a lista de módulos; `irPara(nome)` troca de tela; `desenhar()` redesenha a tela atual.
+7. **Lembretes e tarefas:** `tarefaNoDia(t, dia)` diz se a tarefa cai num dia; formulários `abrirLembrete` e `abrirTarefa`; `desenharTarefasDoDia` monta as tarefas do dia, `desenharLembretes` os lembretes, `desenharTarefas` a lista de todas as tarefas e `desenharConcluidos` os lembretes feitos. `criarAlarme` abre o atalho do despertador. `diaTela` guarda o dia aberto em cada tela e `desenharSeletorDia` desenha o ‹ data ›. Constantes no topo da seção: `HORA_PADRAO`, `DIAS_NAO_CUMPRIDAS`, `DIAS_PROXIMOS`.
 8. **Perfil, backup, modo sem conta, troca de acesso, boas-vindas e início.**
 
 ## Como os dados andam
@@ -42,6 +43,7 @@ Os arquivos dividem as mesmas variáveis e são carregados na ordem do `index.ht
 ## Como criar um módulo
 
 1. Adicione a aba em `TABELAS` e em `CHAVES` (coluna nova em aba que já existe vai sempre no fim) (e em `NUMEROS`/`TEXTOS`, se tiver colunas de número). O app cria a aba nas planilhas que já existem na próxima sincronização.
-2. Crie o bloco da tela em `index.html` (`<div data-secao="...">`) e, se for uma aba do menu, o botão em `<nav>`.
+2. Crie o bloco da tela em `index.html` (`<div data-secao="...">`) . Um módulo novo ganha um botão em `<nav>` (com `data-aba="<id>"`) e, se tiver mais de uma tela, um bloco `.abas-modulo` com `data-abas="<id>"`.
 3. Registre a tela em `SECOES` e chame o desenho dela em `desenhar()`.
-4. Documente a aba em [dados.md](dados.md) e a versão no [CHANGELOG](../CHANGELOG.md).
+4. Apresente o módulo ao Início com `MODULOS.push({...})` (campos no topo de `nucleo/inicio.js`) e crie a classe `cor-<id>` no `styles.css`.
+5. Documente a aba em [dados.md](dados.md) e a versão no [CHANGELOG](../CHANGELOG.md).

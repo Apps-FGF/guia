@@ -2,6 +2,16 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.1.0 · 31/12/2026
+
+O app passa a ser o Gênese, e o G•uia passa a ser um módulo dentro dele.
+
+- **Início do Gênese:** saudação, anel com o que já foi feito hoje, o que ainda falta (dá para marcar ali mesmo), os últimos 7 dias e as áreas da sua vida, com atalhos para criar tarefa e lembrete. É a tela que abre com o app.
+- **G•uia como módulo:** Tarefas e Lembretes ficam juntos nele, em abas no topo.
+- **Menu:** Início, G•uia e Perfil, com os nomes também no celular.
+- A data do topo muda sozinha na virada do dia.
+- Seus dados, a planilha e os backups não mudam.
+
 ## 1.0.1 · 31/12/2026
 
 - **App único:** saiu a tela Módulos, com os links para os outros apps. Por enquanto o Gênese tem só o G•uia; cada módulo novo entra dentro do próprio app.

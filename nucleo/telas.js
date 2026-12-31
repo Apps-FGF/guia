@@ -1,7 +1,7 @@
 /* Telas: linha de status, menu, troca de tela e a folha que sobe de baixo.
  *
  * Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html:
- * nucleo/backup.js, nucleo/dados.js, nucleo/drive.js, nucleo/telas.js, modulos/guia.js, app.js.
+ * nucleo/backup.js, nucleo/dados.js, nucleo/drive.js, nucleo/telas.js, nucleo/inicio.js, modulos/guia.js, app.js.
  */
 'use strict';
 
@@ -42,7 +42,7 @@ function atualizarStatus() {
 
 // ---------- Telas e menu ----------
 // o Gênese é neutro (branco); a cor de um app só aparece nas telas dele
-const TELAS_NEUTRAS = ['', 'perfil'];
+const TELAS_NEUTRAS = ['', 'inicio', 'perfil'];
 const corDaTela = (nome) => document.body.classList.toggle('neutro', TELAS_NEUTRAS.indexOf(nome) >= 0);
 function mostrar(tela) {
   $('tela-login').classList.toggle('escondido', tela !== 'login');
@@ -57,43 +57,49 @@ $('btn-sair').onclick = () => {
   sair();
 };
 
-// nome: [título, ícone, tela pai (para o botão voltar), bloco da página]
+// módulos do Gênese: cada arquivo em modulos/ se apresenta aqui (o que ele precisa ter está em nucleo/inicio.js)
+const MODULOS = [];
+// nome: [título, ícone, tela pai (para o botão voltar), módulo]
 const SECOES = {
-  home: ['G•uia', 'logo'],
-  lembretes: ['Lembretes', 'lembrete'],
+  inicio: ['Início', 'genese'],
+  tarefas: ['Tarefas', 'logo', '', 'guia'],
+  lembretes: ['Lembretes', 'logo', '', 'guia'],
+  'todas-tarefas': ['Todas as tarefas', 'tarefa', 'tarefas', 'guia'],
+  concluidos: ['Concluídos', 'check', 'lembretes', 'guia'],
   perfil: ['Perfil', 'perfil'],
-  'todas-tarefas': ['Todas as tarefas', 'tarefa', 'home'],
-  concluidos: ['Concluídos', 'check', 'lembretes'],
 };
-// aba do menu que fica acesa em cada tela
-const MENU_DE = (n) => (SECOES[n][2] ? MENU_DE(SECOES[n][2]) : n);
-let secao = guardar.ler('guia-secao', 'home');
-if (!SECOES[secao]) secao = 'home';
+// a tela aberta vale enquanto o app está aberto (recarregar e ir ao Google voltam para ela); abrir de novo começa no Início
+let secao = 'inicio';
+try { const s = sessionStorage.getItem('guia-secao'); if (SECOES[s]) secao = s; } catch (e) { /* sem armazenamento */ }
 
 function irPara(nome) {
   terminouEdicao();
   fecharFolha();
   if (nome !== secao && diaTela[nome] !== undefined) diaTela[nome] = hoje(); // entrou na tela: volta para hoje
-  secao = SECOES[nome] ? nome : 'home';
-  guardar.gravar('guia-secao', secao);
+  secao = SECOES[nome] ? nome : 'inicio';
+  try { sessionStorage.setItem('guia-secao', secao); } catch (e) { /* sem armazenamento */ }
   corDaTela(secao);
-  const [titulo, icone, pai, bloco] = SECOES[secao];
-  document.querySelectorAll('[data-secao]').forEach((s) => s.classList.toggle('escondido', s.dataset.secao !== (bloco || secao)));
+  const [titulo, icone, pai, idModulo] = SECOES[secao];
+  const modulo = MODULOS.find((m) => m.id === idModulo);
+  document.querySelectorAll('[data-secao]').forEach((s) => s.classList.toggle('escondido', s.dataset.secao !== secao));
   document.querySelectorAll('nav [data-ir]').forEach((b) => {
-    const ativo = b.dataset.ir === MENU_DE(secao);
+    const ativo = b.dataset.aba === (idModulo || secao);
     b.classList.toggle('ativo', ativo);
     b.setAttribute('aria-current', ativo ? 'page' : 'false');
   });
-  if (secao === 'home') $('titulo-secao').innerHTML = '<span class="wordmark">G<span class="simbolo">•</span>uia</span>';
+  // abas do módulo: só nas telas principais dele (as de dentro têm o botão voltar)
+  document.querySelectorAll('[data-abas]').forEach((s) => s.classList.toggle('escondido', s.dataset.abas !== idModulo || !!pai));
+  document.querySelectorAll('[data-abas] [data-ir]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ir === secao)));
+  if (modulo && !pai) $('titulo-secao').innerHTML = modulo.marca;
   else $('titulo-secao').textContent = titulo;
-  $('ic-secao').innerHTML = '<svg' + (icone === 'logo' ? ' class="logo"' : '') + '><use href="#i-' + icone + '"/></svg>';
+  $('ic-secao').innerHTML = '<svg' + (icone === 'logo' || icone === 'genese' ? ' class="logo"' : '') + '><use href="#i-' + icone + '"/></svg>';
   $('voltar').classList.toggle('escondido', !pai);
-  document.title = secao === 'home' ? 'Gênese' : titulo + ' · Gênese';
+  document.title = secao === 'inicio' ? 'Gênese' : titulo + ' · Gênese';
   $('conteudo').scrollTop = 0;
   desenhar();
 }
 document.querySelectorAll('[data-ir]').forEach((b) => { b.onclick = () => irPara(b.dataset.ir); });
-$('voltar').onclick = () => irPara(SECOES[secao][2] || 'home');
+$('voltar').onclick = () => irPara(SECOES[secao][2] || 'inicio');
 
 // botões (i): mostram/escondem a explicação
 document.querySelectorAll('[data-info]').forEach((b) => {
