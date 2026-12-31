@@ -2,6 +2,11 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.5.1 · 31/12/2026
+
+- **Menu mais embaixo:** no iPhone, o menu desce para perto do fim da tela. O iOS deixava uma faixa vazia embaixo dele.
+- O aviso de "Salvo" aparece logo acima do menu.
+
 ## 1.5.0 · 31/12/2026
 
 - **Avisos no iPhone** (Perfil): quando o foco Sono liga ou desliga, chega um aviso, e um toque nele abre o Gênese. Usa um serviço na conta Google da própria pessoa; veja [docs/avisos.md](docs/avisos.md).
