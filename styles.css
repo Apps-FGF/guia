@@ -463,3 +463,4 @@ a.botao-link { display: block; text-align: center; text-decoration: none; border
 .ajuda button.cinza.largo { margin-bottom: 4px; }
 .ajuda details summary { margin-top: 6px; }
 a.botao-link.primario { background: var(--accent-2); color: #fff; padding: 14px; }
+.folha-corpo button:disabled { opacity: .4; }

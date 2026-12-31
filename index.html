@@ -166,8 +166,9 @@
       <div id="conta-email"></div>
       <div class="muted pequeno" id="conta-onde"></div>
       <button class="link" id="btn-acesso">Mudar a forma de acesso</button>
-      <button class="link" id="btn-backup">Fazer backup</button>
-      <button class="link escondido" id="btn-restaurar">Restaurar backup</button>
+      <button class="link" id="btn-backup">Fazer backup (.json)</button>
+      <button class="link" id="btn-restaurar">Restaurar backup</button>
+      <button class="link" id="btn-csv">Baixar para planilha (.csv)</button>
       <button class="link" id="btn-sair">Sair</button>
       <button class="link perigo escondido" id="btn-apagar-local">Apagar meus dados deste aparelho</button>
       <div class="muted pequeno" id="backup-info"></div>
@@ -193,6 +194,7 @@
 <div class="nova-versao escondido" id="nova-versao" role="status"><span>Nova versão disponível</span><button type="button" id="nv-atualizar">Atualizar</button></div>
 
 <script src="config.js"></script>
+<script src="nucleo/backup.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

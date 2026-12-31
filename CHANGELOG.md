@@ -2,6 +2,13 @@
 
 Todas as mudanças do G•uia, por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 0.5.0 · 31/12/2026
+
+- **Backup que restaura, também para quem entra com Google:** o Perfil faz o backup `.json` completo nas duas formas de entrar. O `.csv` continua, para abrir no Excel.
+- **Conferência do arquivo:** o backup leva a quantidade de registros por aba e um código de conferência. Arquivo alterado, incompleto ou de versão mais nova é recusado, sem mexer nos dados.
+- **Restaurar com segurança:** o app mostra o que há hoje e o que há no backup, pede uma cópia dos dados atuais e só então troca. No Google, confere a planilha antes e muda só as linhas diferentes.
+- Backups feitos nas versões anteriores continuam aceitos.
+
 ## 0.4.1 · 31/12/2026
 
 Correções para não perder registros. Nenhuma tela ou coluna muda.
