@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.1.0';
+const VERSAO = '1.2.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -26,13 +26,15 @@ const TABELAS = {
   Tarefas: ['id', 'titulo', 'frequencia', 'dias_semana', 'dia_mes', 'hora', 'obs', 'inicio', 'ativa', 'registrado_em', 'prioridade', 'data'],
   // tarefa feita num dia. id = tarefa_id@dia (o mesmo dia não conta duas vezes)
   Conclusoes: ['id', 'tarefa_id', 'dia', 'registrado_em'],
+  // histórico de XP e níveis, escrito só por nucleo/evolucao.js. id = tipo:ref; situacao = vale | desfeito. Desde 1.2.0
+  Evolucao: ['id', 'tipo', 'modulo', 'ref', 'dia', 'motivo', 'xp', 'regra', 'situacao', 'registrado_em', 'nota'],
   // escolhas da pessoa (chave/valor; vale a linha mais recente de cada chave)
   Preferencias: ['id', 'chave', 'valor', 'registrado_em'],
 };
 // nome da lista no aparelho para cada aba
-const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Preferencias: 'prefs' };
-const NUMEROS = { Tarefas: ['dia_mes'] }; // colunas que são número
-const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'] }; // continuam texto
+const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Evolucao: 'evolucao', Preferencias: 'prefs' };
+const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'] }; // colunas que são número
+const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Evolucao: ['ref', 'dia', 'motivo'] }; // continuam texto
 
 const cfg = window.GUIA_CONFIG || {};
 const temGoogle = !!cfg.googleClientId; // sem ID do Google, só existe a opção "sem conta"

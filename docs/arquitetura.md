@@ -11,7 +11,9 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `nucleo/drive.js` | Login, planilha e sincronização. Único arquivo que conversa com o Google |
 | `nucleo/telas.js` | Status, menu, troca de tela (`SECOES`) e a folha |
 | `nucleo/inicio.js` | Início do Gênese: junta o dia de todos os módulos, sem conhecer nenhum por dentro |
+| `nucleo/evolucao.js` | XP, níveis e histórico (veja [evolucao.md](evolucao.md)). Não mexe na tela |
 | `modulos/guia.js` | Módulo G•uia: tarefas, lembretes e despertador |
+| `modulos/guia-evolucao.js` | O que o G•uia conta para o XP, a faixa de nível do Início e a tela Evolução |
 | `app.js` | Perfil, backup na tela, entrada sem conta, troca de acesso e início |
 | `nucleo/backup.js` | Monta, confere e compara o backup `.json` (sem tela e sem Google) |
 | `styles.css` | Tema escuro da família com o Rubi do G•uia |

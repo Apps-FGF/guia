@@ -8,7 +8,7 @@
  *   acoes          -> [[texto, função]]   atalhos para criar algo
  * A cor do módulo vem da classe "cor-<id>" no styles.css.
  *
- * #inicio-nivel fica vazio (e sem ocupar espaço) até a gamificação preenchê-lo.
+ * #inicio-nivel é preenchido por desenharFaixaNivel (modulos/guia-evolucao.js).
  */
 'use strict';
 
@@ -103,5 +103,5 @@ function desenharAreas() {
 
 function desenharInicio() {
   $('titulo-secao').textContent = saudacao();
-  desenharDia(); desenharSemana(); desenharAreas();
+  desenharFaixaNivel(); desenharDia(); desenharSemana(); desenharAreas();
 }

@@ -138,6 +138,7 @@
   <div class="segmentado abas-modulo escondido" data-abas="guia">
     <button type="button" data-ir="tarefas">Tarefas</button>
     <button type="button" data-ir="lembretes">Lembretes</button>
+    <button type="button" data-ir="evolucao">Evolução</button>
   </div>
 
   <!-- ===== G•uia: tarefas do dia ===== -->
@@ -164,6 +165,23 @@
       <p class="muted pequeno">Lembretes são o que acontece uma vez, com data e hora se quiser.</p>
     </section>
     <button class="link centro-bloco" type="button" data-ir="concluidos">Ver lembretes concluídos</button>
+  </div>
+
+  <!-- ===== Evolução: XP, níveis e histórico (modulos/guia-evolucao.js) ===== -->
+  <div data-secao="evolucao" class="escondido">
+    <section class="card nv-card">
+      <div id="e-nivel"></div>
+      <details class="registros"><summary>Todos os níveis</summary><ul id="e-niveis" class="nv-lista"></ul></details>
+      <details class="registros"><summary>Como ganho XP</summary>
+        <ul class="nv-regras">
+          <li>Tarefa urgente ou alta: 20 XP. Média ou baixa: 10 XP. Lembrete: 5 XP.</li>
+          <li>Até 100 XP por dia. O que passar disso conta como feito, sem XP.</li>
+          <li>Marcada até o dia seguinte, a tarefa ainda vale XP.</li>
+          <li>Desmarcar tira o XP. Apagar a tarefa mantém o que você já ganhou.</li>
+        </ul>
+      </details>
+    </section>
+    <div id="e-historico"></div>
   </div>
 
   <!-- ===== Todas as tarefas (gerenciar) ===== -->
@@ -219,8 +237,10 @@
 <script src="nucleo/dados.js"></script>
 <script src="nucleo/drive.js"></script>
 <script src="nucleo/telas.js"></script>
+<script src="nucleo/evolucao.js"></script>
 <script src="nucleo/inicio.js"></script>
 <script src="modulos/guia.js"></script>
+<script src="modulos/guia-evolucao.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -12,11 +12,12 @@ Irmãos: G/inga (corpo: treino e dieta), G+iro (finanças) e G_rifo (conheciment
 - **Os dados são da pessoa.** Ficam no Google Drive dela ou no próprio aparelho. Não existe servidor nosso.
 - **Funciona sem internet.** Tudo é salvo no aparelho e sobe para o Drive quando der.
 
-## Situação atual (1.1.0)
+## Situação atual (1.2.0)
 
 | Pronto | Ainda não |
 | --- | --- |
-| Início do Gênese: o dia, os últimos 7 dias e as áreas da vida | XP, níveis e metas |
+| Início do Gênese: o dia, os últimos 7 dias e as áreas da vida | Missões, hábitos, conquistas, metas e jornadas |
+| XP, níveis e histórico, na tela Evolução | |
 | Entrar com Google ou sem conta, trocar a forma de acesso | Avisos no horário |
 | Tarefas (uma vez, diária, semanal, mensal) com prioridade, em tela própria | Listas ou etiquetas |
 | Seletor de dia em Tarefas e Lembretes (passado e futuro; dá para adiantar) | |

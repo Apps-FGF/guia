@@ -2,6 +2,13 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.2.0 · 31/12/2026
+
+- **XP e níveis:** tarefas e lembretes feitos a partir de 01/01/2027 valem XP. São oito níveis, de Iniciante a Lenda. As regras estão em [docs/evolucao.md](docs/evolucao.md).
+- **Início:** nível, XP e barra de progresso logo abaixo da saudação.
+- **Tela Evolução, no G•uia:** nível atual, XP de hoje e da semana, todos os níveis e o histórico, com o motivo de cada XP. Tocar numa linha abre a tarefa ou o lembrete.
+- Aba nova na planilha: `Evolucao`. O app cria sozinho; as outras não mudam.
+
 ## 1.1.0 · 31/12/2026
 
 O app passa a ser o Gênese, e o G•uia passa a ser um módulo dentro dele.
