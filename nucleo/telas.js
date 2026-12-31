@@ -45,7 +45,10 @@ function atualizarStatus() {
 // ---------- Telas e menu ----------
 // o Gênese é neutro (branco); a cor de um app só aparece nas telas dele
 const TELAS_NEUTRAS = ['', 'inicio', 'metas', 'perfil'];
-const corDaTela = (nome) => document.body.classList.toggle('neutro', TELAS_NEUTRAS.indexOf(nome) >= 0);
+function corDaTela(nome) {
+  document.body.classList.toggle('neutro', TELAS_NEUTRAS.indexOf(nome) >= 0);
+  MODULOS.forEach((m) => document.body.classList.toggle('cor-' + m.id, !!SECOES[nome] && SECOES[nome][2] === m.id));
+}
 function mostrar(tela) {
   $('tela-login').classList.toggle('escondido', tela !== 'login');
   $('tela-boas-vindas').classList.toggle('escondido', tela !== 'boas-vindas');
@@ -61,16 +64,16 @@ $('btn-sair').onclick = () => {
 
 // módulos do Gênese: cada arquivo em modulos/ se apresenta aqui (o que ele precisa ter está em nucleo/inicio.js)
 const MODULOS = [];
-// nome: [título, ícone, tela pai (para o botão voltar), módulo]
+// nome: [título, tela pai (para o botão voltar), módulo]
 const SECOES = {
-  inicio: ['Início', 'genese'],
-  metas: ['Metas', 'meta'],
-  tarefas: ['Tarefas', 'logo', '', 'guia'],
-  lembretes: ['Lembretes', 'logo', '', 'guia'],
-  evolucao: ['Evolução', 'logo', '', 'guia'],
-  'todas-tarefas': ['Todas as tarefas', 'tarefa', 'tarefas', 'guia'],
-  concluidos: ['Concluídos', 'check', 'lembretes', 'guia'],
-  perfil: ['Perfil', 'perfil'],
+  inicio: ['Início'],
+  metas: ['Metas'],
+  tarefas: ['Tarefas', '', 'guia'],
+  lembretes: ['Lembretes', '', 'guia'],
+  evolucao: ['Evolução', '', 'guia'],
+  'todas-tarefas': ['Todas as tarefas', 'tarefas', 'guia'],
+  concluidos: ['Concluídos', 'lembretes', 'guia'],
+  perfil: ['Perfil'],
 };
 // a tela aberta vale enquanto o app está aberto (recarregar e ir ao Google voltam para ela); abrir de novo começa no Início
 let secao = 'inicio';
@@ -83,27 +86,59 @@ function irPara(nome) {
   secao = SECOES[nome] ? nome : 'inicio';
   try { sessionStorage.setItem('guia-secao', secao); } catch (e) { /* sem armazenamento */ }
   corDaTela(secao);
-  const [titulo, icone, pai, idModulo] = SECOES[secao];
+  const [titulo, pai, idModulo] = SECOES[secao];
   const modulo = MODULOS.find((m) => m.id === idModulo);
   document.querySelectorAll('[data-secao]').forEach((s) => s.classList.toggle('escondido', s.dataset.secao !== secao));
   document.querySelectorAll('nav [data-ir]').forEach((b) => {
-    const ativo = b.dataset.aba === (idModulo || secao);
+    const ativo = b.dataset.ir === (pai || secao);
     b.classList.toggle('ativo', ativo);
     b.setAttribute('aria-current', ativo ? 'page' : 'false');
   });
-  // abas do módulo: só nas telas principais dele (as de dentro têm o botão voltar)
-  document.querySelectorAll('[data-abas]').forEach((s) => s.classList.toggle('escondido', s.dataset.abas !== idModulo || !!pai));
-  document.querySelectorAll('[data-abas] [data-ir]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ir === secao)));
+  // no celular o menu mostra um grupo por vez: o da casa ou o do módulo aberto ("fora" só vale no celular)
+  document.querySelectorAll('[data-menu]').forEach((g) => g.classList.toggle('fora', g.dataset.menu !== (idModulo || 'casa')));
+  document.querySelector('.menu-volta').classList.toggle('fora', !idModulo);
+  $('menu-criar').classList.toggle('fora', !!idModulo);
   if (modulo && !pai) $('titulo-secao').innerHTML = modulo.marca;
   else $('titulo-secao').textContent = titulo;
-  $('ic-secao').innerHTML = '<svg' + (icone === 'logo' || icone === 'genese' ? ' class="logo"' : '') + '><use href="#i-' + icone + '"/></svg>';
+  $('data-hoje').classList.toggle('escondido', secao !== 'inicio');
+  // canto do topo: o + da tela do módulo (no Início, quem desenha ali é a evolução)
+  const acao = $('topo-acao'); acao.innerHTML = '';
+  const tela = modulo && modulo.telas.find((t) => t.id === secao);
+  if (tela && tela.criar) {
+    const b = el('button', 'primario redondo'); b.type = 'button'; b.setAttribute('aria-label', tela.criar[0]);
+    b.innerHTML = '<svg><use href="#i-mais"/></svg>'; b.onclick = tela.criar[1]; acao.appendChild(b);
+  }
   $('voltar').classList.toggle('escondido', !pai);
   document.title = secao === 'inicio' ? 'Gênese' : titulo + ' · Gênese';
   $('conteudo').scrollTop = 0;
   desenhar();
 }
 document.querySelectorAll('[data-ir]').forEach((b) => { b.onclick = () => irPara(b.dataset.ir); });
-$('voltar').onclick = () => irPara(SECOES[secao][2] || 'inicio');
+$('voltar').onclick = () => irPara(SECOES[secao][1] || 'inicio');
+
+// grupo do menu de cada módulo, a partir de MODULOS[].telas. Chamado uma vez pelo app.js, depois que os módulos se apresentam.
+function montarMenus() {
+  MODULOS.forEach((m) => {
+    const g = el('div', 'menu-grupo fora cor-' + m.id); g.dataset.menu = m.id;
+    const nome = el('div', 'menu-modulo'); nome.innerHTML = m.marca; g.appendChild(nome);
+    m.telas.forEach((t) => {
+      const b = el('button'); b.type = 'button'; b.dataset.ir = t.id;
+      b.innerHTML = '<svg><use href="#i-' + t.icone + '"/></svg>'; b.appendChild(el('span', '', t.nome));
+      b.onclick = () => irPara(t.id); g.appendChild(b);
+    });
+    $('menu-criar').before(g);
+  });
+}
+// o + do menu: tudo o que dá para criar, por módulo
+$('menu-criar').onclick = () => abrirFolha('Criar', (c) => {
+  const ul = el('ul'); c.appendChild(ul);
+  const linha = (txt, detalhe, fn) => {
+    const li = el('li', 'item-clica'); const b = el('button', 'criar-item'); b.type = 'button';
+    b.appendChild(el('b', '', txt)); b.appendChild(el('small', '', detalhe)); b.onclick = fn; li.appendChild(b); ul.appendChild(li);
+  };
+  MODULOS.forEach((m) => m.acoes.forEach(([txt, fn]) => linha(txt, m.nome, fn)));
+  if (Object.keys(fontesDeMeta()).length) linha('Meta', 'Acompanhada pelos registros dos módulos', escolherMeta);
+});
 
 // botões (i): mostram/escondem a explicação
 document.querySelectorAll('[data-info]').forEach((b) => {

@@ -14,7 +14,7 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `nucleo/evolucao.js` | XP, níveis e histórico (veja [evolucao.md](evolucao.md)). Não mexe na tela |
 | `nucleo/metas.js`, `nucleo/metas-tela.js` | Metas: contas e telas (veja [metas.md](metas.md)) |
 | `modulos/guia.js` | Módulo G•uia: tarefas, lembretes e despertador |
-| `modulos/guia-evolucao.js` | O que o G•uia conta para o XP, a faixa de nível do Início e a tela Evolução |
+| `modulos/guia-evolucao.js` | O que o G•uia conta para o XP, o nível no topo do Início e a tela Evolução |
 | `app.js` | Perfil, backup na tela, entrada sem conta, troca de acesso e início |
 | `nucleo/backup.js` | Monta, confere e compara o backup `.json` (sem tela e sem Google) |
 | `styles.css` | Tema escuro da família com o Rubi do G•uia |
@@ -46,7 +46,7 @@ Os arquivos dividem as mesmas variáveis e são carregados na ordem do `index.ht
 ## Como criar um módulo
 
 1. Adicione a aba em `TABELAS` e em `CHAVES` (coluna nova em aba que já existe vai sempre no fim) (e em `NUMEROS`/`TEXTOS`, se tiver colunas de número). O app cria a aba nas planilhas que já existem na próxima sincronização.
-2. Crie o bloco da tela em `index.html` (`<div data-secao="...">`) . Um módulo novo ganha um botão em `<nav>` (com `data-aba="<id>"`) e, se tiver mais de uma tela, um bloco `.abas-modulo` com `data-abas="<id>"`.
+2. Crie o bloco da tela em `index.html` (`<div data-secao="...">`) . O menu do módulo sai de `telas`, em `MODULOS` (até 4 telas); não mexa no `<nav>`.
 3. Registre a tela em `SECOES` e chame o desenho dela em `desenhar()`.
 4. Apresente o módulo ao Início com `MODULOS.push({...})` (campos no topo de `nucleo/inicio.js`) e crie a classe `cor-<id>` no `styles.css`.
 5. Declare as metas possíveis do módulo no campo `metas` (veja [metas.md](metas.md)) e o que vale XP (veja [evolucao.md](evolucao.md)).

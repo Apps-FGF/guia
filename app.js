@@ -497,6 +497,7 @@ function entrarNoApp() {
 }
 
 // ---------- Início ----------
+montarMenus();
 (function iniciar() {
   if (!temGoogle) { ['btn-google', 'txt-google', 'ou-google'].forEach((id) => $(id).classList.add('escondido')); }
   const ret = temGoogle ? lerRetornoDoGoogle() : null;
