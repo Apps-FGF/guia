@@ -29,6 +29,10 @@
 }
 * { box-sizing: border-box; }
 html { background: var(--bg); }
+/* App instalado no iPhone: o iOS abre a página mais baixa que a tela (falta a altura da barra de status) e sobra uma
+   faixa embaixo do menu. Com o documento da altura da tela, ele devolve a área inteira (webkit.org/b/301108).
+   O min() evita rolagem quando a barra de status não fica por cima da página. */
+@media (display-mode: standalone) { html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top))); } }
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font: 16px/1.4 var(--fonte);
@@ -132,10 +136,10 @@ button.google { display: flex; align-items: center; justify-content: center; gap
 .menu {
   order: 2; flex: none; position: relative; z-index: 10; display: flex; align-items: center; gap: 10px; background: var(--bg);
   width: 100%; max-width: 480px; margin: 0 auto;
-  /* embaixo dos ícones sempre sobra a mesma faixa: ali aparece o aviso de "salvo" */
-  padding: 8px 16px max(env(safe-area-inset-bottom), 26px);
+  /* perto do fim da tela, só acima do risquinho do iPhone (22 px num aparelho com 34 de margem) */
+  padding: 8px 16px max(calc(env(safe-area-inset-bottom) - 12px), 10px);
 }
-.menu.sem-folga { padding-bottom: 26px; }
+.menu.sem-folga { padding-bottom: 0; }
 .menu-marca, .menu-modulo { display: none; }
 .menu-grupo { flex: 1; min-width: 0; display: flex; padding: 3px; border-radius: 99px; background: var(--card-2); border: 1px solid var(--borda); }
 .menu-grupo button { flex: 1 1 0; min-width: 0; height: 54px; padding: 0; border-radius: 99px; background: none; color: #a1a1a6;
@@ -149,14 +153,15 @@ button.google { display: flex; align-items: center; justify-content: center; gap
 .menu-criar svg { width: 28px; height: 28px; }
 .menu-criar span { display: none; }
 @media (max-width: 699px) { .menu .fora { display: none; } }
-/* aviso embaixo dos ícones, centralizado */
+/* aviso de "salvo": etiqueta que aparece logo acima do menu */
 .menu-status {
-  position: absolute; left: 8px; right: 8px; top: 72px; height: 18px;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  font-size: 12px; line-height: 18px; font-weight: 500; color: var(--accent); text-align: center;
-  opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; overflow: hidden;
+  position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); min-height: 32px;
+  display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 14px; border-radius: 99px;
+  background: var(--card-2); border: 1px solid var(--borda);
+  font-size: 13px; line-height: 18px; font-weight: 500; color: var(--accent); text-align: center;
+  opacity: 0; transition: opacity .25s; pointer-events: none;
 }
-.menu-status span { overflow: hidden; text-overflow: ellipsis; }
+.menu-status span { min-width: 0; }
 .menu-status.ver { opacity: 1; pointer-events: auto; }
 .menu-status.salvando { color: var(--muted); }
 .menu-status.pend { color: var(--c-min); }
@@ -177,7 +182,7 @@ button.google { display: flex; align-items: center; justify-content: center; gap
   .menu-criar { order: 9; width: 100%; height: 48px; border-radius: 99px; gap: 8px; font-weight: 600; }
   .menu-criar span { display: inline; }
   .menu-criar svg { width: 20px; height: 20px; }
-  .menu-status { top: auto; bottom: 22px; left: 14px; right: 14px; height: auto; min-height: 18px; white-space: normal; flex-direction: column; gap: 4px; line-height: 1.35; font-size: 13px; }
+  .menu-status { bottom: 22px; left: 14px; right: 14px; transform: none; width: auto; max-width: none; border-radius: 14px; flex-direction: column; gap: 4px; line-height: 1.35; font-size: 13px; }
   #tela-app > main { scrollbar-gutter: stable; }
   .pagina { max-width: 760px; padding: 30px 36px 48px; }
 
@@ -245,7 +250,7 @@ li.vazio { color: var(--muted); font-size: 14px; }
 
 /* ===== aviso rápido ===== */
 .aviso {
-  position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom), 26px) + 80px); transform: translateX(-50%); z-index: 20; text-align: center;
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 122px); transform: translateX(-50%); z-index: 20; text-align: center;
   background: #f5f5f7; color: #0b0b0c; padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 500;
   opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90%;
 }
