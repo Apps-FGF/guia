@@ -42,7 +42,7 @@ function atualizarStatus() {
 
 // ---------- Telas e menu ----------
 // o Gênese é neutro (branco); a cor de um app só aparece nas telas dele
-const TELAS_NEUTRAS = ['', 'modulos', 'perfil'];
+const TELAS_NEUTRAS = ['', 'perfil'];
 const corDaTela = (nome) => document.body.classList.toggle('neutro', TELAS_NEUTRAS.indexOf(nome) >= 0);
 function mostrar(tela) {
   $('tela-login').classList.toggle('escondido', tela !== 'login');
@@ -61,7 +61,6 @@ $('btn-sair').onclick = () => {
 const SECOES = {
   home: ['G•uia', 'logo'],
   lembretes: ['Lembretes', 'lembrete'],
-  modulos: ['Módulos', 'modulos'],
   perfil: ['Perfil', 'perfil'],
   'todas-tarefas': ['Todas as tarefas', 'tarefa', 'home'],
   concluidos: ['Concluídos', 'check', 'lembretes'],

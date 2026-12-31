@@ -135,7 +135,7 @@ button.google { display: flex; align-items: center; justify-content: center; gap
 /* ===== menu de baixo (celular) / lateral (computador) ===== */
 .menu {
   order: 2; flex: none; position: relative; z-index: 10;
-  display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 54px;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 54px;
   background: #0e0e0f; border-top: 1px solid #2c2c2e;
   /* embaixo dos ícones sempre sobra a mesma faixa: ali aparece o aviso de "salvo" */
   padding: 4px 12px max(env(safe-area-inset-bottom), 22px);
@@ -468,12 +468,3 @@ a.botao-link.primario { background: var(--accent-2); color: var(--no-accent); pa
 
 /* ===== Gênese: telas da casa são neutras; a cor do app só aparece nas telas dele ===== */
 body.neutro { --accent: #ffffff; --accent-2: #ffffff; --no-accent: #0b0b0c; --accent-soft: #1c1c1e; }
-.hub { padding: 4px 16px; }
-.hub-item { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 0; background: none; border: 0; border-radius: 0; color: var(--text); text-align: left; text-decoration: none; font: inherit; }
-.hub-item + .hub-item { border-top: 1px solid var(--linha); }
-.hub-item img, .hub-vazio { flex: none; width: 44px; height: 44px; border-radius: 11px; }
-.hub-vazio { border: 1px dashed var(--borda-forte); }
-.hub-txt { flex: 1; min-width: 0; }
-.hub-txt b { display: block; font-weight: 600; }
-.hub-txt small, .hub-breve { color: var(--muted); font-size: 13px; font-weight: 400; }
-.hub-item.depois img { opacity: .45; }

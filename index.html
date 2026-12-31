@@ -21,7 +21,6 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-logo" viewBox="0 0 150 100"><path d="M75.46 24.54A36 36 0 1 0 86 50H51.98" fill="none" stroke="var(--text, #fff)" stroke-width="10"/><circle cx="122" cy="73" r="18" fill="var(--accent-2, #a82c3c)"/><path d="M113 73l6.5 6.5L131 67" fill="none" stroke="#1c1c1e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-genese" viewBox="0 0 154 100"><path d="M75.46 24.54A36 36 0 1 0 86 50H51.98" fill="none" stroke="var(--text, #fff)" stroke-width="10"/><circle cx="109" cy="55" r="10" fill="#A82C3C"/><circle cx="135" cy="55" r="10" fill="#3CCB7F"/><circle cx="109" cy="81" r="10" fill="#D4A537"/><circle cx="135" cy="81" r="10" fill="#4A7BF7"/></symbol>
-  <symbol id="i-modulos" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.8"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.8"/></g></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.8 12 3.8l8.5 7V20a1 1 0 0 1-1 1H15v-6.2H9V21H4.5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   <symbol id="i-perfil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 20.5c.6-3.9 3.7-6.3 7.5-6.3s6.9 2.4 7.5 6.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -106,7 +105,6 @@
     <div class="menu-marca"><svg class="logo"><use href="#i-genese"/></svg> <span class="wordmark">Gênese</span></div>
     <button data-ir="home" aria-label="Tarefas"><svg><use href="#i-tarefa"/></svg><span>Tarefas</span></button>
     <button data-ir="lembretes" aria-label="Lembretes"><svg><use href="#i-lembrete"/></svg><span>Lembretes</span></button>
-    <button data-ir="modulos" aria-label="Módulos"><svg><use href="#i-modulos"/></svg><span>Módulos</span></button>
     <button data-ir="perfil" aria-label="Perfil"><svg><use href="#i-perfil"/></svg><span>Perfil</span></button>
     <div class="menu-status" id="menu-status" role="status" aria-live="polite"></div>
   </nav>
@@ -160,18 +158,6 @@
   <div data-secao="concluidos" class="escondido">
     <section class="card card-lista"><ul id="c-lista"></ul></section>
     <p class="muted pequeno legenda">Toque no círculo para desfazer. Aparecem os 50 mais recentes.</p>
-  </div>
-
-  <!-- ===== Módulos do Gênese ===== -->
-  <div data-secao="modulos" class="escondido">
-    <section class="card hub">
-      <button type="button" class="hub-item" data-ir="home"><img src="icons/modulos/guia.svg" alt="" width="44" height="44"><span class="hub-txt"><b>G•uia</b><small>Tarefas e lembretes</small></span><span class="marca-escolha">›</span></button>
-      <a class="hub-item" href="../ginga/"><img src="icons/modulos/ginga.svg" alt="" width="44" height="44"><span class="hub-txt"><b>G/inga</b><small>Treino, alimentação, água e sono</small></span><span class="marca-escolha">›</span></a>
-      <a class="hub-item" href="../giro/"><img src="icons/modulos/giro.svg" alt="" width="44" height="44"><span class="hub-txt"><b>G+iro</b><small>Contas, cartões e faturas</small></span><span class="marca-escolha">›</span></a>
-      <div class="hub-item depois"><img src="icons/modulos/grifo.svg" alt="" width="44" height="44"><span class="hub-txt"><b>G_rifo</b><small>Estudos, livros e anotações</small></span><span class="hub-breve">Em breve</span></div>
-      <div class="hub-item depois"><span class="hub-vazio" aria-hidden="true"></span><span class="hub-txt"><b>Galera</b><small>Jogos e recreação</small></span><span class="hub-breve">Em breve</span></div>
-    </section>
-    <p class="muted pequeno legenda">G/inga e G+iro ainda são apps separados: abrem fora do Gênese e podem pedir para entrar de novo.</p>
   </div>
 
   <!-- ===== Perfil ===== -->

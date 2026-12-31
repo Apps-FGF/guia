@@ -1,6 +1,6 @@
 # Visão geral
 
-> Desde a 1.0.0 o app se chama **Gênese**, um LifeHub com módulos. O G•uia, descrito abaixo, é o primeiro módulo. G/inga e G+iro ainda são apps separados, abertos pela tela Módulos.
+> Desde a 1.0.0 o app se chama **Gênese**, um LifeHub com módulos. O G•uia, descrito abaixo, é o primeiro módulo. O Gênese é um app único: os outros módulos vão entrar dentro dele, sem links para os apps separados.
 
 O **G•uia** (falado "Guia") é o app de lembretes pessoais da família G./LAB. O símbolo `•` é o marcador de lista: o Guia é o que conduz o dia.
 
@@ -12,7 +12,7 @@ Irmãos: G/inga (corpo: treino e dieta), G+iro (finanças) e G_rifo (conheciment
 - **Os dados são da pessoa.** Ficam no Google Drive dela ou no próprio aparelho. Não existe servidor nosso.
 - **Funciona sem internet.** Tudo é salvo no aparelho e sobe para o Drive quando der.
 
-## Situação atual (1.0.0)
+## Situação atual (1.0.1)
 
 | Pronto | Ainda não |
 | --- | --- |
