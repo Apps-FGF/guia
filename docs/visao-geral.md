@@ -12,10 +12,11 @@ Irmãos: G/inga (corpo: treino e dieta), G+iro (finanças) e G_rifo (conheciment
 - **Os dados são da pessoa.** Ficam no Google Drive dela ou no próprio aparelho. Não existe servidor nosso.
 - **Funciona sem internet.** Tudo é salvo no aparelho e sobe para o Drive quando der.
 
-## Situação atual (1.0.1)
+## Situação atual (1.1.0)
 
 | Pronto | Ainda não |
 | --- | --- |
+| Início do Gênese: o dia, os últimos 7 dias e as áreas da vida | XP, níveis e metas |
 | Entrar com Google ou sem conta, trocar a forma de acesso | Avisos no horário |
 | Tarefas (uma vez, diária, semanal, mensal) com prioridade, em tela própria | Listas ou etiquetas |
 | Seletor de dia em Tarefas e Lembretes (passado e futuro; dá para adiantar) | |
@@ -26,7 +27,7 @@ Irmãos: G/inga (corpo: treino e dieta), G+iro (finanças) e G_rifo (conheciment
 
 - Hora é opcional; o formulário já vem com **08:00**.
 - Tarefa não feita no dia **não some**: aparece em *Não cumpridas* (últimos 7 dias) e pode ser marcada depois.
-- Lembretes e tarefas ficam em **telas separadas**; a tela inicial é a de tarefas.
+- Lembretes e tarefas ficam em **telas separadas**, em abas dentro do G•uia. O app abre no Início do Gênese.
 - Prioridade das tarefas: urgente, alta, média (padrão), baixa; as listas vêm da mais urgente para a menos.
 - Na tarefa semanal dá para escolher mais de um dia; na mensal, dia 31 em mês curto cai no último dia.
 

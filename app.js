@@ -171,7 +171,7 @@ $('btn-apagar-local').onclick = () => {
 function desenharAlertaBackup() {
   const box = $('alerta-backup');
   let atrasado = false, ult = 0;
-  if (ehLocal() && secao === 'home') {
+  if (ehLocal() && secao === 'inicio') {
     ult = Number(guardar.ler('guia-backup-' + sessao.id, 0));
     const u = usuarioLocal();
     const desde = ult || (u && u.criado_em ? Date.parse(u.criado_em) : Date.now());
@@ -196,8 +196,11 @@ function dicaInstalar(box, mostrarSe) {
 // ---------- Desenho geral ----------
 function desenhar() {
   if ($('tela-app').classList.contains('escondido')) return;
+  const t = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('data-hoje').textContent = t.charAt(0).toUpperCase() + t.slice(1);
   desenharAlertaBackup();
-  if (secao === 'home') desenharHome();
+  if (secao === 'inicio') desenharInicio();
+  else if (secao === 'tarefas') desenharTarefasDoDia();
   else if (secao === 'lembretes') desenharLembretes();
   else if (secao === 'todas-tarefas') desenharTarefas();
   else if (secao === 'concluidos') desenharConcluidos();
@@ -462,7 +465,7 @@ function abrirBoasVindas() {
 $('bv-continuar').onclick = () => {
   definirPref('boas_vindas', new Date().toISOString());
   emBoasVindas = false;
-  secao = 'home';
+  secao = 'inicio';
   entrarNoApp();
   avisar('Tudo pronto!');
 };
@@ -470,8 +473,6 @@ $('bv-continuar').onclick = () => {
 // ---------- Abrir o app ----------
 async function abrirApp() {
   carregarEstado();
-  const t = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' });
-  $('data-hoje').textContent = t.charAt(0).toUpperCase() + t.slice(1);
   $('tela-app').classList.remove('carregando');
   // Google, primeira vez neste aparelho: traz os dados do Drive antes (a pessoa pode já ter usado em outro aparelho)
   const m = migracao();

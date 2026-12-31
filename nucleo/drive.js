@@ -2,7 +2,7 @@
  * Outro lugar para guardar os dados (ex.: OneDrive) entraria como um arquivo equivalente a este.
  *
  * Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html:
- * nucleo/backup.js, nucleo/dados.js, nucleo/drive.js, nucleo/telas.js, modulos/guia.js, app.js.
+ * nucleo/backup.js, nucleo/dados.js, nucleo/drive.js, nucleo/telas.js, nucleo/inicio.js, modulos/guia.js, app.js.
  */
 'use strict';
 
