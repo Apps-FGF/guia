@@ -5,7 +5,7 @@
  */
 'use strict';
 
-// ---------- Linha de status embaixo dos ícones do menu ----------
+// ---------- Etiqueta de status logo acima do menu ----------
 let salvoTxt = '';
 let mostrandoSalvo = false;
 let salvoTimer = null;

@@ -534,7 +534,8 @@ montarMenus();
 
 // Menu de baixo: é um componente só, fora da área que rola, com a mesma altura em todas as páginas.
 // No app instalado do iPhone, o iOS às vezes deixa uma faixa no fim da tela fora da página.
-// Quando a faixa existe, o menu tira o espaço extra de baixo (conta feita só ao abrir ou girar a tela).
+// O styles.css pede a tela inteira de volta (html em display-mode: standalone). Enquanto a faixa existir, o menu
+// tira o espaço extra de baixo; quando o iOS devolve a área, vem um resize e a conta é refeita.
 function colarMenu() {
   const menu = document.querySelector('.menu');
   if (!menu) return;
