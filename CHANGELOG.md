@@ -2,6 +2,11 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.5.0 · 31/12/2026
+
+- **Avisos no iPhone** (Perfil): quando o foco Sono liga ou desliga, chega um aviso, e um toque nele abre o Gênese. Usa um serviço na conta Google da própria pessoa; veja [docs/avisos.md](docs/avisos.md).
+- Quem não ativar não percebe diferença. Nada muda nos dados, na planilha nem nos backups.
+
 ## 1.4.0 · 31/12/2026
 
 Layout novo, o "Anel". É o padrão que os próximos módulos vão seguir.

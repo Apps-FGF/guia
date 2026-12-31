@@ -2,7 +2,7 @@
 
 Quando o foco **Sono** liga ou desliga, chega um aviso; tocar nele abre o Gênese instalado.
 
-**Situação:** o serviço de envio está pronto e testado só no computador. Falta a parte do app (permitir avisos e se inscrever) e o teste com um aviso real no iPhone.
+**Situação:** serviço de envio e app prontos (1.5.0), testados só no computador. Falta o teste com um aviso real no iPhone.
 
 ## Por que não abre sozinho
 
@@ -33,7 +33,8 @@ Testado em 31/12/2026 no iOS 27.2.1: a ação *Abrir App* do Atalhos não lista 
 2. Apague o que vier no editor e cole todo o conteúdo de `servicos/avisos/Codigo.gs`. Salve.
 3. **Implantar › Nova implantação › App da Web**. Executar como: **Eu**. Quem pode acessar: **Qualquer pessoa**. Implante e autorize.
 4. No editor, escolha a função **instalar** e toque em **Executar**. O endereço secreto aparece no registro de execução.
-5. Guarde o endereço: ele será colado no Gênese quando a parte do app estiver pronta.
+5. No iPhone, abra o Gênese pela Tela de Início e vá em **Perfil › Avisos no iPhone**. Cole o endereço, toque em **Ativar avisos** e depois em **Enviar aviso de teste**.
+6. Na mesma tela, copie o endereço para o atalho e siga os passos.
 
 Ao mudar o código, use *Gerenciar implantações › Editar › Nova versão*, para o endereço continuar o mesmo.
 
