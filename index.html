@@ -28,6 +28,7 @@
   <symbol id="i-lembrete" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2" fill="currentColor"/><circle cx="6" cy="12" r="2" fill="currentColor"/><circle cx="6" cy="17" r="2" fill="currentColor"/><path d="M11 7h9M11 12h9M11 17h9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m8.2 12.2 2.6 2.6 5-5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-tarefa" viewBox="0 0 24 24"><path d="M19.5 9A8 8 0 0 0 5.2 7.2M4.5 15a8 8 0 0 0 14.3 1.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M5 3.5v4h4M19 20.5v-4h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-meta" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/></g><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-alarme" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 9.2V13l2.6 1.8M4 5.5 6.8 3M20 5.5 17.2 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
@@ -104,6 +105,7 @@
   <nav class="menu" aria-label="Menu">
     <div class="menu-marca"><svg class="logo"><use href="#i-genese"/></svg> <span class="wordmark">Gênese</span></div>
     <button data-ir="inicio" data-aba="inicio" aria-label="Início"><svg><use href="#i-home"/></svg><span>Início</span></button>
+    <button data-ir="metas" data-aba="metas" aria-label="Metas"><svg><use href="#i-meta"/></svg><span>Metas</span></button>
     <button data-ir="tarefas" data-aba="guia" aria-label="G•uia"><svg class="logo cor-guia"><use href="#i-logo"/></svg><span>G•uia</span></button>
     <button data-ir="perfil" data-aba="perfil" aria-label="Perfil"><svg><use href="#i-perfil"/></svg><span>Perfil</span></button>
     <div class="menu-status" id="menu-status" role="status" aria-live="polite"></div>
@@ -132,6 +134,18 @@
       <div class="rotulo">Áreas da sua vida</div>
       <div id="inicio-areas"></div>
     </div>
+  </div>
+
+  <!-- ===== Metas (nucleo/metas-tela.js) ===== -->
+  <div data-secao="metas" class="escondido">
+    <button class="primario largo com-icone" type="button" id="m-nova"><svg><use href="#i-mais"/></svg>Nova meta</button>
+    <div id="m-lista"></div>
+    <section class="card vazio escondido" id="m-vazio">
+      <svg class="ic-grande"><use href="#i-meta"/></svg>
+      <b>Nenhuma meta ainda</b>
+      <p class="muted pequeno" id="m-vazio-txt"></p>
+    </section>
+    <details class="registros escondido" id="m-encerradas"><summary>Metas encerradas</summary><ul id="m-fim"></ul></details>
   </div>
 
   <!-- ===== Módulo G•uia: abas do topo ===== -->
@@ -175,6 +189,7 @@
       <details class="registros"><summary>Como ganho XP</summary>
         <ul class="nv-regras">
           <li>Tarefa urgente ou alta: 20 XP. Média ou baixa: 10 XP. Lembrete: 5 XP.</li>
+          <li>Meta do dia cumprida: 10 XP. Meta da semana cumprida: 50 XP, fora do limite diário.</li>
           <li>Até 100 XP por dia. O que passar disso conta como feito, sem XP.</li>
           <li>Marcada até o dia seguinte, a tarefa ainda vale XP.</li>
           <li>Desmarcar tira o XP. Apagar a tarefa mantém o que você já ganhou.</li>
@@ -238,6 +253,8 @@
 <script src="nucleo/drive.js"></script>
 <script src="nucleo/telas.js"></script>
 <script src="nucleo/evolucao.js"></script>
+<script src="nucleo/metas.js"></script>
+<script src="nucleo/metas-tela.js"></script>
 <script src="nucleo/inicio.js"></script>
 <script src="modulos/guia.js"></script>
 <script src="modulos/guia-evolucao.js"></script>

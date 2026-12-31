@@ -57,11 +57,16 @@ function desenharFaixaNivel() {
 }
 
 // ---------- Tela Evolução ----------
-const TIPOS_XP = { 'tarefa.concluida': 'Tarefa', 'lembrete.concluido': 'Lembrete' };
+const TIPOS_XP = { 'tarefa.concluida': 'Tarefa', 'lembrete.concluido': 'Lembrete', 'meta.dia': 'Meta do dia', 'meta.semana': 'Meta da semana' };
 const DIAS_HISTORICO = 14; // quantos dias com registro aparecem de cada vez
 let diasHistorico = DIAS_HISTORICO;
 
 function abrirOrigem(r) {
+  if (r.modulo === 'metas') {
+    const m = estado.metas.find((x) => x.id === r.ref.split('@')[0]);
+    if (!m) avisar('Essa meta foi apagada. O XP continua valendo.'); else if (m.fim) avisar('Essa meta foi encerrada ou mudou depois. O XP continua valendo.'); else abrirMeta(m);
+    return;
+  }
   const item = r.tipo === 'tarefa.concluida' ? estado.tarefas.find((t) => t.id === r.ref.split('@')[0]) : estado.lembretes.find((l) => l.id === r.ref);
   if (!item) { avisar('Esse item foi apagado. O XP continua valendo.'); return; }
   if (r.tipo === 'tarefa.concluida') abrirTarefa(item); else abrirLembrete(item);
@@ -102,7 +107,7 @@ function desenharEvolucao() {
   hist.forEach((x) => { if (!porDia[x.dia]) { porDia[x.dia] = []; dias.push(x.dia); } porDia[x.dia].push(x); });
   if (!dias.length) {
     box.appendChild(el('div', 'rotulo', 'Histórico de XP'));
-    box.appendChild(el('p', 'muted pequeno nada-hoje', contagemComecou() ? 'Marque uma tarefa ou um lembrete como feito para ganhar o primeiro XP.' : 'O que você marcar a partir de ' + dataCompleta(evolucao.INICIO) + ' aparece aqui.'));
+    box.appendChild(el('p', 'muted pequeno nada-hoje', contagemComecou() ? 'Marque uma tarefa, um lembrete ou uma meta para ganhar o primeiro XP.' : 'O que você marcar a partir de ' + dataCompleta(evolucao.INICIO) + ' aparece aqui.'));
   }
   dias.slice(0, diasHistorico).forEach((d) => grupo(box, nomeDia(d) + ' · ' + evolucao.ganhoEntre(d, d) + ' XP', porDia[d].map(linhaXp)));
   if (dias.length > diasHistorico) {

@@ -363,8 +363,9 @@ function desenharTarefasDoDia() {
     // outro dia: as tarefas daquele dia. No passado, o que ficou sem marcar é "não cumprida";
     // no futuro, marcar = adiantar.
     const linhas = tarefasDoDia(d).map(({ t, feito }) => linhaTarefa(t, d, d < h && !feito ? 'não cumprida' : ''));
+    const metas = linhasMetas(d); grupo(box, 'Tarefas das metas', metas);
     if (linhas.length) grupo(box, d < h ? 'Tarefas do dia' : 'Tarefas do dia (marque para adiantar)', linhas);
-    else { box.appendChild(el('div', 'rotulo', 'Tarefas do dia')); box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhuma tarefa neste dia.')); }
+    else if (!metas.length) { box.appendChild(el('div', 'rotulo', 'Tarefas do dia')); box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhuma tarefa neste dia.')); }
     $('h-vazio').classList.add('escondido');
     return;
   }
@@ -385,11 +386,13 @@ function desenharTarefasDoDia() {
     if (doDia.length) { futuras.push(el('li', 'titulo-grupo', nomeDia(dia))); doDia.forEach(({ t }) => futuras.push(linhaTarefa(t, dia))); }
   }
 
-  grupo(box, 'Não cumpridas', perdidas);
+  const metas = linhasMetas(h);
+  grupo(box, 'Não cumpridas', perdidas.concat(linhasMetasPerdidas()));
+  grupo(box, 'Tarefas das metas', metas);
   if (deHoje.length) grupo(box, 'Hoje', deHoje);
   else if (temAlgo) { box.appendChild(el('div', 'rotulo', 'Hoje')); box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhuma tarefa para hoje.')); }
   grupo(box, 'Próximas', futuras);
-  $('h-vazio').classList.toggle('escondido', !!temAlgo || !!perdidas.length);
+  $('h-vazio').classList.toggle('escondido', !!temAlgo || !!perdidas.length || !!metas.length);
 }
 
 // ---------- Lembretes ----------
@@ -454,14 +457,15 @@ MODULOS.push({
   id: 'guia', nome: 'G•uia', icone: 'logo', tela: 'tarefas',
   marca: '<span class="wordmark">G<span class="simbolo">•</span>uia</span>',
   progresso(dia) {
-    const t = tarefasDoDia(dia), l = lembretesDoDia(dia);
-    return { feitos: t.filter((x) => x.feito).length + l.filter((x) => x.feito_em).length, total: t.length + l.length };
+    const t = tarefasDoDia(dia), l = lembretesDoDia(dia), m = metasQueContam(dia);
+    return { feitos: t.filter((x) => x.feito).length + l.filter((x) => x.feito_em).length + m.filter((x) => x.e.pronta).length, total: t.length + l.length + m.length };
   },
-  // lembretes atrasados, lembretes de hoje e tarefas de hoje (da mais urgente para a menos)
+  // lembretes atrasados, lembretes de hoje, tarefas das metas e tarefas de hoje (da mais urgente para a menos)
   pendentes() {
     const h = hoje(); const aFazer = estado.lembretes.filter((l) => !l.feito_em && ehDia(l.dia));
     return aFazer.filter((l) => l.dia < h).sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : porHora(a, b))).map((l) => linhaLembrete(l, 'atrasado · ' + nomeDia(l.dia)))
       .concat(aFazer.filter((l) => l.dia === h).sort(porHora).map((l) => linhaLembrete(l, 'lembrete')))
+      .concat(linhasMetasPendentes())
       .concat(tarefasDoDia(h).filter((x) => !x.feito).map(({ t }) => linhaTarefa(t, h)));
   },
   resumo() {
