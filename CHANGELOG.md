@@ -2,6 +2,11 @@
 
 Todas as mudanças do G•uia, por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 0.6.0 · 31/12/2026
+
+- **Tablet em pé:** a partir de 700 px de largura (antes, 820 px) o app usa o menu lateral, como no notebook.
+- **Internet lenta:** o app abre pela cópia guardada no aparelho, sem esperar a rede. A versão nova é baixada por trás e o aviso "Nova versão disponível" aparece quando ela está completa.
+
 ## 0.5.0 · 31/12/2026
 
 - **Backup que restaura, também para quem entra com Google:** o Perfil faz o backup `.json` completo nas duas formas de entrar. O `.csv` continua, para abrir no Excel.

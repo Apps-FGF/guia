@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  const VERSAO = '0.5.0';
+  const VERSAO = '0.6.0';
 
   // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -1493,7 +1493,7 @@
     const menu = document.querySelector('.menu');
     if (!menu) return;
     let faixa = 0;
-    if (navigator.standalone && window.innerWidth < 820) {
+    if (navigator.standalone && window.innerWidth < 700) {
       const retrato = window.matchMedia('(orientation: portrait)').matches;
       faixa = Math.round((retrato ? screen.height : screen.width) - window.innerHeight);
     }

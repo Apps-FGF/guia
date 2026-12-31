@@ -1,7 +1,8 @@
-// Guarda os arquivos do app para abrir rápido. Sempre tenta a versão nova primeiro (sem usar cache do navegador).
+// Guarda os arquivos do app no aparelho e abre sempre por essa cópia: rápido com internet lenta e igual sem internet.
+// A versão nova é baixada inteira por trás e entra quando a pessoa toca em "Atualizar" (ou na próxima abertura).
 // IMPORTANTE: troque o nome do CACHE a cada versão publicada; é isso que faz o aviso de "Nova versão" aparecer.
-const CACHE = 'guia-v0.5.0';
-const ARQUIVOS = ['./', 'index.html', 'styles.css', 'app.js', 'nucleo/backup.js', 'config.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png', 'fonts/jost-latin.woff2', 'fonts/jost-latin-ext.woff2'];
+const CACHE = 'guia-v0.6.0';
+const ARQUIVOS = ['./', 'index.html', 'styles.css', 'app.js', 'nucleo/backup.js', 'config.js', 'manifest.webmanifest', 'privacidade.html', 'termos.html', 'icons/icon.svg', 'icons/icon-180.png', 'fonts/jost-latin.woff2', 'fonts/jost-latin-ext.woff2'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS.map((u) => new Request(u, { cache: 'reload' }))))); self.skipWaiting(); });
 // apaga só as versões antigas deste app: os outros apps da família guardam os arquivos deles no mesmo endereço
 self.addEventListener('activate', (e) => {
@@ -11,8 +12,11 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // banco de dados: sempre direto
-  e.respondWith(
-    fetch(e.request, { cache: 'no-cache' }).then((r) => { const copia = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copia)); return r; })
-      .catch(() => caches.match(e.request))
-  );
+  e.respondWith(caches.open(CACHE).then(async (c) => {
+    // arquivos do app: a cópia desta versão (sem misturar arquivos de versões diferentes)
+    const guardado = await c.match(e.request, { ignoreSearch: true });
+    if (guardado) return guardado;
+    // o que não está na lista: busca na internet
+    return fetch(e.request, { cache: 'no-cache' });
+  }));
 });

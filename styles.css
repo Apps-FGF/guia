@@ -159,7 +159,7 @@ button.google { display: flex; align-items: center; justify-content: center; gap
 .menu-status.salvando { color: var(--muted); }
 .menu-status.pend { color: var(--c-min); }
 .menu-status button.link { font-size: 12px; font-weight: 700; flex: none; }
-@media (min-width: 820px) {
+@media (min-width: 700px) {
   #tela-app { flex-direction: row; }
   .menu {
     order: 0; width: 220px; height: 100%; border-top: 0; border-right: 1px solid #2c2c2e;
@@ -245,7 +245,7 @@ li.vazio { color: var(--muted); font-size: 14px; }
   opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90%;
 }
 .aviso.ver { opacity: 1; }
-@media (min-width: 820px) { .aviso { bottom: 24px; left: calc(50% + 110px); } }
+@media (min-width: 700px) { .aviso { bottom: 24px; left: calc(50% + 110px); } }
 .carregando { opacity: .55; pointer-events: none; }
 
 /* ===== largura no celular ===== */
@@ -272,7 +272,7 @@ button.perigo { color: var(--danger); }
   font-size: 15px; font-weight: 600; box-shadow: 0 6px 24px #0008;
 }
 .nova-versao button { background: var(--accent-2); color: #fff; border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 14px; }
-@media (min-width: 820px) { .nova-versao { left: auto; right: 24px; width: 340px; } }
+@media (min-width: 700px) { .nova-versao { left: auto; right: 24px; width: 340px; } }
 
 /* ===== entrar: duas opções ===== */
 .ou { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
@@ -362,7 +362,7 @@ input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webk
 .marca-escolha { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--campo); border: 1px solid var(--borda); color: var(--accent);
   display: flex; align-items: center; justify-content: center; font-weight: 700; }
 
-@media (min-width: 820px) { .folha { justify-content: center; } .folha-caixa { border-radius: 20px; border-bottom: 1px solid var(--borda); max-height: 80%; } }
+@media (min-width: 700px) { .folha { justify-content: center; } .folha-caixa { border-radius: 20px; border-bottom: 1px solid var(--borda); max-height: 80%; } }
 
 .vazio-card { color: var(--muted); text-align: center; }
 
