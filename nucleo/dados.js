@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '0.6.0';
+const VERSAO = '1.0.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -96,7 +96,7 @@ const salvarEstado = () => {
   naoCoube = !guardar.gravar(chaveDados(), estado);
   if (!naoCoube || avisouEspaco) return;
   avisouEspaco = true;
-  setTimeout(() => alert('O espaço deste navegador está cheio e o Guia não conseguiu salvar no aparelho. ' +
+  setTimeout(() => alert('O espaço deste navegador está cheio e o Gênese não conseguiu salvar no aparelho. ' +
     (ehGoogle() ? 'Mantenha o app aberto, com internet, até os registros subirem para o Drive.' : 'Faça um backup no Perfil antes de fechar o app.')), 0);
 };
 const listaDe = (tabela) => estado[CHAVES[tabela]];

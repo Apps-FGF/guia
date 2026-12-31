@@ -41,10 +41,14 @@ function atualizarStatus() {
 }
 
 // ---------- Telas e menu ----------
+// o Gênese é neutro (branco); a cor de um app só aparece nas telas dele
+const TELAS_NEUTRAS = ['', 'modulos', 'perfil'];
+const corDaTela = (nome) => document.body.classList.toggle('neutro', TELAS_NEUTRAS.indexOf(nome) >= 0);
 function mostrar(tela) {
   $('tela-login').classList.toggle('escondido', tela !== 'login');
   $('tela-boas-vindas').classList.toggle('escondido', tela !== 'boas-vindas');
   $('tela-app').classList.toggle('escondido', tela !== 'app');
+  corDaTela(tela === 'app' ? secao : '');
   window.scrollTo(0, 0); $('conteudo').scrollTop = 0;
 }
 $('btn-google').onclick = () => { $('msg-login').className = 'msg'; $('msg-login').textContent = 'Abrindo o Google…'; irParaGoogle(false); };
@@ -55,8 +59,9 @@ $('btn-sair').onclick = () => {
 
 // nome: [título, ícone, tela pai (para o botão voltar), bloco da página]
 const SECOES = {
-  home: ['Guia', 'logo'],
+  home: ['G•uia', 'logo'],
   lembretes: ['Lembretes', 'lembrete'],
+  modulos: ['Módulos', 'modulos'],
   perfil: ['Perfil', 'perfil'],
   'todas-tarefas': ['Todas as tarefas', 'tarefa', 'home'],
   concluidos: ['Concluídos', 'check', 'lembretes'],
@@ -72,6 +77,7 @@ function irPara(nome) {
   if (nome !== secao && diaTela[nome] !== undefined) diaTela[nome] = hoje(); // entrou na tela: volta para hoje
   secao = SECOES[nome] ? nome : 'home';
   guardar.gravar('guia-secao', secao);
+  corDaTela(secao);
   const [titulo, icone, pai, bloco] = SECOES[secao];
   document.querySelectorAll('[data-secao]').forEach((s) => s.classList.toggle('escondido', s.dataset.secao !== (bloco || secao)));
   document.querySelectorAll('nav [data-ir]').forEach((b) => {
@@ -83,7 +89,7 @@ function irPara(nome) {
   else $('titulo-secao').textContent = titulo;
   $('ic-secao').innerHTML = '<svg' + (icone === 'logo' ? ' class="logo"' : '') + '><use href="#i-' + icone + '"/></svg>';
   $('voltar').classList.toggle('escondido', !pai);
-  document.title = secao === 'home' ? 'Guia' : titulo + ' · Guia';
+  document.title = secao === 'home' ? 'Gênese' : titulo + ' · Gênese';
   $('conteudo').scrollTop = 0;
   desenhar();
 }

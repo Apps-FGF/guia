@@ -27,8 +27,8 @@
 
   // devolve { listas, nome, criado_em } ou { erro }
   async function ler(txt, tabelas) {
-    let o; try { o = JSON.parse(txt); } catch (e) { return { erro: 'Esse arquivo não é um backup do Guia, ou está incompleto.' }; }
-    if (!o || o.app !== APP || !o.dados || typeof o.dados !== 'object') return { erro: 'Esse arquivo não é um backup do Guia.' };
+    let o; try { o = JSON.parse(txt); } catch (e) { return { erro: 'Esse arquivo não é um backup do Gênese, ou está incompleto.' }; }
+    if (!o || o.app !== APP || !o.dados || typeof o.dados !== 'object') return { erro: 'Esse arquivo não é um backup do Gênese.' };
     const formato = Number(o.formato) || 1;
     if (formato > FORMATO) return { erro: 'Esse backup é de uma versão mais nova do app. Atualize o app e tente de novo.' };
     if (formato >= 2) {

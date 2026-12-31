@@ -7,7 +7,11 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | Arquivo | O que é |
 | --- | --- |
 | `index.html` | Telas (entrar, boas-vindas, Tarefas do dia, Lembretes, Todas as tarefas, Concluídos, Perfil), folha que sobe de baixo e os ícones em `<symbol>` |
-| `app.js` | Toda a lógica: login, sincronização com o Drive, telas |
+| `nucleo/dados.js` | Abas da planilha (`TABELAS`), utilidades, sessão, cópia no aparelho e fila |
+| `nucleo/drive.js` | Login, planilha e sincronização. Único arquivo que conversa com o Google |
+| `nucleo/telas.js` | Status, menu, troca de tela (`SECOES`) e a folha |
+| `modulos/guia.js` | Módulo G•uia: tarefas, lembretes e despertador |
+| `app.js` | Perfil, backup na tela, entrada sem conta, troca de acesso e início |
 | `nucleo/backup.js` | Monta, confere e compara o backup `.json` (sem tela e sem Google) |
 | `styles.css` | Tema escuro da família com o Rubi do G•uia |
 | `config.js` | ID do cliente Google e link do iCloud do atalho do despertador (`window.GUIA_CONFIG`) |
@@ -16,9 +20,9 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `privacidade.html`, `termos.html` | Páginas exigidas pela tela de consentimento do Google |
 | `docs/` | Esta documentação |
 
-## Como o `app.js` é organizado
+## Como o código é organizado
 
-Um único bloco `(function () { ... })()`, dividido por comentários `// ---------- Seção ----------`:
+Os arquivos dividem as mesmas variáveis e são carregados na ordem do `index.html`. Cada um é dividido por comentários `// ---------- Seção ----------`:
 
 1. **Estrutura da planilha:** `TABELAS` (abas e colunas) e `CHAVES` (nome da lista no aparelho).
 2. **Utilidades:** datas, ids, `guardar` (localStorage com JSON), `avisar`.

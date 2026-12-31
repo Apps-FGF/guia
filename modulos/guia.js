@@ -23,14 +23,14 @@ const porPrioridade = (a, b) => PESO[prioridadeDe(a)] - PESO[prioridadeDe(b)];
 
 // ---------- Despertador no iPhone (app Atalhos) ----------
 // Um app web não cria alarme no Relógio. O caminho é um atalho "Guia Despertador" do app Atalhos.
-// O Guia abre o link shortcuts://run-shortcut mandando "HH:MM\ntítulo"; o atalho separa as linhas,
+// O app abre o link shortcuts://run-shortcut mandando "HH:MM\ntítulo"; o atalho separa as linhas,
 // transforma a primeira em horário (Obter Datas da Entrada) e cria o alarme com a segunda como rótulo.
 // Instalação em um toque: link do iCloud do atalho pronto em config.js (atalhoDespertador).
 // O alarme do Relógio não tem data: toca na próxima vez que der aquele horário.
 const ATALHO = 'Guia Despertador';
 const ehIphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 // texto enviado: "HH:MM" + quebra de linha + título (o atalho separa por linhas)
-const linkAtalho = (hora, titulo) => 'shortcuts://run-shortcut?name=' + encodeURIComponent(ATALHO) + '&input=text&text=' + encodeURIComponent(hora + '\n' + String(titulo || 'Guia').replace(/\s+/g, ' ').trim());
+const linkAtalho = (hora, titulo) => 'shortcuts://run-shortcut?name=' + encodeURIComponent(ATALHO) + '&input=text&text=' + encodeURIComponent(hora + '\n' + String(titulo || 'Gênese').replace(/\s+/g, ' ').trim());
 function criarAlarme(l) {
   if (!ehHora(l.hora)) { avisar('Coloque uma hora no lembrete para criar o alarme'); return; }
   if (!ehIphone()) { avisar('O despertador funciona só no iPhone (pelo app Atalhos)'); return; }
@@ -39,7 +39,7 @@ function criarAlarme(l) {
 function testarAlarme() {
   if (!ehIphone()) { avisar('O teste funciona só no iPhone'); return; }
   const d = new Date(Date.now() + 2 * 60000);
-  location.href = linkAtalho(dd(d.getHours()) + ':' + dd(d.getMinutes()), 'Teste do Guia');
+  location.href = linkAtalho(dd(d.getHours()) + ':' + dd(d.getMinutes()), 'Teste do Gênese');
 }
 const LINK_ATALHO = cfg.atalhoDespertador || ''; // link do iCloud do atalho pronto
 function passosAtalho(passos) {
@@ -60,17 +60,17 @@ const PASSOS_A_MAO = [
   ['Ação <b>Obter Datas da Entrada</b>', 'Busque <b>datas</b>. Ela pega o <b>Item da Lista</b> de cima e transforma em horário.'],
   ['Outra ação <b>Obter Item da Lista</b>', 'Toque na lista em azul e escolha <b>Texto Dividido</b>. Troque <b>Primeiro Item</b> por <b>Último Item</b>. É o título.'],
   ['Ação <b>Criar Alarme</b>', 'Busque <b>alarme</b>. Toque no horário em azul › <b>Selecionar Variável</b> › bloco <b>Datas</b>. Toque na setinha da ação e, em <b>Rótulo</b>, escolha o último <b>Item da Lista</b>.'],
-  ['Toque em <b>OK</b> e teste', 'Volte ao Guia e toque em <b>Testar o atalho</b>.'],
+  ['Toque em <b>OK</b> e teste', 'Volte ao Gênese e toque em <b>Testar o atalho</b>.'],
 ];
 function abrirAjudaDespertador() {
   abrirFolha('Despertador no iPhone', (c) => {
     const box = el('div', 'ajuda');
-    box.appendChild(Object.assign(el('p'), { innerHTML: 'O Guia cria o alarme no app <b>Relógio</b>, com o título do lembrete, usando um atalho do app <b>Atalhos</b>. Você instala o atalho <b>uma vez só</b>.' }));
+    box.appendChild(Object.assign(el('p'), { innerHTML: 'O Gênese cria o alarme no app <b>Relógio</b>, com o título do lembrete, usando um atalho do app <b>Atalhos</b>. Você instala o atalho <b>uma vez só</b>.' }));
     const testar = () => { const t = el('button', 'cinza largo', 'Testar o atalho'); t.type = 'button'; t.onclick = testarAlarme; return t; };
     if (LINK_ATALHO) {
       box.appendChild(passosAtalho([
         ['Instale o atalho', 'Toque no botão abaixo. O app Atalhos abre: toque em <b>Adicionar Atalho</b>.'],
-        ['Volte ao Guia e teste', 'O teste cria um alarme “Teste do Guia” para daqui a 2 minutos. Na primeira vez, toque em <b>Abrir</b> e em <b>Permitir</b>.'],
+        ['Volte ao Gênese e teste', 'O teste cria um alarme “Teste do Gênese” para daqui a 2 minutos. Na primeira vez, toque em <b>Abrir</b> e em <b>Permitir</b>.'],
       ]));
       const inst = el('a', 'botao-link primario largo', 'Instalar o atalho'); inst.href = LINK_ATALHO; inst.target = '_blank'; inst.rel = 'noopener';
       box.appendChild(inst); box.appendChild(testar());
@@ -81,7 +81,7 @@ function abrirAjudaDespertador() {
       box.appendChild(testar());
     }
     box.appendChild(Object.assign(el('p', 'muted pequeno espaco-cima'), { innerHTML: 'Se o teste der erro, confira o nome do atalho (<b>' + ATALHO + '</b>, com espaço e maiúsculas).' }));
-    box.appendChild(el('p', 'muted pequeno', 'O alarme do Relógio não guarda data: toca na próxima vez que der aquele horário. Por isso o Guia cria o alarme sozinho só para lembretes de hoje ou de amanhã. Para os outros, toque no relógio ao lado do lembrete no dia (ou na véspera).'));
+    box.appendChild(el('p', 'muted pequeno', 'O alarme do Relógio não guarda data: toca na próxima vez que der aquele horário. Por isso o Gênese cria o alarme sozinho só para lembretes de hoje ou de amanhã. Para os outros, toque no relógio ao lado do lembrete no dia (ou na véspera).'));
     c.appendChild(box);
   });
 }

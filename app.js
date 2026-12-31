@@ -1,4 +1,8 @@
-/* G•uia — app pessoal de lembretes, by G./LAB. Mesma base do G/inga e do G+iro (apps-fgf/ginga e apps-fgf/giro, branch gh-pages).
+/* Gênese (antes G•uia) — LifeHub pessoal, by G./LAB. O primeiro módulo é o G•uia (modulos/guia.js).
+ *
+ * O que NÃO mudou de nome, para não perder dados: a planilha "Guia - dados", as chaves "guia-" do aparelho,
+ * o campo app "Guia" dos backups, o atalho "Guia Despertador" e o endereço /guia/.
+ * Mesma base do G/inga e do G+iro (apps-fgf/ginga e apps-fgf/giro, branch gh-pages).
  *
  * Duas formas de entrar:
  *  - Google: os dados ficam numa planilha "Guia - dados" no Google Drive da pessoa.
@@ -43,7 +47,7 @@ function desenharPerfil() {
 // .csv: cópia para abrir no Excel ou no Google Planilhas (separada por ";"). Não serve para restaurar.
 function montarCsv() {
   const cel = (v) => { const t = v === undefined || v === null ? '' : String(v); return /[;"\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-  const linhas = ['Guia - backup de ' + new Date().toLocaleString('pt-BR')];
+  const linhas = ['Gênese - backup de ' + new Date().toLocaleString('pt-BR')];
   Object.keys(TABELAS).forEach((t) => {
     linhas.push('', '[' + t + ']', TABELAS[t].map(cel).join(';'));
     listaDe(t).forEach((i) => linhas.push(TABELAS[t].map((c) => cel(typeof i[c] === 'number' ? String(i[c]).replace('.', ',') : i[c])).join(';')));
@@ -60,7 +64,7 @@ const chaveBackup = () => 'guia-backup-' + (ehLocal() ? sessao.id : 'google');
 async function compartilharArquivo(conteudo, nome, tipo) {
   const arq = new File([conteudo], nome, { type: tipo });
   if (navigator.canShare && navigator.canShare({ files: [arq] })) {
-    try { await navigator.share({ files: [arq], title: 'Backup Guia' }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+    try { await navigator.share({ files: [arq], title: 'Backup Gênese' }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
   }
   const a = el('a'); a.href = URL.createObjectURL(arq); a.download = arq.name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -68,12 +72,12 @@ async function compartilharArquivo(conteudo, nome, tipo) {
 }
 
 async function fazerBackup() {
-  const ok = await compartilharArquivo(await montarJson(), 'guia-backup-' + hoje() + '.json', 'application/json');
+  const ok = await compartilharArquivo(await montarJson(), 'genese-backup-' + hoje() + '.json', 'application/json');
   if (ok) { guardar.gravar(chaveBackup(), Date.now()); avisar('Backup pronto'); desenhar(); atualizarStatus(); }
 }
 $('btn-backup').onclick = fazerBackup;
 $('btn-csv').onclick = async () => {
-  if (await compartilharArquivo(montarCsv(), 'guia-dados-' + hoje() + '.csv', 'text/csv')) avisar('Cópia dos dados pronta');
+  if (await compartilharArquivo(montarCsv(), 'genese-dados-' + hoje() + '.csv', 'text/csv')) avisar('Cópia dos dados pronta');
 };
 
 // restaurar: no Perfil (troca os dados atuais) ou na tela de entrar (cria um usuário com os dados)
@@ -130,7 +134,7 @@ function abrirRestauracao(b) {
     }
     b1.onclick = async () => {
       const agora = atuais();
-      if (!await compartilharArquivo(await montarJson(), 'guia-antes-de-restaurar-' + hoje() + '.json', 'application/json')) return;
+      if (!await compartilharArquivo(await montarJson(), 'genese-antes-de-restaurar-' + hoje() + '.json', 'application/json')) return;
       copiado = agora; b1.textContent = '✓ Cópia dos dados de hoje pronta'; b2.disabled = false;
     };
     b2.onclick = async () => {
