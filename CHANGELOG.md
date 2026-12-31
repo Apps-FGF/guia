@@ -2,6 +2,10 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.0.1 · 31/12/2026
+
+- **App único:** saiu a tela Módulos, com os links para os outros apps. Por enquanto o Gênese tem só o G•uia; cada módulo novo entra dentro do próprio app.
+
 ## 1.0.0 · 31/12/2026 · Gênese
 
 - **O app agora se chama Gênese**, com a marca nova: G com quatro pontos nas cores dos apps. O G•uia passa a ser o primeiro módulo e continua com a cor Rubi; as telas da casa (entrar, Módulos, Perfil) são neutras.
