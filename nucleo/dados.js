@@ -1,0 +1,144 @@
+/* Dados: estrutura das abas, utilidades, sessão, cópia no aparelho e fila de pendências.
+ * As telas gravam só por registrar, remover e substituirVarios; elas não falam com o Google.
+ *
+ * Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html:
+ * nucleo/backup.js, nucleo/dados.js, nucleo/drive.js, nucleo/telas.js, modulos/guia.js, app.js.
+ */
+'use strict';
+
+const VERSAO = '0.6.0';
+
+// app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
+['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+
+// ---------- Estrutura da planilha ----------
+const NOME_PLANILHA = 'Guia - dados';
+const TABELAS = {
+  // lembrete: acontece uma vez. dia (AAAA-MM-DD) e hora (HH:MM) opcionais; feito_em vazio = pendente
+  // despertador = sim | nao (cria alarme no Relógio do iPhone pelo app Atalhos). Desde 0.3.0
+  // Colunas novas entram SEMPRE no fim: a planilha é lida pela posição das colunas.
+  Lembretes: ['id', 'titulo', 'dia', 'hora', 'obs', 'feito_em', 'registrado_em', 'despertador'],
+  // tarefa que se repete. frequencia = diaria | semanal | mensal; dias_semana = "1,4" (0 = domingo); dia_mes = 1 a 31;
+  // inicio = primeiro dia que conta (antes dele não há "não cumprida"); ativa = sim | nao (pausada)
+  // prioridade = urgente | alta | media | baixa (vazio = media). Desde 0.3.0
+  // frequencia = unica (uma vez, no dia "data") desde 0.4.0
+  Tarefas: ['id', 'titulo', 'frequencia', 'dias_semana', 'dia_mes', 'hora', 'obs', 'inicio', 'ativa', 'registrado_em', 'prioridade', 'data'],
+  // tarefa feita num dia. id = tarefa_id@dia (o mesmo dia não conta duas vezes)
+  Conclusoes: ['id', 'tarefa_id', 'dia', 'registrado_em'],
+  // escolhas da pessoa (chave/valor; vale a linha mais recente de cada chave)
+  Preferencias: ['id', 'chave', 'valor', 'registrado_em'],
+};
+// nome da lista no aparelho para cada aba
+const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Preferencias: 'prefs' };
+const NUMEROS = { Tarefas: ['dia_mes'] }; // colunas que são número
+const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'] }; // continuam texto
+
+const cfg = window.GUIA_CONFIG || {};
+const temGoogle = !!cfg.googleClientId; // sem ID do Google, só existe a opção "sem conta"
+// Só o Drive, e só os arquivos criados pelo app. Sem openid/email: assim o Google mostra uma tela só.
+const ESCOPOS = 'https://www.googleapis.com/auth/drive.file';
+
+// ---------- Utilidades ----------
+const $ = (id) => document.getElementById(id);
+const dd = (n) => String(n).padStart(2, '0');
+const iso = (d) => d.getFullYear() + '-' + dd(d.getMonth() + 1) + '-' + dd(d.getDate());
+const hoje = () => iso(new Date());
+const diaCurto = (dia) => { const [, m, d] = dia.split('-'); return d + '/' + m; };
+const NOMES_DIA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const nomeMes = (ym) => { const [a, m] = ym.split('-'); const t = MESES[Number(m) - 1]; return t.charAt(0).toUpperCase() + t.slice(1) + ' ' + a; };
+const somaMes = (ym, n) => { const [a, m] = ym.split('-').map(Number); const d = new Date(a, m - 1 + n, 1); return d.getFullYear() + '-' + dd(d.getMonth() + 1); };
+const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const base = () => location.origin + location.pathname.replace(/index\.html$/, '');
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const guardar = {
+  ler(k, padrao) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : padrao; } catch (e) { return padrao; } },
+  gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; /* sem armazenamento */ } },
+  apagar(k) { try { localStorage.removeItem(k); } catch (e) { /* */ } },
+};
+
+// aviso rápido (erros e dicas), logo acima do menu
+let avisoTimer;
+function avisar(txt, ms) {
+  const a = $('aviso'); a.textContent = txt; a.classList.add('ver');
+  clearTimeout(avisoTimer); avisoTimer = setTimeout(() => a.classList.remove('ver'), ms || 2600);
+}
+
+// ---------- Sessão: quem está usando e de que forma ----------
+// sessao = { modo: 'google' } | { modo: 'local', id }   (fica até a pessoa tocar em Sair)
+const CHAVE_TOKEN = 'guia-token';
+const CHAVE_CONTA = 'guia-conta';
+const CHAVE_LOCAIS = 'guia-locais'; // usuários sem conta deste aparelho: [{ id, nome, sal, pin }]
+let sessao = guardar.ler('guia-sessao', null);
+const ehGoogle = () => !!(sessao && sessao.modo === 'google');
+const ehLocal = () => !!(sessao && sessao.modo === 'local');
+let locais = guardar.ler(CHAVE_LOCAIS, []);
+const usuarioLocal = () => (ehLocal() ? locais.find((u) => u.id === sessao.id) : null);
+function definirSessao(s) { sessao = s; if (s) guardar.gravar('guia-sessao', s); else guardar.apagar('guia-sessao'); }
+
+// ---------- Dados no aparelho (cópia + fila de pendências para o Drive) ----------
+// Google: 'guia-dados'. Sem conta: 'guia-local-<id>' (um por usuário do aparelho).
+const chaveDados = () => (ehGoogle() ? 'guia-dados' : ehLocal() ? 'guia-local-' + sessao.id : null);
+const estadoVazio = () => { const e = { fila: [] }; Object.values(CHAVES).forEach((k) => { e[k] = []; }); return e; };
+let estado = estadoVazio();
+function carregarEstado() {
+  estado = Object.assign(estadoVazio(), chaveDados() ? guardar.ler(chaveDados(), {}) : {});
+  estado.fila = estado.fila.filter((f) => TABELAS[f.tabela]); // abas que deixaram de existir
+}
+// espaço do navegador cheio (ele é dividido com os outros apps da família): avisa, uma vez por abertura, em vez de falhar calado
+let avisouEspaco = false;
+let naoCoube = false; // a última gravação no aparelho falhou
+const salvarEstado = () => {
+  if (!chaveDados()) return;
+  naoCoube = !guardar.gravar(chaveDados(), estado);
+  if (!naoCoube || avisouEspaco) return;
+  avisouEspaco = true;
+  setTimeout(() => alert('O espaço deste navegador está cheio e o Guia não conseguiu salvar no aparelho. ' +
+    (ehGoogle() ? 'Mantenha o app aberto, com internet, até os registros subirem para o Drive.' : 'Faça um backup no Perfil antes de fechar o app.')), 0);
+};
+const listaDe = (tabela) => estado[CHAVES[tabela]];
+
+let emLote = false; // registrando muitos itens de uma vez: grava no aparelho só no fim
+function registrar(tabela, item) {
+  listaDe(tabela).push(item);
+  if (ehGoogle()) estado.fila.push({ op: 'add', tabela, item });
+  if (!emLote) salvarEstado();
+}
+function emLoteDe(fn) { emLote = true; try { fn(); } finally { emLote = false; salvarEstado(); } }
+function remover(tabela, id) {
+  estado[CHAVES[tabela]] = listaDe(tabela).filter((r) => r.id !== id);
+  if (ehGoogle()) {
+    const antes = estado.fila.length;
+    // se ainda não saiu para a planilha, basta tirar da fila. Se já saiu (f.enviado), pode ter chegado lá: precisa do "apagar"
+    estado.fila = estado.fila.filter((f) => !(f.op === 'add' && !f.enviado && f.item.id === id));
+    if (estado.fila.length === antes) estado.fila.push({ op: 'del', tabela, id });
+  }
+  if (!emLote) salvarEstado();
+}
+
+// troca vários itens (mesmo id) de uma vez: primeiro todos os "apagar", depois todos os "incluir"
+function substituirVarios(tabela, itens) {
+  if (!itens.length) return;
+  const ids = {}; itens.forEach((x) => { ids[x.id] = 1; });
+  estado[CHAVES[tabela]] = listaDe(tabela).filter((r) => !ids[r.id]);
+  if (ehGoogle()) {
+    const naFila = {}; estado.fila.forEach((f) => { if (f.op === 'add' && !f.enviado && ids[f.item.id]) naFila[f.item.id] = 1; });
+    estado.fila = estado.fila.filter((f) => !(f.op === 'add' && !f.enviado && ids[f.item.id]));
+    itens.forEach((x) => { if (!naFila[x.id]) estado.fila.push({ op: 'del', tabela, id: x.id }); });
+  }
+  itens.forEach((x) => { listaDe(tabela).push(x); if (ehGoogle()) estado.fila.push({ op: 'add', tabela, item: x }); });
+  if (!emLote) salvarEstado();
+}
+
+// ---------- Preferências (aba Preferencias: vale a linha mais recente de cada chave) ----------
+function pref(chave, padrao) {
+  const ps = estado.prefs.filter((x) => x.chave === chave).sort((a, b) => (a.registrado_em < b.registrado_em ? -1 : 1));
+  return ps.length ? String(ps[ps.length - 1].valor) : padrao;
+}
+function definirPref(chave, valor) {
+  estado.prefs.filter((x) => x.chave === chave).forEach((x) => remover('Preferencias', x.id));
+  registrar('Preferencias', { id: novoId(), chave, valor: String(valor), registrado_em: new Date().toISOString() });
+}
