@@ -2,6 +2,16 @@
 
 Todas as mudanças do G•uia, por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 0.4.1 · 31/12/2026
+
+Correções para não perder registros. Nenhuma tela ou coluna muda.
+
+- **Mexer durante o envio:** marcar, editar ou apagar enquanto o app envia para o Drive não apaga mais outro registro da fila nem traz de volta o que foi desfeito.
+- **Conexão que cai no meio do envio:** o app confere se a linha já chegou antes de enviar de novo. Apagar um item apaga todas as cópias dele.
+- **Espaço do navegador cheio:** o app avisa que não salvou, em vez de mostrar "✓ Salvo".
+- **Acesso ao Google vencido com um formulário aberto:** o app espera salvar ou fechar antes de renovar, para não perder o que foi digitado.
+- **Sem internet:** atualizar este app não apaga mais a cópia offline dos outros apps da família.
+
 ## 0.4.0 · 19/12/2026
 
 - **Seletor de dia** (‹ data ›, como no G/inga) em Tarefas e Lembretes, para o passado e para o futuro. Num dia passado dá para marcar o que ficou para trás; num dia futuro, marcar é **adiantar**. Novo lembrete ou tarefa já vem com o dia aberto na tela. "Voltar para hoje" aparece quando o dia não é hoje.
