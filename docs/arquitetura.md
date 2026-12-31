@@ -7,7 +7,8 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | Arquivo | O que é |
 | --- | --- |
 | `index.html` | Telas (entrar, boas-vindas, Tarefas do dia, Lembretes, Todas as tarefas, Concluídos, Perfil), folha que sobe de baixo e os ícones em `<symbol>` |
-| `app.js` | Toda a lógica: login, sincronização com o Drive, telas, backup |
+| `app.js` | Toda a lógica: login, sincronização com o Drive, telas |
+| `nucleo/backup.js` | Monta, confere e compara o backup `.json` (sem tela e sem Google) |
 | `styles.css` | Tema escuro da família com o Rubi do G•uia |
 | `config.js` | ID do cliente Google e link do iCloud do atalho do despertador (`window.GUIA_CONFIG`) |
 | `sw.js` | Service worker (offline). O nome do `CACHE` muda a cada versão |

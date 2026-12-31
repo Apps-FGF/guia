@@ -34,5 +34,6 @@ Os apps da família moram no mesmo endereço (`apps-fgf.github.io`) e dividem o 
 
 ## Backup
 
-- **Google:** os dados já estão no Drive; o Perfil baixa uma cópia `.csv` (separada por `;`).
-- **Sem conta:** arquivo `.json` com `app: "Guia"`, que pode ser restaurado no Perfil ou na tela de entrar.
+- **`.json` (backup completo, nas duas formas de entrar):** `app: "Guia"`, `formato: 2`, `versao`, `criado_em`, `nome`, `contagem` (registros por aba), `conferencia` (SHA-256 de `dados`) e `dados` (uma lista por aba). Restaura no Perfil ou, para criar um usuário sem conta, na tela de entrar. O formato 1 (até a 0.4.1) continua aceito. O arquivo não tem senha.
+- **`.csv`:** cópia separada por `;` para abrir no Excel. Não serve para restaurar.
+- **Restaurar no Google:** o app sincroniza, compara por `id` e coloca na fila só o que muda. O resto da planilha não é tocado.

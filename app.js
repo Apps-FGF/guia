@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  const VERSAO = '0.4.1';
+  const VERSAO = '0.5.0';
 
   // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -76,9 +76,9 @@
 
   // aviso rápido (erros e dicas), logo acima do menu
   let avisoTimer;
-  function avisar(txt) {
+  function avisar(txt, ms) {
     const a = $('aviso'); a.textContent = txt; a.classList.add('ver');
-    clearTimeout(avisoTimer); avisoTimer = setTimeout(() => a.classList.remove('ver'), 2600);
+    clearTimeout(avisoTimer); avisoTimer = setTimeout(() => a.classList.remove('ver'), ms || 2600);
   }
 
   // ---------- Sessão: quem está usando e de que forma ----------
@@ -130,7 +130,7 @@
       estado.fila = estado.fila.filter((f) => !(f.op === 'add' && !f.enviado && f.item.id === id));
       if (estado.fila.length === antes) estado.fila.push({ op: 'del', tabela, id });
     }
-    salvarEstado();
+    if (!emLote) salvarEstado();
   }
 
   // troca vários itens (mesmo id) de uma vez: primeiro todos os "apagar", depois todos os "incluir"
@@ -144,7 +144,7 @@
       itens.forEach((x) => { if (!naFila[x.id]) estado.fila.push({ op: 'del', tabela, id: x.id }); });
     }
     itens.forEach((x) => { listaDe(tabela).push(x); if (ehGoogle()) estado.fila.push({ op: 'add', tabela, item: x }); });
-    salvarEstado();
+    if (!emLote) salvarEstado();
   }
 
   // ---------- Preferências (aba Preferencias: vale a linha mais recente de cada chave) ----------
@@ -989,17 +989,13 @@
     if (ehGoogle()) {
       $('conta-email').textContent = (conta && conta.email) || 'Conta Google';
       $('conta-onde').textContent = 'Seus dados ficam na planilha "' + (planilha && planilha.nome ? planilha.nome : NOME_PLANILHA) + '" do seu Google Drive.';
-      $('btn-backup').textContent = 'Baixar cópia dos dados (.csv)';
-      $('backup-info').textContent = 'Os dados já ficam salvos no seu Drive. A cópia abre no Excel ou no Google Planilhas.';
     } else {
       $('conta-email').textContent = (u ? u.nome : 'Usuário') + ' · sem conta';
       $('conta-onde').textContent = 'Seus dados ficam só neste aparelho. Se apagar o app ou os dados do navegador, eles se perdem: faça backup.';
-      $('btn-backup').textContent = 'Fazer backup (.json)';
-      const ult = Number(guardar.ler('guia-backup-' + sessao.id, 0));
-      $('backup-info').textContent = ult ? 'Último backup: ' + new Date(ult).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + '.'
-        : 'Você ainda não fez backup. Guarde o arquivo no iCloud, Google Drive ou mande para o seu e-mail.';
     }
-    $('btn-restaurar').classList.toggle('escondido', !ehLocal());
+    const ult = Number(guardar.ler(chaveBackup(), 0));
+    $('backup-info').textContent = (ult ? 'Último backup neste aparelho: ' + new Date(ult).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + '.'
+      : 'Você ainda não fez backup neste aparelho.') + ' Guarde o arquivo no iCloud, no Google Drive ou no seu e-mail. Ele não tem senha: quem abrir consegue ler.';
     $('btn-apagar-local').classList.toggle('escondido', !ehLocal());
     $('btn-sair').textContent = ehLocal() ? 'Sair (trocar de usuário)' : 'Sair';
     $('versao-app').textContent = 'Versão ' + VERSAO;
@@ -1007,8 +1003,8 @@
   }
 
   // ---------- Backup ----------
-  // Google: os dados já estão no Drive; o botão baixa uma cópia .csv (separada por ";" para abrir no Excel em português).
-  // Sem conta: backup completo em .json, que pode ser restaurado aqui ou em outro aparelho.
+  // .json: backup completo, nas duas formas de entrar; pode ser restaurado aqui ou em outro aparelho (nucleo/backup.js).
+  // .csv: cópia para abrir no Excel ou no Google Planilhas (separada por ";"). Não serve para restaurar.
   function montarCsv() {
     const cel = (v) => { const t = v === undefined || v === null ? '' : String(v); return /[;"\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const linhas = ['Guia - backup de ' + new Date().toLocaleString('pt-BR')];
@@ -1019,24 +1015,11 @@
     return '﻿' + linhas.join('\r\n');
   }
   function montarJson() {
-    const dados = {};
-    Object.keys(TABELAS).forEach((t) => { dados[t] = listaDe(t); });
+    const listas = {}; Object.keys(TABELAS).forEach((t) => { listas[t] = listaDe(t); });
     const u = usuarioLocal();
-    return JSON.stringify({ app: 'Guia', formato: 1, versao: VERSAO, criado_em: new Date().toISOString(), nome: u ? u.nome : '', dados });
+    return window.GuiaBackup.montar(listas, { versao: VERSAO, nome: u ? u.nome : (conta && conta.nome) || '' });
   }
-  // lê um backup .json e devolve o estado (ou null se o arquivo não for do app)
-  function lerBackup(txt) {
-    let o; try { o = JSON.parse(txt); } catch (e) { return null; }
-    if (!o || o.app !== 'Guia' || !o.dados || typeof o.dados !== 'object') return null;
-    const e = estadoVazio();
-    Object.keys(TABELAS).forEach((t) => {
-      const l = o.dados[t];
-      if (Array.isArray(l)) e[CHAVES[t]] = l.filter((x) => x && typeof x === 'object' && x.id).map((x) => {
-        const r = {}; TABELAS[t].forEach((c) => { r[c] = x[c] === undefined || x[c] === null ? '' : x[c]; }); return r;
-      });
-    });
-    return { nome: String(o.nome || '').slice(0, 40), estado: e };
-  }
+  const chaveBackup = () => 'guia-backup-' + (ehLocal() ? sessao.id : 'google');
 
   async function compartilharArquivo(conteudo, nome, tipo) {
     const arq = new File([conteudo], nome, { type: tipo });
@@ -1049,28 +1032,91 @@
   }
 
   async function fazerBackup() {
-    if (ehGoogle()) {
-      if (await compartilharArquivo(montarCsv(), 'guia-dados-' + hoje() + '.csv', 'text/csv')) avisar('Cópia dos dados pronta');
-      return;
-    }
-    const ok = await compartilharArquivo(montarJson(), 'guia-backup-' + hoje() + '.json', 'application/json');
-    if (ok) { guardar.gravar('guia-backup-' + sessao.id, Date.now()); avisar('Backup pronto'); desenhar(); atualizarStatus(); }
+    const ok = await compartilharArquivo(await montarJson(), 'guia-backup-' + hoje() + '.json', 'application/json');
+    if (ok) { guardar.gravar(chaveBackup(), Date.now()); avisar('Backup pronto'); desenhar(); atualizarStatus(); }
   }
   $('btn-backup').onclick = fazerBackup;
+  $('btn-csv').onclick = async () => {
+    if (await compartilharArquivo(montarCsv(), 'guia-dados-' + hoje() + '.csv', 'text/csv')) avisar('Cópia dos dados pronta');
+  };
 
-  // restaurar: no Perfil (troca os dados do usuário atual) ou na tela de entrar (cria um usuário com os dados)
+  // restaurar: no Perfil (troca os dados atuais) ou na tela de entrar (cria um usuário com os dados)
   let destinoImportar = null;
   function escolherArquivo(destino) { destinoImportar = destino; $('arq-importar').value = ''; $('arq-importar').click(); }
   $('arq-importar').addEventListener('change', async () => {
     const f = $('arq-importar').files[0]; if (!f) return;
-    const b = lerBackup(await f.text());
-    if (!b) { avisar('Esse arquivo não é um backup do Guia'); return; }
-    if (destinoImportar === 'login') { prepararImportacaoNoLogin(b); return; }
-    const n = Object.keys(CHAVES).reduce((t, k) => t + b.estado[CHAVES[k]].length, 0);
-    if (!confirm('Restaurar este backup (' + n + ' registros)? Os dados atuais deste usuário serão substituídos.')) return;
-    estado = b.estado; salvarEstado();
-    desenhar(); atualizarStatus(); avisar('Backup restaurado');
+    const b = await window.GuiaBackup.ler(await f.text(), TABELAS);
+    if (b.erro) { avisar(b.erro, 6000); return; }
+    if (destinoImportar === 'login') {
+      const e = estadoVazio(); Object.keys(TABELAS).forEach((t) => { e[CHAVES[t]] = b.listas[t]; });
+      prepararImportacaoNoLogin({ nome: b.nome, estado: e }); return;
+    }
+    abrirRestauracao(b);
   });
+
+  // Google: só restaura com a planilha em dia, para comparar com o que está mesmo no Drive
+  async function planilhaEmDia() {
+    if (!ehGoogle()) return true;
+    if (!navigator.onLine || !tokenValido()) { sincronizar(); return false; } // com o acesso vencido, renova ao fechar a janela
+    for (let i = 0; sincronizando && i < 60; i++) await new Promise((r) => setTimeout(r, 500));
+    await sincronizar();
+    return !sincronizando && !ultimoErro && !estado.fila.length;
+  }
+  const NOMES_ABA = { Tarefas: 'Tarefas', Conclusoes: 'Tarefas marcadas como feitas', Lembretes: 'Lembretes' };
+  function abrirRestauracao(b) {
+    abrirFolha('Restaurar backup', (c) => {
+      c.appendChild(el('p', 'muted pequeno', 'Backup' + (b.criado_em ? ' de ' + b.criado_em.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '') + (b.nome ? ' · ' + b.nome : '') +
+        '. Ao restaurar, os dados de hoje são trocados pelos do arquivo' + (ehGoogle() ? ', aqui e na planilha do seu Google Drive.' : '.')));
+      const ul = el('ul', 'lista'); ul.id = 'rb-contagem'; c.appendChild(ul);
+      const contar = () => {
+        ul.innerHTML = '';
+        Object.keys(NOMES_ABA).forEach((t) => {
+          const li = el('li'); const tx = el('div', 'item-txt'); tx.appendChild(el('span', 'ml', NOMES_ABA[t]));
+          tx.appendChild(el('small', '', 'hoje: ' + listaDe(t).length + ' · no backup: ' + b.listas[t].length)); li.appendChild(tx); ul.appendChild(li);
+        });
+      };
+      contar();
+      const msg = el('p', 'msg');
+      c.appendChild(el('p', 'muted pequeno', 'Primeiro guarde uma cópia do que você tem hoje. Se mudar de ideia, é só restaurar essa cópia.'));
+      const b1 = el('button', 'cinza largo', '1. Guardar cópia dos dados de hoje'); b1.type = 'button'; b1.id = 'rb-copia';
+      const b2 = el('button', 'primario largo espaco-cima', '2. Trocar pelos dados do backup'); b2.type = 'button'; b2.id = 'rb-trocar'; b2.disabled = true;
+      const atuais = () => JSON.stringify(Object.keys(TABELAS).map(listaDe));
+      let copiado = null; // como estavam os dados quando a cópia foi feita
+      // sincroniza antes da cópia e de novo antes da troca: outro aparelho pode ter gravado algo nesse meio-tempo
+      async function conferir() {
+        b1.disabled = b2.disabled = true; msg.className = 'msg'; msg.textContent = ehGoogle() ? 'Conferindo a planilha no Drive…' : '';
+        const emDia = await planilhaEmDia();
+        if (!c.contains(b2)) return false; // fechou a janela enquanto conferia
+        contar();
+        if (!emDia) { msg.className = 'msg erro'; msg.textContent = 'Não consegui conferir a planilha no Drive. Nada foi mudado. Feche esta janela, espere o app sincronizar e tente de novo.'; return false; }
+        msg.textContent = ''; b1.disabled = false; b2.disabled = copiado !== atuais();
+        return true;
+      }
+      b1.onclick = async () => {
+        const agora = atuais();
+        if (!await compartilharArquivo(await montarJson(), 'guia-antes-de-restaurar-' + hoje() + '.json', 'application/json')) return;
+        copiado = agora; b1.textContent = '✓ Cópia dos dados de hoje pronta'; b2.disabled = false;
+      };
+      b2.onclick = async () => {
+        if (!await conferir()) return;
+        if (copiado !== atuais()) { b1.textContent = '1. Guardar cópia dos dados de hoje'; msg.className = 'msg erro'; msg.textContent = 'Chegaram registros novos do Drive. Guarde a cópia de novo antes de trocar.'; return; }
+        if (!confirm('Trocar os dados de hoje pelos do backup?')) return;
+        aplicarBackup(b.listas);
+        fecharFolha(); salvou('Backup restaurado');
+      };
+      c.appendChild(b1); c.appendChild(b2); c.appendChild(msg);
+      conferir();
+    });
+  }
+  // muda só o que é diferente; no Google, a fila leva as mudanças para a planilha
+  function aplicarBackup(listas) {
+    emLoteDe(() => Object.keys(TABELAS).forEach((t) => {
+      const d = window.GuiaBackup.diferencas(listaDe(t), listas[t], TABELAS[t]);
+      d.apagar.forEach((id) => remover(t, id));
+      substituirVarios(t, d.trocar);
+      d.incluir.forEach((x) => registrar(t, x));
+    }));
+  }
   $('btn-restaurar').onclick = () => escolherArquivo('perfil');
   $('btn-apagar-local').onclick = () => {
     const u = usuarioLocal(); if (!u) return;
