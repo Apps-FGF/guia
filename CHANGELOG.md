@@ -1,6 +1,18 @@
 # Changelog
 
-Todas as mudanças do G•uia, por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
+Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
+
+## 1.0.0 · 31/12/2026 · Gênese
+
+- **O app agora se chama Gênese**, com a marca nova: G com quatro pontos nas cores dos apps. O G•uia passa a ser o primeiro módulo e continua com a cor Rubi; as telas da casa (entrar, Módulos, Perfil) são neutras.
+- **Tela Módulos:** abre o G•uia, o G/inga e o G+iro (os dois últimos ainda como apps separados). G_rifo e Galera aparecem como "Em breve".
+- **Código separado** em `nucleo/` (dados, Google, telas, backup) e `modulos/guia.js`, sem mudar o que o app faz.
+- **Não muda, para não perder dados:** a planilha "Guia - dados", os dados do aparelho, os backups antigos, o atalho "Guia Despertador" e o endereço do app.
+
+## 0.6.0 · 31/12/2026
+
+- **Tablet em pé:** a partir de 700 px de largura (antes, 820 px) o app usa o menu lateral, como no notebook.
+- **Internet lenta:** o app abre pela cópia guardada no aparelho, sem esperar a rede. A versão nova é baixada por trás e o aviso "Nova versão disponível" aparece quando ela está completa.
 
 ## 0.5.0 · 31/12/2026
 

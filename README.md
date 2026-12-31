@@ -1,6 +1,6 @@
-# G•uia (Guia)
+# Gênese
 
-App de lembretes pessoais da família **G./LAB**. Marca: Rubi `#A82C3C` só nos acentos (`#E0606C` em texto), fundo preto/grafite, fonte Jost (em `fonts/`), ícone do G com o ponto-check em `icons/`.
+LifeHub pessoal da **G./LAB** (antes, G•uia). O primeiro módulo é o **G•uia**: tarefas e lembretes. Marca: G branco com quatro pontos nas cores dos apps, sem cor própria; dentro do G•uia, Rubi `#A82C3C`.
 
 Endereço do app: **https://apps-fgf.github.io/guia/** (depois de ativar o GitHub Pages, veja [docs/publicacao.md](docs/publicacao.md)).
 
