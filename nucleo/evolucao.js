@@ -1,7 +1,7 @@
 /* Evolução: XP, histórico e níveis. Não mexe na tela e não conhece os módulos por dentro.
  *
  * Cada módulo se apresenta com evolucao.modulo(nome, { fatos, existe }):
- *   fatos()           lista do que foi feito: { tipo, variante, ref, dia, marcado, motivo, atrasada, jaPontuou }
+ *   fatos()           lista do que foi feito: { tipo, variante, ref, dia, marcado, motivo, atrasada, jaPontuou, fator }
  *   existe(tipo, ref) o item de origem ainda existe? (desmarcado = existe; apagado = não existe)
  * conciliar() compara os fatos com a aba Evolucao e grava só a diferença. O id sai do próprio fato
  * (tipo:ref), por isso rodar de novo, ou em outro aparelho, não conta duas vezes.
@@ -21,6 +21,8 @@ const evolucao = (function () {
   const REGRAS = {
     'tarefa.concluida': { xp: { prioritaria: 20, comum: 10 }, teto: true },
     'lembrete.concluido': { xp: 5, teto: true },
+    'meta.dia': { xp: 10, teto: true },
+    'meta.semana': { xp: 50 },
   };
   const NIVEIS = [[0, 'Iniciante'], [200, 'Explorador'], [800, 'Constante'], [2000, 'Evoluindo'],
     [4500, 'Estrategista'], [9000, 'Especialista'], [17000, 'Mestre'], [30000, 'Lenda']];
@@ -70,6 +72,7 @@ const evolucao = (function () {
         if (f.dia < INICIO || f.dia > h) return; // antes do início, ou adiantada: espera o dia chegar
         const regra = REGRAS[f.tipo];
         let xp = typeof regra.xp === 'number' ? regra.xp : regra.xp[f.variante] || 0;
+        if (f.fator) xp = Math.round(xp * f.fator); // semana incompleta: parte do XP
         let nota = '';
         if (f.jaPontuou) { xp = 0; nota = 'já pontuou'; } else if (f.atrasada) { xp = 0; nota = 'marcada com atraso'; } else if (regra.teto) {
           const cabe = Math.max(0, TETO_DIA - (usado[f.dia] || 0));

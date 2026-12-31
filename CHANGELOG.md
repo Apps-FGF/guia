@@ -2,6 +2,16 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.3.0 · 31/12/2026
+
+Estrutura das metas. As metas de cada área entram junto com o módulo dela.
+
+- **Aba Metas** no menu. Enquanto nenhum módulo traz metas, ela explica o que vai aparecer ali.
+- **A meta cria as tarefas do dia.** Meta diária: a tarefa tem o alvo do dia. Meta semanal: o alvo é dividido pelos dias, e o que faltar num dia vai para os seguintes, até domingo. Ela só é cumprida com o alvo da semana inteira.
+- **Conferência automática:** o progresso vem dos registros do módulo; não se marca meta à mão.
+- **XP:** meta do dia cumprida vale 10; meta da semana, 50, fora do limite diário.
+- Aba nova na planilha: `Metas`. As outras não mudam.
+
 ## 1.2.0 · 31/12/2026
 
 - **XP e níveis:** tarefas e lembretes feitos a partir de 01/01/2027 valem XP. São oito níveis, de Iniciante a Lenda. As regras estão em [docs/evolucao.md](docs/evolucao.md).

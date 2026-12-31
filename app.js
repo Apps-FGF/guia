@@ -102,7 +102,7 @@ async function planilhaEmDia() {
   await sincronizar();
   return !sincronizando && !ultimoErro && !estado.fila.length;
 }
-const NOMES_ABA = { Tarefas: 'Tarefas', Conclusoes: 'Tarefas marcadas como feitas', Lembretes: 'Lembretes', Evolucao: 'Histórico de XP' };
+const NOMES_ABA = { Tarefas: 'Tarefas', Conclusoes: 'Tarefas marcadas como feitas', Lembretes: 'Lembretes', Metas: 'Metas', Evolucao: 'Histórico de XP' };
 function abrirRestauracao(b) {
   abrirFolha('Restaurar backup', (c) => {
     c.appendChild(el('p', 'muted pequeno', 'Backup' + (b.criado_em ? ' de ' + b.criado_em.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '') + (b.nome ? ' · ' + b.nome : '') +
@@ -200,6 +200,7 @@ function desenhar() {
   $('data-hoje').textContent = t.charAt(0).toUpperCase() + t.slice(1);
   desenharAlertaBackup();
   if (secao === 'inicio') desenharInicio();
+  else if (secao === 'metas') desenharMetas();
   else if (secao === 'tarefas') desenharTarefasDoDia();
   else if (secao === 'lembretes') desenharLembretes();
   else if (secao === 'evolucao') desenharEvolucao();

@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.2.0';
+const VERSAO = '1.3.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -26,15 +26,18 @@ const TABELAS = {
   Tarefas: ['id', 'titulo', 'frequencia', 'dias_semana', 'dia_mes', 'hora', 'obs', 'inicio', 'ativa', 'registrado_em', 'prioridade', 'data'],
   // tarefa feita num dia. id = tarefa_id@dia (o mesmo dia não conta duas vezes)
   Conclusoes: ['id', 'tarefa_id', 'dia', 'registrado_em'],
+  // metas (nucleo/metas.js): tipo = tempo (minutos) | quantidade | feito; periodo = dia | semana; dias_semana vazio = todos;
+  // fonte = qual registro do módulo conta para ela; fim vazio = em andamento; seguinte = id da versão nova. Desde 1.3.0
+  Metas: ['id', 'titulo', 'modulo', 'fonte', 'tipo', 'periodo', 'alvo', 'unidade', 'dias_semana', 'inicio', 'fim', 'seguinte', 'registrado_em'],
   // histórico de XP e níveis, escrito só por nucleo/evolucao.js. id = tipo:ref; situacao = vale | desfeito. Desde 1.2.0
   Evolucao: ['id', 'tipo', 'modulo', 'ref', 'dia', 'motivo', 'xp', 'regra', 'situacao', 'registrado_em', 'nota'],
   // escolhas da pessoa (chave/valor; vale a linha mais recente de cada chave)
   Preferencias: ['id', 'chave', 'valor', 'registrado_em'],
 };
 // nome da lista no aparelho para cada aba
-const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Evolucao: 'evolucao', Preferencias: 'prefs' };
-const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'] }; // colunas que são número
-const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Evolucao: ['ref', 'dia', 'motivo'] }; // continuam texto
+const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Metas: 'metas', Evolucao: 'evolucao', Preferencias: 'prefs' };
+const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'], Metas: ['alvo'] }; // colunas que são número
+const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim'] }; // continuam texto
 
 const cfg = window.GUIA_CONFIG || {};
 const temGoogle = !!cfg.googleClientId; // sem ID do Google, só existe a opção "sem conta"
@@ -86,14 +89,17 @@ function definirSessao(s) { sessao = s; if (s) guardar.gravar('guia-sessao', s);
 const chaveDados = () => (ehGoogle() ? 'guia-dados' : ehLocal() ? 'guia-local-' + sessao.id : null);
 const estadoVazio = () => { const e = { fila: [] }; Object.values(CHAVES).forEach((k) => { e[k] = []; }); return e; };
 let estado = estadoVazio();
+let versaoEstado = 0; // muda a cada alteração dos dados (para contas guardadas saberem que venceram)
 function carregarEstado() {
   estado = Object.assign(estadoVazio(), chaveDados() ? guardar.ler(chaveDados(), {}) : {});
+  versaoEstado++;
   estado.fila = estado.fila.filter((f) => TABELAS[f.tabela]); // abas que deixaram de existir
 }
 // espaço do navegador cheio (ele é dividido com os outros apps da família): avisa, uma vez por abertura, em vez de falhar calado
 let avisouEspaco = false;
 let naoCoube = false; // a última gravação no aparelho falhou
 const salvarEstado = () => {
+  versaoEstado++;
   if (!chaveDados()) return;
   naoCoube = !guardar.gravar(chaveDados(), estado);
   if (!naoCoube || avisouEspaco) return;

@@ -44,7 +44,7 @@ function atualizarStatus() {
 
 // ---------- Telas e menu ----------
 // o Gênese é neutro (branco); a cor de um app só aparece nas telas dele
-const TELAS_NEUTRAS = ['', 'inicio', 'perfil'];
+const TELAS_NEUTRAS = ['', 'inicio', 'metas', 'perfil'];
 const corDaTela = (nome) => document.body.classList.toggle('neutro', TELAS_NEUTRAS.indexOf(nome) >= 0);
 function mostrar(tela) {
   $('tela-login').classList.toggle('escondido', tela !== 'login');
@@ -64,6 +64,7 @@ const MODULOS = [];
 // nome: [título, ícone, tela pai (para o botão voltar), módulo]
 const SECOES = {
   inicio: ['Início', 'genese'],
+  metas: ['Metas', 'meta'],
   tarefas: ['Tarefas', 'logo', '', 'guia'],
   lembretes: ['Lembretes', 'logo', '', 'guia'],
   evolucao: ['Evolução', 'logo', '', 'guia'],
