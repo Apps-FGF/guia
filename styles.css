@@ -145,8 +145,8 @@ button.google { display: flex; align-items: center; justify-content: center; gap
 .menu button { background: none; color: #636366; padding: 0; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 3px; font-size: 11px; font-weight: 600; border-radius: 12px; }
 .menu button:active { transform: none; }
-.menu button svg { width: 28px; height: 28px; }
-.menu button span { display: none; }
+.menu button svg { width: 25px; height: 25px; --text: currentColor; }
+.menu button svg.logo { width: 34px; }
 .menu button.ativo { color: var(--accent); }
 /* aviso embaixo dos ícones, centralizado */
 .menu-status {
@@ -169,8 +169,8 @@ button.google { display: flex; align-items: center; justify-content: center; gap
   .menu-marca { display: flex; align-items: center; gap: 12px; font-size: 22px; padding: 0 8px 22px; color: var(--text); }
   .menu-marca .logo { width: 48px; height: 30px; }
   .menu button { flex-direction: row; height: auto; gap: 12px; font-size: 15px; padding: 11px 12px; justify-content: flex-start; color: var(--muted); font-weight: 500; }
-  .menu button span { display: inline; }
-  .menu button svg { width: 22px; height: 22px; }
+  .menu button svg { width: 24px; height: 24px; }
+  .menu button svg.logo { width: 24px; }
   .menu button.ativo { background: var(--accent-soft); color: var(--accent); }
   .menu button:hover { color: var(--text); }
   .menu-status { top: auto; bottom: 22px; left: 14px; right: 14px; height: auto; min-height: 18px; white-space: normal; flex-direction: column; gap: 4px; line-height: 1.35; font-size: 13px; }
@@ -468,3 +468,47 @@ a.botao-link.primario { background: var(--accent-2); color: var(--no-accent); pa
 
 /* ===== Gênese: telas da casa são neutras; a cor do app só aparece nas telas dele ===== */
 body.neutro { --accent: #ffffff; --accent-2: #ffffff; --no-accent: #0b0b0c; --accent-soft: #1c1c1e; }
+/* cor de cada módulo, para usar dentro das telas neutras */
+.cor-guia { --accent: #e0606c; --accent-2: #a82c3c; --no-accent: #ffffff; --accent-soft: #2a1519; }
+
+/* ===== Início do Gênese ===== */
+#inicio-nivel:empty { display: none; }
+.dia { background: linear-gradient(160deg, #222225, #141416 62%); border-color: #37373a; padding: 20px; }
+.dia-topo { display: flex; align-items: center; gap: 18px; }
+.dia-txt { min-width: 0; }
+.dia h2 { color: var(--text); margin: 0 0 3px; font-size: 21px; line-height: 1.2; font-weight: 600; }
+.dia p { margin: 0; font-size: 15px; }
+.anel { position: relative; flex: none; width: 88px; height: 88px; }
+.anel svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.anel circle { fill: none; stroke-width: 8; }
+.anel-n { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.anel-n b { font-size: 26px; line-height: 1; font-weight: 600; }
+.anel-n small { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.dia ul { margin-top: 14px; border-top: 1px solid var(--linha); padding-top: 4px; margin-bottom: -8px; }
+.dia .ver-mais { display: block; margin: 14px auto 0; font-size: 14px; }
+.semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 16px 12px 12px; }
+.sem-dia { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.sem-barra { width: 14px; height: 52px; border-radius: 99px; background: #ffffff14; display: flex; align-items: flex-end; overflow: hidden; }
+.sem-barra i { display: block; width: 100%; background: #c7c7cc; border-radius: 99px; }
+.sem-dia.livre .sem-barra { background: none; border: 1px dashed #48484a; }
+.sem-dia.hoje { color: var(--text); font-weight: 600; }
+.sem-dia.hoje .sem-barra i { background: #fff; }
+.area { padding: 0; overflow: hidden; }
+button.area-topo { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px; background: none; color: var(--text); text-align: left; border-radius: 0; }
+button.area-topo:active { transform: none; background: var(--card-2); }
+.area-ic { flex: none; width: 52px; height: 52px; border-radius: 14px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; }
+.area-ic svg { width: 40px; height: 28px; }
+.area .item-txt { flex: 1; }
+.area .item-txt b { font-size: 18px; }
+.area .item-txt small { font-weight: 400; }
+.area .seta { color: var(--muted); font-size: 22px; }
+.area-acoes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; padding: 0 16px 16px; }
+.area-acoes svg { color: var(--accent); }
+@media (min-width: 700px) {
+  .inicio { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+  #inicio-nivel, .dia { grid-column: 1 / -1; }
+}
+
+/* ===== abas dentro de um módulo ===== */
+.abas-modulo { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; margin-bottom: 14px; }
+.abas-modulo button[aria-pressed="true"] { background: #2c2c2e; color: var(--text); }

@@ -2,11 +2,11 @@
  * As telas gravam só por registrar, remover e substituirVarios; elas não falam com o Google.
  *
  * Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html:
- * nucleo/backup.js, nucleo/dados.js, nucleo/drive.js, nucleo/telas.js, modulos/guia.js, app.js.
+ * nucleo/backup.js, nucleo/dados.js, nucleo/drive.js, nucleo/telas.js, nucleo/inicio.js, modulos/guia.js, app.js.
  */
 'use strict';
 
-const VERSAO = '1.0.1';
+const VERSAO = '1.1.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));

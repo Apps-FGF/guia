@@ -103,9 +103,9 @@
 <div id="tela-app" class="escondido carregando">
   <nav class="menu" aria-label="Menu">
     <div class="menu-marca"><svg class="logo"><use href="#i-genese"/></svg> <span class="wordmark">Gênese</span></div>
-    <button data-ir="home" aria-label="Tarefas"><svg><use href="#i-tarefa"/></svg><span>Tarefas</span></button>
-    <button data-ir="lembretes" aria-label="Lembretes"><svg><use href="#i-lembrete"/></svg><span>Lembretes</span></button>
-    <button data-ir="perfil" aria-label="Perfil"><svg><use href="#i-perfil"/></svg><span>Perfil</span></button>
+    <button data-ir="inicio" data-aba="inicio" aria-label="Início"><svg><use href="#i-home"/></svg><span>Início</span></button>
+    <button data-ir="tarefas" data-aba="guia" aria-label="G•uia"><svg class="logo cor-guia"><use href="#i-logo"/></svg><span>G•uia</span></button>
+    <button data-ir="perfil" data-aba="perfil" aria-label="Perfil"><svg><use href="#i-perfil"/></svg><span>Perfil</span></button>
     <div class="menu-status" id="menu-status" role="status" aria-live="polite"></div>
   </nav>
 
@@ -114,15 +114,35 @@
     <button class="voltar escondido" id="voltar" aria-label="Voltar"><svg><use href="#i-voltar"/></svg></button>
     <span class="ic-secao" id="ic-secao"></span>
     <div>
-      <h1 id="titulo-secao"><span class="wordmark">G<span class="simbolo">•</span>uia</span></h1>
+      <h1 id="titulo-secao"></h1>
       <div class="data" id="data-hoje"></div>
     </div>
   </header>
   <div class="alerta-backup escondido" id="alerta-backup"></div>
 
-  <!-- ===== Tarefas do dia (tela inicial) ===== -->
-  <div data-secao="home" class="escondido">
-    <div class="seletor-dia" data-dia-de="home"></div>
+  <!-- ===== Início do Gênese (nucleo/inicio.js) ===== -->
+  <div data-secao="inicio" class="escondido inicio">
+    <div id="inicio-nivel"></div>
+    <section class="card dia" id="inicio-dia"></section>
+    <div>
+      <div class="rotulo">Seus últimos 7 dias</div>
+      <section class="card semana" id="inicio-semana"></section>
+    </div>
+    <div>
+      <div class="rotulo">Áreas da sua vida</div>
+      <div id="inicio-areas"></div>
+    </div>
+  </div>
+
+  <!-- ===== Módulo G•uia: abas do topo ===== -->
+  <div class="segmentado abas-modulo escondido" data-abas="guia">
+    <button type="button" data-ir="tarefas">Tarefas</button>
+    <button type="button" data-ir="lembretes">Lembretes</button>
+  </div>
+
+  <!-- ===== G•uia: tarefas do dia ===== -->
+  <div data-secao="tarefas" class="escondido">
+    <div class="seletor-dia" data-dia-de="tarefas"></div>
     <button class="primario largo com-icone" type="button" id="h-tarefa"><svg><use href="#i-mais"/></svg>Nova tarefa</button>
     <div id="h-listas"></div>
     <section class="card vazio escondido" id="h-vazio">
@@ -151,7 +171,7 @@
     <button class="primario largo com-icone" type="button" id="t-nova"><svg><use href="#i-mais"/></svg>Nova tarefa</button>
     <div class="rotulo" id="t-rotulo">Suas tarefas</div>
     <section class="card card-lista"><ul id="t-lista"></ul></section>
-    <p class="muted pequeno legenda">As tarefas aparecem na tela inicial nos dias marcados, das mais urgentes para as menos. Pausar uma tarefa tira ela da tela inicial sem apagar.</p>
+    <p class="muted pequeno legenda">As tarefas aparecem nos dias marcados, das mais urgentes para as menos. Pausar uma tarefa tira ela dos dias sem apagar.</p>
   </div>
 
   <!-- ===== Lembretes concluídos ===== -->
@@ -199,6 +219,7 @@
 <script src="nucleo/dados.js"></script>
 <script src="nucleo/drive.js"></script>
 <script src="nucleo/telas.js"></script>
+<script src="nucleo/inicio.js"></script>
 <script src="modulos/guia.js"></script>
 <script src="app.js"></script>
 </body>

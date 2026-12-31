@@ -1,7 +1,7 @@
 /* Módulo G•uia: tarefas, lembretes e despertador.
  *
  * Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html:
- * nucleo/backup.js, nucleo/dados.js, nucleo/drive.js, nucleo/telas.js, modulos/guia.js, app.js.
+ * nucleo/backup.js, nucleo/dados.js, nucleo/drive.js, nucleo/telas.js, nucleo/inicio.js, modulos/guia.js, app.js.
  */
 'use strict';
 
@@ -11,9 +11,9 @@
 //   e vira uma linha em Conclusoes (id = tarefa_id@dia). Ocorrência que passa do dia sem conclusão = "não cumprida".
 const HORA_PADRAO = '08:00';
 // dia aberto em cada tela (seletor ‹ data ›, como no G/inga). Aqui vale passado e futuro.
-const diaTela = { home: hoje(), lembretes: hoje() };
-const DIAS_NAO_CUMPRIDAS = 7; // quantos dias para trás a tela inicial mostra tarefas não cumpridas
-const DIAS_PROXIMOS = 7;      // quantos dias para frente a tela inicial mostra as tarefas
+const diaTela = { tarefas: hoje(), lembretes: hoje() };
+const DIAS_NAO_CUMPRIDAS = 7; // quantos dias para trás a tela de tarefas mostra tarefas não cumpridas
+const DIAS_PROXIMOS = 7;      // quantos dias para frente a tela de tarefas mostra as tarefas
 const SEMANA = [['0', 'dom'], ['1', 'seg'], ['2', 'ter'], ['3', 'qua'], ['4', 'qui'], ['5', 'sex'], ['6', 'sáb']];
 const FREQUENCIAS = [['unica', 'Uma vez'], ['diaria', 'Diária'], ['semanal', 'Semanal'], ['mensal', 'Mensal']];
 const PRIORIDADES = [['urgente', 'Urgente'], ['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa']];
@@ -192,7 +192,7 @@ function abrirLembrete(item) {
 function abrirTarefa(item) {
   const editar = !!item;
   item = item || {};
-  let freq = item.frequencia || (diaTela.home !== hoje() ? 'unica' : 'diaria');
+  let freq = item.frequencia || (diaTela.tarefas !== hoje() ? 'unica' : 'diaria');
   let dias = item.dias_semana ? String(item.dias_semana).split(',').filter(Boolean) : [String(new Date().getDay())];
   abrirFolha(editar ? 'Editar tarefa' : 'Nova tarefa', (c) => {
     const f = el('form', 'formulario'); f.noValidate = true;
@@ -206,7 +206,7 @@ function abrirTarefa(item) {
     seg.classList.add('quatro'); f.appendChild(seg);
     // uma vez: o dia (vem com o dia que está aberto na tela)
     const boxUnica = el('div', 'campo-extra');
-    const dataUnica = campo(boxUnica, 'Dia', 'input', { type: 'date' }, ehDia(item.data) ? item.data : diaTela.home);
+    const dataUnica = campo(boxUnica, 'Dia', 'input', { type: 'date' }, ehDia(item.data) ? item.data : diaTela.tarefas);
     boxUnica.appendChild(el('div', 'muted pequeno dica-campo', 'Dá para marcar como feita antes do dia, se você adiantar.'));
     f.appendChild(boxUnica);
     // semanal: um ou mais dias da semana
@@ -262,7 +262,7 @@ function abrirTarefa(item) {
         dias_semana: freq === 'semanal' ? dias.slice().sort().join(',') : '', dia_mes: freq === 'mensal' ? dm : '',
         hora: ehHora(hora.value) ? hora.value : '', obs: obs.value.trim(),
         // criada olhando um dia passado: passa a contar desde aquele dia
-        inicio: editar && ehDia(item.inicio) ? item.inicio : (diaTela.home < hoje() ? diaTela.home : hoje()), ativa: pausa && pausa.checked ? 'nao' : 'sim',
+        inicio: editar && ehDia(item.inicio) ? item.inicio : (diaTela.tarefas < hoje() ? diaTela.tarefas : hoje()), ativa: pausa && pausa.checked ? 'nao' : 'sim',
         registrado_em: new Date().toISOString(), prioridade: prio, data: freq === 'unica' ? dataUnica.value : '',
       };
       if (editar) substituirVarios('Tarefas', [novo]); else registrar('Tarefas', novo);
@@ -347,17 +347,17 @@ function desenharSeletorDia(qual) {
   }
 }
 
-// ---------- Tela inicial: tarefas do dia ----------
+// ---------- Tarefas do dia ----------
 // pendentes primeiro; entre elas, da mais urgente para a menos, e depois pela hora
 const ordemTarefa = (a, b) => (a.feito !== b.feito ? (a.feito ? 1 : -1) : porPrioridade(a.t, b.t) || porHora(a.t, b.t) || ordenarTitulo(a.t, b.t));
 const tarefasDoDia = (dia) => estado.tarefas.filter((t) => tarefaNoDia(t, dia)).map((t) => ({ t, feito: !!conclusaoDe(t, dia) })).sort(ordemTarefa);
-function desenharHome() {
-  desenharSeletorDia('home');
+function desenharTarefasDoDia() {
+  desenharSeletorDia('tarefas');
   const h = hoje();
   const box = $('h-listas'); box.innerHTML = '';
   const tarefas = estado.tarefas;
   const temAlgo = tarefas.some((t) => t.ativa !== 'nao');
-  const d = diaTela.home;
+  const d = diaTela.tarefas;
 
   if (d !== h) {
     // outro dia: as tarefas daquele dia. No passado, o que ficou sem marcar é "não cumprida";
@@ -446,3 +446,31 @@ function desenharConcluidos() {
   if (!lista.length) ul.appendChild(el('li', 'vazio', 'Nenhum lembrete concluído ainda.'));
   lista.forEach((l) => ul.appendChild(linhaLembrete(l, 'feito em ' + new Date(l.feito_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))));
 }
+
+// ---------- O G•uia no Início do Gênese ----------
+const lembretesDoDia = (dia) => estado.lembretes.filter((l) => l.dia === dia);
+const plural = (n, um, muitos) => n + ' ' + (n === 1 ? um : muitos);
+MODULOS.push({
+  id: 'guia', nome: 'G•uia', icone: 'logo', tela: 'tarefas',
+  marca: '<span class="wordmark">G<span class="simbolo">•</span>uia</span>',
+  progresso(dia) {
+    const t = tarefasDoDia(dia), l = lembretesDoDia(dia);
+    return { feitos: t.filter((x) => x.feito).length + l.filter((x) => x.feito_em).length, total: t.length + l.length };
+  },
+  // lembretes atrasados, lembretes de hoje e tarefas de hoje (da mais urgente para a menos)
+  pendentes() {
+    const h = hoje(); const aFazer = estado.lembretes.filter((l) => !l.feito_em && ehDia(l.dia));
+    return aFazer.filter((l) => l.dia < h).sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : porHora(a, b))).map((l) => linhaLembrete(l, 'atrasado · ' + nomeDia(l.dia)))
+      .concat(aFazer.filter((l) => l.dia === h).sort(porHora).map((l) => linhaLembrete(l, 'lembrete')))
+      .concat(tarefasDoDia(h).filter((x) => !x.feito).map(({ t }) => linhaTarefa(t, h)));
+  },
+  resumo() {
+    const ativas = estado.tarefas.filter((t) => t.ativa !== 'nao').length, lemb = estado.lembretes.filter((l) => !l.feito_em).length;
+    if (!ativas && !lemb) return 'Tarefas e lembretes do seu dia';
+    return plural(ativas, 'tarefa ativa', 'tarefas ativas') + ' · ' + plural(lemb, 'lembrete pendente', 'lembretes pendentes');
+  },
+  acoes: [
+    ['Tarefa', () => { diaTela.tarefas = hoje(); abrirTarefa(); }],
+    ['Lembrete', () => { diaTela.lembretes = hoje(); abrirLembrete(); }],
+  ],
+});
