@@ -18,6 +18,10 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `EstoqueSuplementos` | id, suplemento_id, tipo, quantidade, registrado_em | 1.9.0 |
 | `Livros` | id, titulo, autor, paginas, pagina_inicial, situacao, registrado_em | 1.16.0 |
 | `Leituras` | id, livro_id, dia, tipo, pagina, registrado_em | 1.16.0 |
+| `Grifos` | id, tipo, titulo, texto, fonte_id, fonte, pagina, link, colecao_id, colecao, tags, favorito, criado_em, registrado_em, pasta_id, pasta | 1.17.0 |
+| `Fontes` | id, titulo, tipo, autor, link, registrado_em | 1.17.0 |
+| `Colecoes` | id, nome, registrado_em, icone | 1.17.0 |
+| `Pastas` | id, nome, colecao_id, icone, registrado_em | 1.17.0 |
 | `Evolucao` | id, tipo, modulo, ref, dia, motivo, xp, regra, situacao, registrado_em, nota | 1.2.0 |
 | `Preferencias` | id, chave, valor, registrado_em | 0.1.0 |
 
@@ -35,9 +39,10 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 - **EstoqueSuplementos:** `tipo` = `definir` (contagem) ou `adicionar` (compra). O que resta não é gravado: é a última contagem, mais as compras, menos as doses marcadas depois dela. Dose de um dia anterior à contagem não desconta.
 - **Livros:** `pagina_inicial` = onde a pessoa já estava ao cadastrar; não conta como leitura (num livro cadastrado como "Já li", é a última página). `situacao` = `quero`, `lendo` ou `parado`. Lido não é gravado: é quem chegou à última página.
 - **Leituras:** uma linha por marcação. `pagina` = onde a pessoa parou; `tipo` = `leitura` ou `recomeco` (ler de novo, volta à página 0). As páginas lidas não são gravadas: são a diferença para a marcação anterior do mesmo livro. Apagar uma marcação do meio passa as páginas dela para a seguinte. Não tem ligação com a planilha do app G_rifo.
+- **Grifos, Fontes, Colecoes e Pastas:** as mesmas colunas do app G_rifo, explicadas em [repositorio.md](repositorio.md).
 - **Evolucao:** histórico de XP e níveis, uma linha por ação reconhecida. `id` = `tipo:ref`, montado a partir do registro de origem (a mesma ação não conta duas vezes). `situacao` = `vale` ou `desfeito` (só `vale` soma). `nota` explica quando o XP foi zero ou menor: `limite do dia`, `marcada com atraso`, `já pontuou`. As linhas `nivel.alcancado:N` guardam o dia em que o nível chegou e, em `ref`, o XP que ele exigia.
 
-`Preferencias` é chave/valor: vale a linha mais recente de cada chave. Hoje guarda `boas_vindas` (quando a pessoa passou pela tela de boas-vindas), `agua_meta` (`auto` = a meta de água segue a recomendada; `minha` = a pessoa escolheu o valor), `sono_meta` (igual, para a meta de sono) e `peso_kg` (peso informado até a 1.6.0, usado só enquanto o Perfil não tem peso).
+`Preferencias` é chave/valor: vale a linha mais recente de cada chave. Hoje guarda `base_colecoes` (as coleções prontas do Repositório já foram criadas), `grifo_trazido` (data do registro mais novo que já veio do app G_rifo), `boas_vindas` (quando a pessoa passou pela tela de boas-vindas), `agua_meta` (`auto` = a meta de água segue a recomendada; `minha` = a pessoa escolheu o valor), `sono_meta` (igual, para a meta de sono) e `peso_kg` (peso informado até a 1.6.0, usado só enquanto o Perfil não tem peso).
 
 ## Chaves no aparelho (localStorage)
 

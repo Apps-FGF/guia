@@ -9,6 +9,7 @@
  *   resumo()       -> texto curto para a linha do módulo
  *   metas          -> metas possíveis com os registros do módulo (opcional; veja nucleo/metas.js)
  *   perfilMudou()  -> roda quando os dados do Perfil mudam (opcional)
+ *   dadosProntos() -> roda quando os dados estão em dia: depois de sincronizar ou, sem conta, ao abrir (opcional)
  *   telas          -> [{ id, nome, icone, criar: [texto, função] }]   menu do módulo (até 4); criar = o + do topo (opcional)
  * A cor do módulo vem da classe "cor-<id>" no styles.css. Na linha do Início vai só o símbolo, sem o G: #i-so-<id>, no index.html.
  *
@@ -84,6 +85,8 @@ function desenharAreas() {
     b.onclick = () => irPara(m.tela); box.appendChild(b);
   });
 }
+
+const dadosProntos = () => MODULOS.forEach((m) => { if (m.dadosProntos) m.dadosProntos(); });
 
 function desenharAvisos(box, avisos) {
   box.innerHTML = '';

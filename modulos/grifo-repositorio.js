@@ -548,7 +548,7 @@ const repositorio = (function () {
     const meta = $('rp-meta'); meta.innerHTML = '';
     const atual = metasAtuais().find((m) => m.fonte === FONTE_GRIFOS);
     if (x) {
-      meta.appendChild(el('span', '', x.m.periodo === 'semana' ? (x.e.semana.cumprida ? 'Meta da semana cumprida' : 'Semana: ' + deQuanto(x.m, x.e.semana.feito, x.e.semana.alvo))
+      meta.appendChild(el('span', '', x.e.periodo ? (x.e.periodo.cumprido ? 'Meta ' + periodoDe(x.m).deste + ' cumprida' : periodoDe(x.m).botao + ': ' + deQuanto(x.m, x.e.periodo.feito, x.e.periodo.alvo))
         : x.e.pronta ? 'Meta do dia cumprida' : (x.e.alvo - x.e.feito === 1 ? 'Falta ' : 'Faltam ') + qtdGrifos(x.e.alvo - x.e.feito) + ' para a meta'));
     }
     const b = el('button', atual ? 'link' : 'primario largo', atual ? 'Mudar a meta' : 'Definir minha meta'); b.type = 'button';
@@ -885,7 +885,7 @@ const repositorio = (function () {
   const TELAS = { repositorio: desenharRepositorio, grifos: desenharGrifos, fontes: desenharCadastro, colecoes: desenharCadastro, colecao: desenharColecao, pasta: desenharPasta };
   return {
     desenhar: (nome) => TELAS[nome](),
-    telas: Object.keys(TELAS),
+    telas: Object.keys(TELAS), // todas; no menu aparece só a primeira
     novo: () => abrirGrifo('nota'),
     dadosProntos: semearColecoes,
     resumo() {
@@ -893,7 +893,7 @@ const repositorio = (function () {
       return x && x.e.alvo ? textoNumero(n) + ' de ' + qtdGrifos(x.e.alvo) : n ? qtdGrifos(n) + ' hoje' : estado.grifos.length ? qtdGrifos(estado.grifos.length) : '';
     },
     meta: {
-      fonte: FONTE_GRIFOS, titulo: 'Relacionar grifos', tipo: 'quantidade', unidade: 'grifos', periodos: ['dia', 'semana'],
+      fonte: FONTE_GRIFOS, titulo: 'Relacionar grifos', tipo: 'quantidade', unidade: 'grifos', periodos: ['dia', 'semana', 'mes'],
       // conta no dia em que o grifo foi criado; editar depois não muda o dia nem o XP
       registros: () => estado.grifos.map((g) => ({ dia: diaDoGrifo(g), valor: 1, registrado_em: dataDe(g) })).filter((r) => r.dia),
       abrir(dia) { if (dia === hoje()) { abrirGrifo('nota'); return; } irPara('repositorio'); avisar('O grifo conta no dia em que é criado.'); },
