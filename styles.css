@@ -1,5 +1,5 @@
 /* G•uia (by G./LAB) — tema escuro neutro (preto e grafite) com o Rubi do G•uia só nos acentos.
-   Rubi cheio (#a82c3c) em áreas grandes, como botões; Rubi clareado (#e0606c) em texto e ícones. */
+   Rubi cheio (#d6304a) em áreas grandes, como botões; Rubi clareado (#ee5a6f) em texto e ícones. */
 @font-face { font-family: "Jost"; font-style: normal; font-weight: 400 700; font-display: swap;
   src: url(fonts/jost-latin-ext.woff2) format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -17,10 +17,10 @@
   --linha: #2c2c2e99;
   --text: #ffffff;        /* ink */
   --muted: #8e8e93;
-  --accent: #e0606c;      /* guia-text: Rubi clareado, para texto, ícones e linhas (4.5:1 no fundo escuro) */
-  --accent-2: #a82c3c;    /* guia: Rubi cheio, para botões principais (texto branco em cima) */
+  --accent: #ee5a6f;      /* guia-text: Rubi clareado, para texto, ícones e linhas (4.5:1 no fundo escuro) */
+  --accent-2: #d6304a;    /* guia: Rubi cheio, para botões principais (texto branco em cima) */
   --no-accent: #ffffff;   /* texto em cima da cor cheia */
-  --accent-soft: #2a1519; /* fundo de avisos e dicas */
+  --accent-soft: #2f181d; /* fundo de avisos e dicas */
   --danger: #ff6b6b;
   --c-min: #f5b82e;       /* amarelo de alerta (lembrete de backup) */
   --fonte: "Jost", "Futura", system-ui, -apple-system, sans-serif;
@@ -148,7 +148,7 @@ button.google { display: flex; align-items: center; justify-content: center; gap
 .menu-grupo button.ativo { background: #2c2c2e; color: var(--accent); }
 .menu-volta { flex: none; width: 62px; height: 62px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .menu-volta { background: var(--card-2); border: 1px solid var(--borda); }
-.menu-volta svg { width: 40px; height: 26px; }
+.menu-volta svg { width: 44px; height: 44px; }
 @media (max-width: 699px) { .menu .fora { display: none; } }
 /* aviso de "salvo": etiqueta que aparece logo acima do menu */
 .menu-status {
@@ -170,7 +170,7 @@ button.google { display: flex; align-items: center; justify-content: center; gap
     flex-direction: column; align-items: stretch; gap: 14px; padding: 22px 14px;
   }
   .menu-marca { display: flex; align-items: center; gap: 12px; font-size: 22px; padding: 0 8px 8px; color: var(--text); }
-  .menu-marca .logo { width: 48px; height: 30px; }
+  .menu-marca .logo { width: 40px; height: 40px; }
   .menu-volta { display: none; }
   .menu-grupo { flex: none; flex-direction: column; gap: 4px; padding: 0; border: 0; background: none; border-radius: 0; }
   .menu-modulo { display: block; font-size: 17px; padding: 6px 12px; }
@@ -304,7 +304,7 @@ button.largo { width: 100%; padding: 14px; }
 .bv-topo { text-align: center; margin-bottom: 18px; }
 .bv-topo h1 { color: var(--text); font-size: 26px; margin: 6px 0 8px; }
 .bv-topo p { margin: 0 auto; max-width: 360px; }
-.bv-logo { width: 96px; height: 60px; }
+.bv-logo { width: 88px; height: 88px; }
 
 /* lista de acompanhamentos com chave liga/desliga */
 .lista-modulos { padding: 4px 16px; }
@@ -473,9 +473,9 @@ a.botao-link.primario { background: var(--accent-2); color: var(--no-accent); pa
 /* ===== Gênese: telas da casa são neutras; a cor do app só aparece nas telas dele ===== */
 body.neutro { --accent: #ffffff; --accent-2: #ffffff; --no-accent: #0b0b0c; --accent-soft: #1c1c1e; }
 /* cor de cada módulo, para usar dentro das telas neutras */
-.cor-guia { --accent: #e0606c; --accent-2: #a82c3c; --no-accent: #ffffff; --accent-soft: #2a1519; }
-.cor-ginga { --accent: #3ccb7f; --accent-2: #3ccb7f; --no-accent: #0b0b0c; --accent-soft: #182620; }
-.cor-gomo { --accent: #f27a2e; --accent-2: #f27a2e; --no-accent: #0b0b0c; --accent-soft: #2a1b12; }
+.cor-guia { --accent: #ee5a6f; --accent-2: #d6304a; --no-accent: #ffffff; --accent-soft: #2f181d; }
+.cor-ginga { --accent: #2fb573; --accent-2: #2fb573; --no-accent: #0b0b0c; --accent-soft: #17241f; }
+.cor-gomo { --accent: #f28a30; --accent-2: #f28a30; --no-accent: #0b0b0c; --accent-soft: #2c2119; }
 
 /* ===== anel de progresso ===== */
 .anel { position: relative; flex: none; }
