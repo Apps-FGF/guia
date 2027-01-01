@@ -1,4 +1,5 @@
-/* Módulo G/inga: saúde. Começa só com a Hidratação; Treino, Sono e Nutrição entram depois, cada um como mais uma tela.
+/* Módulo G/inga: saúde. Aqui, a Hidratação e a apresentação do módulo; a Nutrição está em modulos/ginga-nutricao.js.
+ * Treino e Sono entram depois, cada um como mais uma tela.
  *
  * Os registros são do Gênese (aba Agua). O app G/inga, que continua à parte, não é lido nem alterado.
  * A meta de água é uma meta comum da aba Metas (fonte 'ginga.agua'): aqui só se registra e se mostra.
@@ -95,17 +96,22 @@ MODULOS.push({
   id: 'ginga', nome: 'G/inga', icone: 'ginga', tela: 'hidratacao',
   marca: '<span class="wordmark">G<span class="simbolo barra">/</span>inga</span>',
   progresso(dia) { const m = metasQueContam(dia, 'ginga'); return { feitos: m.filter((x) => x.e.pronta).length, total: m.length }; },
-  parte() { const x = metaDeAgua(hoje()); return x ? Math.min(1, x.e.feito / x.e.alvo) : null; },
+  // média das metas do dia: a água conta pela parte já bebida
+  parte() { const l = metasQueContam(hoje(), 'ginga'); return l.length ? l.reduce((t, { e }) => t + Math.min(1, e.feito / e.alvo), 0) / l.length : null; },
+  avisos: avisosDeEstoque,
   pendentes: () => linhasMetasPendentes('ginga'),
   resumo() {
     const t = totalAgua(hoje()), x = metaDeAgua(hoje());
-    return x ? textoNumero(t) + ' de ' + ml(x.e.alvo) + ' de água' : t ? ml(t) + ' de água hoje' : 'Hidratação do seu dia';
+    const agua = x ? textoNumero(t) + ' de ' + ml(x.e.alvo) + ' de água' : t ? ml(t) + ' de água hoje' : '';
+    const sups = supsDoDia(hoje()); const tomados = sups.filter((s) => s.feito).length;
+    return [agua, sups.length ? tomados + ' de ' + sups.length + (sups.length === 1 ? ' suplemento' : ' suplementos') : ''].filter(Boolean).join(' · ') || 'Hidratação e suplementos do seu dia';
   },
-  metas: [{
+  get metas() { return [{
     fonte: FONTE_AGUA, titulo: 'Beber água', tipo: 'quantidade', unidade: 'ml', periodos: ['dia'], faixa: [500, 10000],
     registros: () => estado.agua.map((r) => ({ dia: r.dia, valor: r.quantidade_ml, registrado_em: r.registrado_em })),
     abrir: abrirAgua, sugerir: sugerirPeloPeso,
-  }],
-  telas: [{ id: 'hidratacao', nome: 'Hidratação', icone: 'agua', criar: ['Registrar água', () => abrirAgua(diaTela.hidratacao)] }],
-  acoes: [['Água', () => abrirAgua(hoje())]],
+  }].concat(metasDeSuplemento()); },
+  telas: [{ id: 'hidratacao', nome: 'Hidratação', icone: 'agua', criar: ['Registrar água', () => abrirAgua(diaTela.hidratacao)] },
+    { id: 'nutricao', nome: 'Nutrição', icone: 'suplemento', criar: ['Novo suplemento', () => abrirSuplemento()] }],
+  acoes: [['Água', () => abrirAgua(hoje())], ['Suplemento', () => abrirSuplemento()]],
 });

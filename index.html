@@ -23,6 +23,7 @@
   <symbol id="i-genese" viewBox="0 0 154 100"><path d="M75.46 24.54A36 36 0 1 0 86 50H51.98" fill="none" stroke="var(--text, #fff)" stroke-width="10"/><circle cx="109" cy="55" r="10" fill="#A82C3C"/><circle cx="135" cy="55" r="10" fill="#3CCB7F"/><circle cx="109" cy="81" r="10" fill="#D4A537"/><circle cx="135" cy="81" r="10" fill="#4A7BF7"/></symbol>
   <symbol id="i-ginga" viewBox="0 0 160 100"><path d="M75.46 24.54A36 36 0 1 0 86 50H51.98" fill="none" stroke="var(--text, #fff)" stroke-width="10"/><g transform="translate(126 50) rotate(19)" fill="#3ccb7f"><rect x="-3" y="-46" width="6" height="92"/><rect x="-15" y="-31" width="30" height="9" rx="2"/><rect x="-11" y="-40" width="22" height="7" rx="2"/><rect x="-15" y="22" width="30" height="9" rx="2"/><rect x="-11" y="33" width="22" height="7" rx="2"/></g></symbol>
   <symbol id="i-agua" viewBox="0 0 24 24"><path d="M12 3.2s6.2 6.6 6.2 11.2a6.2 6.2 0 0 1-12.4 0C5.8 9.8 12 3.2 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.2 14.6a2.9 2.9 0 0 0 2.6 2.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-suplemento" viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M7 7h10v12.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M7 11h10v5H7z" fill="currentColor" opacity=".35"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.8 12 3.8l8.5 7V20a1 1 0 0 1-1 1H15v-6.2H9V21H4.5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   <symbol id="i-perfil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 20.5c.6-3.9 3.7-6.3 7.5-6.3s6.9 2.4 7.5 6.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -132,6 +133,7 @@
 
   <!-- ===== Início do Gênese (nucleo/inicio.js) ===== -->
   <div data-secao="inicio" class="escondido inicio">
+    <div id="inicio-avisos"></div>
     <div class="anel-centro" id="inicio-anel"></div>
     <section class="card proximas escondido" id="inicio-dia"></section>
     <div id="inicio-areas"></div>
@@ -222,6 +224,23 @@
     <section class="semana" id="ag-semana"></section>
   </div>
 
+  <!-- ===== G/inga: nutrição, só suplementos por enquanto (modulos/ginga-nutricao.js) ===== -->
+  <div data-secao="nutricao" class="escondido">
+    <div class="seletor-dia" data-dia-de="nutricao"></div>
+    <div id="nu-avisos"></div>
+    <div class="anel-centro" id="nu-anel"></div>
+    <div id="nu-lista"></div>
+    <section class="card vazio escondido" id="nu-vazio">
+      <svg class="ic-grande"><use href="#i-suplemento"/></svg>
+      <b>Nenhum suplemento ainda</b>
+      <p class="muted pequeno">Cadastre o que você toma e quanto tem em casa. O app cria a tarefa do dia, desconta do estoque e avisa quando estiver acabando. Toque no + para começar.</p>
+    </section>
+    <div id="nu-7">
+      <div class="rotulo">Últimos 7 dias</div>
+      <section class="semana" id="nu-semana"></section>
+    </div>
+  </div>
+
   <!-- ===== Perfil ===== -->
   <div data-secao="perfil" class="escondido">
     <div class="rotulo">Conta</div>
@@ -268,6 +287,7 @@
 <script src="nucleo/inicio.js"></script>
 <script src="modulos/guia.js"></script>
 <script src="modulos/guia-evolucao.js"></script>
+<script src="modulos/ginga-nutricao.js"></script>
 <script src="modulos/ginga.js"></script>
 <script src="nucleo/avisos.js"></script>
 <script src="app.js"></script>

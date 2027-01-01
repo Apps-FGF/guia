@@ -11,6 +11,9 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `Conclusoes` | id, tarefa_id, dia, registrado_em | 0.2.0 |
 | `Metas` | id, titulo, modulo, fonte, tipo, periodo, alvo, unidade, dias_semana, inicio, fim, seguinte, registrado_em | 1.3.0 |
 | `Agua` | id, dia, quantidade_ml, registrado_em | 1.6.0 |
+| `Suplementos` | id, nome, dose, unidade, avisar_dias, registrado_em | 1.9.0 |
+| `SuplementosDia` | id, suplemento_id, dia, quantidade, registrado_em | 1.9.0 |
+| `EstoqueSuplementos` | id, suplemento_id, tipo, quantidade, registrado_em | 1.9.0 |
 | `Evolucao` | id, tipo, modulo, ref, dia, motivo, xp, regra, situacao, registrado_em, nota | 1.2.0 |
 | `Preferencias` | id, chave, valor, registrado_em | 0.1.0 |
 
@@ -21,6 +24,9 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 - **Conclusoes:** uma linha por tarefa feita num dia, com `id` = `tarefa_id@dia`. Ocorrência sem conclusão depois que o dia passou = não cumprida. Conclusão num dia futuro = tarefa adiantada. Apagar a tarefa apaga as conclusões dela.
 - **Metas:** `fonte` diz qual registro do módulo conta para a meta. `tipo` = `tempo` (alvo em minutos), `quantidade` ou `feito`. `periodo` = `dia` ou `semana` (segunda a domingo). `dias_semana` vazio = todos. `fim` vazio = em andamento. Mudar o alvo encerra a versão antiga e cria outra (`seguinte` = id dela), para o passado não mudar. As tarefas geradas não são gravadas: são calculadas na hora. Veja [metas.md](metas.md).
 - **Agua:** uma linha por registro de água; o total do dia é a soma. Não tem ligação com a planilha do app G/inga.
+- **Suplementos:** `dose` = quanto por dia, em `unidade`. Os dias da semana ficam na meta do suplemento (`fonte` = `ginga.suplemento.<id>`); sem meta em andamento, ele está parado.
+- **SuplementosDia:** uma linha por suplemento tomado num dia, com `id` = `suplemento_id@dia`. `quantidade` = a dose naquele dia.
+- **EstoqueSuplementos:** `tipo` = `definir` (contagem) ou `adicionar` (compra). O que resta não é gravado: é a última contagem, mais as compras, menos as doses marcadas depois dela. Dose de um dia anterior à contagem não desconta.
 - **Evolucao:** histórico de XP e níveis, uma linha por ação reconhecida. `id` = `tipo:ref`, montado a partir do registro de origem (a mesma ação não conta duas vezes). `situacao` = `vale` ou `desfeito` (só `vale` soma). `nota` explica quando o XP foi zero ou menor: `limite do dia`, `marcada com atraso`, `já pontuou`. As linhas `nivel.alcancado:N` guardam o dia em que o nível chegou e, em `ref`, o XP que ele exigia.
 
 `Preferencias` é chave/valor: vale a linha mais recente de cada chave. Hoje guarda `boas_vindas` (quando a pessoa passou pela tela de boas-vindas) e `peso_kg` (para sugerir a meta de água).

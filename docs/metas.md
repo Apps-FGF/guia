@@ -22,7 +22,7 @@ metas: [{
 }]
 ```
 
-Opcionais: `faixa` (menor e maior alvo aceitos) e `sugerir` (campos a mais no cadastro que calculam o alvo). Exemplo real: `modulos/ginga.js`.
+Opcionais: `faixa` (menor e maior alvo aceitos) e `sugerir` (campos a mais no cadastro que calculam o alvo). Exemplo real: `modulos/ginga.js`. Para quem tem cadastro próprio, como os suplementos (`modulos/ginga-nutricao.js`): `marcar(dia)` (a tarefa se marca com um toque), `detalhe()`, `criar()`, `editar()` e `oculta`.
 
 A meta conta no dia do módulo dela: use `metasQueContam(dia, id)` em `progresso` e `linhasMetasPendentes(id)` em `pendentes`. Na tela Tarefas do G•uia aparecem as metas de todos os módulos.
 

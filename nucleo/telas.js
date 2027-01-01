@@ -74,6 +74,7 @@ const SECOES = {
   'todas-tarefas': ['Todas as tarefas', 'tarefas', 'guia'],
   concluidos: ['Concluídos', 'lembretes', 'guia'],
   hidratacao: ['Hidratação', '', 'ginga'],
+  nutricao: ['Nutrição', '', 'ginga'],
   perfil: ['Perfil'],
 };
 // a tela aberta vale enquanto o app está aberto (recarregar e ir ao Google voltam para ela); abrir de novo começa no Início

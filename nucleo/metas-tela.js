@@ -28,20 +28,21 @@ function linhaMeta(m, e, dia, extra) {
     else t = (e.pronta ? 'parte de hoje feita' : 'hoje ' + deQuanto(m, e.feito, e.alvo)) + ' · ' + s;
   } else if (m.tipo !== 'feito') t = deQuanto(m, e.feito, e.alvo);
   if (e.falhou && m.periodo !== 'semana') t = ['não cumprida', t].filter(Boolean).join(' · ');
+  const f = fontesDeMeta()[m.fonte];
   const li = itemLinha({
-    titulo: m.titulo, detalhe: [extra, t].filter(Boolean).join(' · '), feito: e.pronta, atrasado: e.falhou,
-    marcar: () => registrarMeta(m, dia), abrir: () => registrarMeta(m, dia),
+    titulo: m.titulo, detalhe: [extra, t, f.detalhe ? f.detalhe() : ''].filter(Boolean).join(' · '), feito: e.pronta, atrasado: e.falhou,
+    marcar: () => registrarMeta(m, dia, true), abrir: () => registrarMeta(m, dia),
   });
   li.classList.add('da-meta');
   const parte = e.pronta || !e.alvo ? 0 : Math.min(1, e.feito / e.alvo);
   if (parte) { const b = li.querySelector('.marcar'); b.classList.add('parcial'); b.style.setProperty('--parte', Math.round(parte * 360) + 'deg'); }
-  li.querySelector('.marcar').setAttribute('aria-label', 'Registrar em ' + m.titulo);
+  if (!f.marcar) li.querySelector('.marcar').setAttribute('aria-label', 'Registrar em ' + m.titulo);
   return li;
 }
-// quem registra é o módulo: abre a tela dele no dia
-function registrarMeta(m, dia) {
+// quem registra é o módulo: marca direto, se ele souber, ou abre a tela dele no dia
+function registrarMeta(m, dia, marcar) {
   if (dia > hoje()) { avisar('Registre no dia em que fizer.'); return; }
-  fontesDeMeta()[m.fonte].abrir(dia);
+  const f = fontesDeMeta()[m.fonte]; (marcar && f.marcar || f.abrir)(dia);
 }
 const linhasMetas = (dia) => metasDoDia(dia).map(({ m, e }) => linhaMeta(m, e, dia));
 const linhasMetasPendentes = (modulo) => metasDoDia(hoje(), modulo).filter((x) => !x.e.pronta).map(({ m, e }) => linhaMeta(m, e, hoje()));
@@ -71,12 +72,12 @@ function escolherMeta() {
   abrirFolha('Nova meta', (c) => {
     c.appendChild(el('p', 'muted', 'Escolha o que acompanhar. O app cria as tarefas do dia sozinho.'));
     MODULOS.forEach((mod) => {
-      const l = fontes.filter((f) => f.modulo === mod); if (!l.length) return;
+      const l = fontes.filter((f) => f.modulo === mod && !f.oculta); if (!l.length) return;
       c.appendChild(el('div', 'rotulo', mod.nome)); const ul = el('ul');
       l.forEach((f) => {
         const li = el('li', 'item-clica'); const t = el('div', 'item-txt'); t.appendChild(el('span', 'ml', f.titulo));
         t.appendChild(el('small', '', f.tipo === 'feito' ? 'fazer no dia' : (f.tipo === 'tempo' ? 'tempo' : f.unidade || 'quantidade') + ' por ' + f.periodos.map((p) => (p === 'semana' ? 'semana' : 'dia')).join(' ou ')));
-        li.appendChild(t); li.appendChild(el('span', 'marca-escolha', '›')); li.onclick = () => abrirMeta(null, f.fonte); ul.appendChild(li);
+        li.appendChild(t); li.appendChild(el('span', 'marca-escolha', '›')); li.onclick = f.criar || (() => abrirMeta(null, f.fonte)); ul.appendChild(li);
       });
       c.appendChild(ul);
     });
@@ -84,6 +85,7 @@ function escolherMeta() {
 }
 function abrirMeta(item, fonte) {
   const editar = !!item; const fo = fontesDeMeta()[editar ? item.fonte : fonte]; if (!fo) return;
+  if (editar && fo.editar) { fo.editar(); return; }
   const tipo = editar ? item.tipo : fo.tipo, unidade = editar ? item.unidade : fo.unidade || '';
   let periodo = editar ? item.periodo : tipo === 'feito' ? 'dia' : fo.periodos[0];
   let dias = editar && item.dias_semana ? String(item.dias_semana).split(',').filter(Boolean) : SEMANA.map(([v]) => v);
