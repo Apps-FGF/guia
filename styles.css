@@ -594,6 +594,11 @@ button.sem-dia .anel-n { color: var(--text); }
 button.quadradinho:disabled { opacity: .35; cursor: default; }
 #ag-anel .anel b { font-size: 28px; } /* cabe "10.000 ml" */
 
+/* ===== G/inga: sono ===== */
+.sn-meta { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 18px 0; text-align: center; }
+.centro-txt { text-align: center; margin: 10px 0 0; }
+.centro-txt:empty { display: none; }
+
 /* ===== Perfil ===== */
 #pf-dados li { align-items: center; }
 .pf-valor { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

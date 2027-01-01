@@ -17,6 +17,7 @@
  *     faixa: [500, 10000],           menor e maior alvo aceitos (opcional)
  *     sugerir: (form, nova, definir) => salvar   campos a mais no cadastro que sugerem o alvo (opcional);
  *                                    definir(valor) preenche o alvo; salvar(alvo) roda ao gravar a meta
+ *     definitivo: true,              um registro fecha o dia: abaixo do alvo, já não dá para completar, como o sono (opcional)
  *     marcar: (dia) => {},           a tarefa se marca com um toque, sem abrir o registro (opcional)
  *     detalhe: () => '5 g',          texto pequeno na linha da tarefa (opcional)
  *     criar, editar: () => {},       o módulo usa o cadastro dele no lugar do comum (opcional)
@@ -74,7 +75,7 @@ function metaNoDia(m, dia) {
   if (!diaEscolhido(m, dia) && (!feito || m.periodo !== 'semana')) return null; // na semanal, o que foi feito em outro dia também conta
   if (m.periodo !== 'semana') {
     const alvo = Number(m.alvo); const pronta = feito >= alvo;
-    return { alvo, feito, pronta, falhou: dia < h && !pronta };
+    return { alvo, feito, pronta, falhou: !pronta && (dia < h || (feito > 0 && !!fontesDeMeta()[m.fonte].definitivo)) };
   }
   const seg = segundaDe(dia); const dom = somaDias(seg, 6); const total = alvoDaSemana(m, seg);
   const semana = { alvo: total, feito: somaEntre(m, seg, dom), seg };

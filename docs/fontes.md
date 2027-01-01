@@ -18,4 +18,18 @@ A faixa de 30 a 35 ml por quilo vem da diretriz CG32 do NICE, feita para pacient
 | [Yamada e colegas. Science, 2022; 378:909-915](https://doi.org/10.1126/science.abm8668) | Em 5.604 pessoas, o uso de água variou com tamanho e composição do corpo, atividade física e clima |
 | [Sawka e colegas (ACSM). Med Sci Sports Exerc, 2007; 39(2):377-390](https://doi.org/10.1249/mss.0b013e31802ca597) | O suor varia muito entre pessoas; a reposição no treino deve ser individual |
 
+## Sono
+
+- **18 a 64 anos:** 7 a 9 horas por noite. **65 anos ou mais:** 7 a 8 horas.
+- **14 a 17 anos:** 8 a 10 horas. **6 a 13 anos:** 9 a 11 horas.
+- A meta é o começo da faixa da idade (nascimento no Perfil), e a pessoa pode trocar por outro valor. Sem a idade, vale a faixa dos adultos.
+
+As faixas são da National Sleep Foundation. Usar o começo da faixa como meta é uma escolha do app: toda noite dentro da faixa cumpre a meta. As horas saem dos horários de dormir e acordar, sem descontar o tempo até pegar no sono, ou do total digitado. A nota da noite e a do relógio não entram na meta.
+
+| Fonte | O que diz |
+| --- | --- |
+| [Hirshkowitz e colegas (National Sleep Foundation). Sleep Health, 2015; 1(1):40-43](https://doi.org/10.1016/j.sleh.2014.12.010) | 7 a 9 horas para adultos, 7 a 8 para idosos, 8 a 10 para adolescentes, 9 a 11 para crianças em idade escolar |
+| [Watson e colegas (AASM e Sleep Research Society). Sleep, 2015; 38(6):843-844](https://doi.org/10.5665/sleep.4716) | Adultos: 7 horas ou mais por noite, com regularidade; mais de 9 pode ser adequado para jovens, sono atrasado ou doença |
+| [Carney e colegas. Sleep, 2012; 35(2):287-302](https://doi.org/10.5665/sleep.1642) | Diário de Sono de Consenso: horários, vezes em que acordou e qualidade da noite |
+
 Valores para adultos saudáveis. Gravidez, amamentação e doenças do coração ou dos rins pedem orientação médica.

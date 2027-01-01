@@ -209,6 +209,7 @@ function desenhar() {
   else if (secao === 'todas-tarefas') desenharTarefas();
   else if (secao === 'concluidos') desenharConcluidos();
   else if (secao === 'hidratacao') desenharHidratacao();
+  else if (secao === 'sono') desenharSono();
   else if (secao === 'nutricao') desenharNutricao();
   else if (secao === 'perfil') desenharPerfil();
 }
