@@ -200,6 +200,7 @@ function desenhar() {
   $('data-hoje').textContent = t.charAt(0).toUpperCase() + t.slice(1);
   desenharAlertaBackup();
   if (secao === 'inicio') desenharInicio();
+  else if (secao === 'painel') desenharPainel();
   else if (secao === 'metas') desenharMetas();
   else if (secao === 'tarefas') desenharTarefasDoDia();
   else if (secao === 'lembretes') desenharLembretes();

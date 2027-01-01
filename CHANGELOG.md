@@ -2,7 +2,7 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
-## 1.9.0 · 31/12/2026
+## 1.9.0 · 01/01/2027
 
 Suplementação com estoque, na tela nova Nutrição do G/inga.
 
@@ -12,6 +12,12 @@ Suplementação com estoque, na tela nova Nutrição do G/inga.
 - **Parar de tomar** guarda o histórico; dá para voltar depois.
 - No Início, a parte do G/inga agora é a média entre a água e os suplementos do dia.
 - Abas novas na planilha: `Suplementos`, `SuplementosDia` e `EstoqueSuplementos`. As outras não mudam.
+
+## 1.7.0 · 01/01/2027
+
+- **Painel:** tela nova no menu, no lugar do botão + do Início. Mostra, nesta semana ou em 4 semanas, quanto do planejado foi feito (no total e por módulo), os dias com tudo feito, o resultado de cada meta, o nível e o XP. Cada linha abre a tela do assunto.
+- **Criar:** o + sai só das telas da casa. Tarefa, lembrete e água continuam no + do topo de cada tela, dentro do módulo, e as metas no botão Nova meta.
+- Nada muda nos dados, na planilha nem nos backups.
 
 ## 1.6.0 · 31/12/2026
 

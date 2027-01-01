@@ -113,5 +113,4 @@ MODULOS.push({
   }].concat(metasDeSuplemento()); },
   telas: [{ id: 'hidratacao', nome: 'Hidratação', icone: 'agua', criar: ['Registrar água', () => abrirAgua(diaTela.hidratacao)] },
     { id: 'nutricao', nome: 'Nutrição', icone: 'suplemento', criar: ['Novo suplemento', () => abrirSuplemento()] }],
-  acoes: [['Água', () => abrirAgua(hoje())], ['Suplemento', () => abrirSuplemento()]],
 });
