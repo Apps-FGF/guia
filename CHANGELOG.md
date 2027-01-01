@@ -2,6 +2,15 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.17.0 · 01/01/2027
+
+**Repositório**, no G_rifo: o que o app G_rifo faz, agora dentro do Gênese.
+
+- **Notas, citações, links e ideias**, com texto formatado, fontes, coleções, pastas, tags, favoritos, busca e "Para relembrar".
+- **Meta "Relacionar grifos"**, por dia, semana ou mês. Cada grifo novo conta no dia em que é criado.
+- **Trazer do app G_rifo:** copia o que já existe lá, da planilha no Google Drive ou do backup. O app G_rifo e os dados dele não mudam.
+- Planilha: quatro abas novas (`Grifos`, `Fontes`, `Colecoes`, `Pastas`). Os backups antigos continuam servindo.
+
 ## 1.16.0 · 01/01/2027
 
 Módulo novo: **G_rifo**, de conhecimento, com a **Biblioteca**.

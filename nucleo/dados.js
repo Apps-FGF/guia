@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.16.0';
+const VERSAO = '1.17.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -47,15 +47,23 @@ const TABELAS = {
   Livros: ['id', 'titulo', 'autor', 'paginas', 'pagina_inicial', 'situacao', 'registrado_em'],
   // leitura marcada num dia: pagina = onde parou. tipo = leitura | recomeco (ler de novo). Quantas páginas leu é calculado
   Leituras: ['id', 'livro_id', 'dia', 'tipo', 'pagina', 'registrado_em'],
+  // Repositório, do G_rifo (modulos/grifo-repositorio.js): as mesmas colunas do app G_rifo. Desde 1.17.0
+  // grifos: tipo = nota | citacao | link | ideia; texto em Markdown; fonte, colecao e pasta guardam o nome da época;
+  // criado_em = dia do grifo, não muda ao editar; registrado_em = última alteração
+  Grifos: ['id', 'tipo', 'titulo', 'texto', 'fonte_id', 'fonte', 'pagina', 'link', 'colecao_id', 'colecao', 'tags', 'favorito', 'criado_em', 'registrado_em', 'pasta_id', 'pasta'],
+  // de onde veio o grifo: tipo = livro | artigo | video | podcast | curso | site | outro
+  Fontes: ['id', 'titulo', 'tipo', 'autor', 'link', 'registrado_em'],
+  Colecoes: ['id', 'nome', 'registrado_em', 'icone'],
+  Pastas: ['id', 'nome', 'colecao_id', 'icone', 'registrado_em'], // um nível só, dentro de uma coleção
   // histórico de XP e níveis, escrito só por nucleo/evolucao.js. id = tipo:ref; situacao = vale | desfeito. Desde 1.2.0
   Evolucao: ['id', 'tipo', 'modulo', 'ref', 'dia', 'motivo', 'xp', 'regra', 'situacao', 'registrado_em', 'nota'],
   // escolhas da pessoa (chave/valor; vale a linha mais recente de cada chave)
   Preferencias: ['id', 'chave', 'valor', 'registrado_em'],
 };
 // nome da lista no aparelho para cada aba
-const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Metas: 'metas', Agua: 'agua', Sono: 'sono', Perfil: 'perfil', Suplementos: 'suplementos', SuplementosDia: 'suplementosDia', EstoqueSuplementos: 'estoqueSup', Livros: 'livros', Leituras: 'leituras', Evolucao: 'evolucao', Preferencias: 'prefs' };
-const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'], Metas: ['alvo'], Agua: ['quantidade_ml'], Sono: ['minutos', 'nota', 'despertares', 'nota_relogio'], Perfil: ['peso_kg', 'altura_cm', 'massa_gorda_kg', 'massa_magra_kg', 'massa_muscular_kg'], Suplementos: ['dose', 'avisar_dias'], SuplementosDia: ['quantidade'], EstoqueSuplementos: ['quantidade'], Livros: ['paginas', 'pagina_inicial'], Leituras: ['pagina'] }; // colunas que são número
-const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Agua: ['dia'], Sono: ['dia', 'deitou', 'acordou', 'obs'], Perfil: ['dia', 'nome', 'apelido', 'nascimento'], Suplementos: ['nome'], SuplementosDia: ['dia'], Livros: ['titulo', 'autor'], Leituras: ['dia'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim'] }; // continuam texto
+const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Metas: 'metas', Agua: 'agua', Sono: 'sono', Perfil: 'perfil', Suplementos: 'suplementos', SuplementosDia: 'suplementosDia', EstoqueSuplementos: 'estoqueSup', Livros: 'livros', Leituras: 'leituras', Grifos: 'grifos', Fontes: 'fontes', Colecoes: 'colecoes', Pastas: 'pastas', Evolucao: 'evolucao', Preferencias: 'prefs' };
+const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'], Metas: ['alvo'], Agua: ['quantidade_ml'], Sono: ['minutos', 'nota', 'despertares', 'nota_relogio'], Perfil: ['peso_kg', 'altura_cm', 'massa_gorda_kg', 'massa_magra_kg', 'massa_muscular_kg'], Suplementos: ['dose', 'avisar_dias'], SuplementosDia: ['quantidade'], EstoqueSuplementos: ['quantidade'], Livros: ['paginas', 'pagina_inicial'], Leituras: ['pagina'], Grifos: ['favorito'] }; // colunas que são número
+const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Agua: ['dia'], Sono: ['dia', 'deitou', 'acordou', 'obs'], Perfil: ['dia', 'nome', 'apelido', 'nascimento'], Suplementos: ['nome'], SuplementosDia: ['dia'], Livros: ['titulo', 'autor'], Leituras: ['dia'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim'], Grifos: ['titulo', 'texto', 'fonte', 'pagina', 'colecao', 'tags', 'pasta'], Fontes: ['titulo', 'autor'], Colecoes: ['nome'], Pastas: ['nome'] }; // continuam texto
 
 const cfg = window.GUIA_CONFIG || {};
 const temGoogle = !!cfg.googleClientId; // sem ID do Google, só existe a opção "sem conta"

@@ -79,10 +79,18 @@ const SECOES = {
   treino: ['Treino', '', 'ginga'],
   suplementacao: ['Suplementação', '', 'gomo'],
   nutricao: ['Nutrição', '', 'gomo'],
+  repositorio: ['Repositório', '', 'grifo'],
+  grifos: ['Todos os grifos', 'repositorio', 'grifo'],
+  colecoes: ['Coleções', 'repositorio', 'grifo'],
+  fontes: ['Fontes', 'repositorio', 'grifo'],
+  colecao: ['Coleção', 'grifos', 'grifo'],
+  pasta: ['Pasta', 'colecao', 'grifo'],
   biblioteca: ['Biblioteca', '', 'grifo'],
   jogos: ['Jogos', '', 'galera'],
   perfil: ['Perfil'],
 };
+// tela do menu que fica acesa: a própria ou, nas telas de dentro, a de onde elas partem
+const telaDoMenu = (nome) => (SECOES[nome][1] ? telaDoMenu(SECOES[nome][1]) : nome);
 // a tela aberta vale enquanto o app está aberto (recarregar e ir ao Google voltam para ela); abrir de novo começa no Início
 let secao = 'inicio';
 try { const s = sessionStorage.getItem('guia-secao'); if (SECOES[s]) secao = s; } catch (e) { /* sem armazenamento */ }
@@ -98,7 +106,7 @@ function irPara(nome) {
   const modulo = MODULOS.find((m) => m.id === idModulo);
   document.querySelectorAll('[data-secao]').forEach((s) => s.classList.toggle('escondido', s.dataset.secao !== secao));
   document.querySelectorAll('nav [data-ir]').forEach((b) => {
-    const ativo = b.dataset.ir === (pai || secao);
+    const ativo = b.dataset.ir === telaDoMenu(secao);
     b.classList.toggle('ativo', ativo);
     b.setAttribute('aria-current', ativo ? 'page' : 'false');
   });
