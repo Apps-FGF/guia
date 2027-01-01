@@ -1,0 +1,44 @@
+/* Como as metas são calculadas, com os estudos. Abre no Perfil, em Configurações.
+ * O mesmo conteúdo, para quem lê o repositório, está em docs/fontes.md: mude os dois juntos.
+ * Meta nova com regra entra como mais um bloco aqui. Só cite o que foi conferido na fonte.
+ */
+'use strict';
+
+const FONTES_METAS = [{
+  titulo: 'Água',
+  regras: [
+    'Mínima: peso × 30 ml por dia.',
+    'Recomendada: peso × 35 ml por dia, mais um adicional nos dias de treino.',
+    'O adicional de treino ainda não entra na conta. Ele começa quando o Gênese tiver o registro de treinos.',
+    'A meta que vale é a recomendada. Você pode trocar por outro valor.',
+  ],
+  explicacao: [
+    'A faixa de 30 a 35 ml por quilo vem de uma diretriz britânica (NICE) de nutrição para pacientes que não estão em estado grave. Usar 30 como mínima e 35 como recomendada é uma escolha do app, não da diretriz.',
+    'A faixa da diretriz inclui a água dos alimentos, cerca de 20% do total. O app conta só o que você registra, então a meta fica um pouco acima dela.',
+    'Nenhum valor serve para todos: calor, atividade física e tamanho do corpo mudam a necessidade.',
+  ],
+  estudos: [
+    ['NICE. Nutrition support for adults (CG32).', 'Indica de 30 a 35 ml de líquido por quilo por dia, somando alimentos e bebidas.', 'https://www.nice.org.uk/guidance/cg32/chapter/recommendations'],
+    ['EFSA. Dietary reference values for water. EFSA Journal, 2010; 8(3):1459.', 'Considera adequados 2,0 litros por dia para mulheres e 2,5 para homens, com 80% vindo de bebidas e 20% de alimentos, em clima e atividade moderados.', 'https://doi.org/10.2903/j.efsa.2010.1459'],
+    ['Institute of Medicine (EUA). Ingestão de água, 2004.', 'Mulheres bem hidratadas consomem em média 2,7 litros por dia e homens, 3,7, contando os alimentos. A sede basta para a maioria das pessoas saudáveis.', 'https://www.nationalacademies.org/news/report-sets-dietary-intake-levels-for-water-salt-and-potassium-to-maintain-health-and-reduce-chronic-disease-risk'],
+    ['Yamada e colegas. Variation in human water turnover. Science, 2022; 378:909-915.', 'Em 5.604 pessoas, o uso de água do corpo variou com tamanho, composição corporal, atividade física e clima. Um valor único não serve para todos.', 'https://doi.org/10.1126/science.abm8668'],
+    ['Sawka e colegas (ACSM). Exercise and fluid replacement. Med Sci Sports Exerc, 2007; 39(2):377-390.', 'O suor varia muito de uma pessoa para outra, por isso a reposição no treino deve ser individual.', 'https://doi.org/10.1249/mss.0b013e31802ca597'],
+  ],
+}];
+
+function abrirFontes() {
+  abrirFolha('Como as metas são calculadas', (c) => {
+    const box = el('div', 'ajuda fontes'); c.appendChild(box);
+    const lista = (itens) => { const ul = el('ul'); itens.forEach((t) => ul.appendChild(el('li', '', t))); box.appendChild(ul); };
+    FONTES_METAS.forEach((m) => {
+      box.appendChild(el('h3', '', m.titulo)); lista(m.regras);
+      box.appendChild(el('h4', '', 'De onde vem')); m.explicacao.forEach((t) => box.appendChild(el('p', '', t)));
+      box.appendChild(el('h4', '', 'Estudos e diretrizes'));
+      m.estudos.forEach(([nome, diz, url]) => {
+        const p = el('p'); const a = el('a', '', nome); a.href = url; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a); p.appendChild(el('small', '', diz)); box.appendChild(p);
+      });
+    });
+    box.appendChild(el('p', 'muted pequeno', 'Valores para adultos saudáveis. Na gravidez, na amamentação ou com doença do coração ou dos rins, siga a orientação do seu médico.'));
+  });
+}
+$('btn-fontes').onclick = abrirFontes;

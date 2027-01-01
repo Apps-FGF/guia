@@ -8,6 +8,7 @@
  *   pendentes()    -> [li, ...]           o que falta hoje, do mais importante para o menos
  *   resumo()       -> texto curto para a linha do módulo
  *   metas          -> metas possíveis com os registros do módulo (opcional; veja nucleo/metas.js)
+ *   perfilMudou()  -> roda quando os dados do Perfil mudam (opcional)
  *   telas          -> [{ id, nome, icone, criar: [texto, função] }]   menu do módulo (até 4); criar = o + do topo (opcional)
  * A cor do módulo vem da classe "cor-<id>" no styles.css.
  *
@@ -17,12 +18,8 @@
 
 const MAX_NO_INICIO = 3; // quantos itens pendentes o Início mostra
 
-function primeiroNome() {
-  const u = usuarioLocal();
-  return ((u ? u.nome : conta && conta.nome) || '').trim().split(' ')[0];
-}
 function saudacao() {
-  const h = new Date().getHours(); const n = primeiroNome();
+  const h = new Date().getHours(); const n = comoChamar(); // nucleo/perfil.js
   return (h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (n ? ', ' + n : '');
 }
 

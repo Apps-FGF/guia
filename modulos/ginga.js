@@ -9,7 +9,8 @@
 
 const FONTE_AGUA = 'ginga.agua'; // gravada nas metas: não mudar
 const QUANTIDADES = [20, 50, 100, 200, 500, 1000]; // ml, os mesmos botões do app G/inga
-const ML_POR_KG = 35; // meta sugerida, a recomendada do app G/inga
+const ML_POR_KG = 35; // meta recomendada
+const ML_POR_KG_MINIMA = 30; // meta mínima
 diaTela.hidratacao = hoje();
 
 const ml = (v) => textoNumero(v) + ' ml';
@@ -41,15 +42,41 @@ function abrirAgua(dia) {
   });
 }
 
-// ---------- Meta: sugestão pelo peso, dentro do cadastro de metas ----------
+// ---------- Meta: calculada pelo peso do Perfil (regra e estudos em nucleo/fontes.js) ----------
+// O adicional por treino da recomendada entra aqui quando existir o submódulo Treino.
+const minimaDeAgua = (dia) => Math.round(pesoNoDia(dia) * ML_POR_KG_MINIMA); // 0 = sem peso
+const recomendadaDeAgua = () => Math.round(pesoNoDia(hoje()) * ML_POR_KG);
+const metaDeAguaAtual = () => metasAtuais().find((m) => m.fonte === FONTE_AGUA);
+// preferência agua_meta: 'auto' = segue a recomendada; 'minha' = a pessoa escolheu o valor.
+// Meta criada antes da 1.8.0 não tem a preferência: é 'auto' se o valor é o que o peso de então sugeria
+function metaDeAguaSegueARegra(m) {
+  const p = pref('agua_meta', ''); return p ? p === 'auto' : Number(m.alvo) === Math.round(Number(pref('peso_kg', '')) * ML_POR_KG);
+}
+// o peso mudou: cria a meta na primeira vez e depois a mantém na recomendada, menos quando a pessoa escolheu outro valor
+function acertarMetaDeAgua() {
+  const alvo = recomendadaDeAgua(); if (!alvo) return;
+  const atual = metaDeAguaAtual(); const agora = new Date().toISOString();
+  if (!atual) {
+    if (pref('agua_meta', '') || estado.metas.some((m) => m.fonte === FONTE_AGUA)) return; // a pessoa apagou ou encerrou: não volta sozinha
+    salvarMeta({ id: novoId(), titulo: 'Beber água', modulo: 'ginga', fonte: FONTE_AGUA, tipo: 'quantidade', periodo: 'dia', alvo, unidade: 'ml', dias_semana: '', inicio: hoje(), fim: '', seguinte: '', registrado_em: agora });
+    definirPref('agua_meta', 'auto');
+  } else if (metaDeAguaSegueARegra(atual)) {
+    if (Number(atual.alvo) !== alvo) salvarMeta(Object.assign({}, atual, { alvo, registrado_em: agora }), atual);
+    if (pref('agua_meta', '') !== 'auto') definirPref('agua_meta', 'auto');
+  }
+}
+// no cadastro da meta: mostra a conta e deixa voltar à recomendada
 function sugerirPeloPeso(box, nova, definir) {
-  const peso = campo(box, 'Seu peso (kg), para sugerir a quantidade', 'input', { inputmode: 'decimal', placeholder: 'ex.: 80', autocomplete: 'off' }, pref('peso_kg', '').replace('.', ','));
-  box.appendChild(el('p', 'muted pequeno dica-campo', 'A sugestão é de ' + ML_POR_KG + ' ml por quilo, como no app G/inga. Você pode mudar a quantidade.'));
-  const ler = () => { const p = lerNumero(peso.value); return p >= 20 && p <= 400 ? p : 0; };
-  const sugerir = () => { if (ler()) definir(Math.round(ler() * ML_POR_KG)); };
-  peso.oninput = sugerir;
-  if (nova) sugerir();
-  return () => { if (ler() && String(ler()) !== pref('peso_kg', '')) definirPref('peso_kg', ler()); };
+  const rec = recomendadaDeAgua();
+  if (!rec) {
+    box.appendChild(el('p', 'muted pequeno dica-campo', 'Com o seu peso no Perfil, o app calcula a meta recomendada.'));
+    const b = el('button', 'link', 'Preencher meu perfil'); b.type = 'button'; b.onclick = abrirPerfil; box.appendChild(b);
+  } else {
+    box.appendChild(el('p', 'muted pequeno dica-campo', 'Recomendada: ' + textoNumero(pesoNoDia(hoje())) + ' kg × ' + ML_POR_KG + ' ml = ' + ml(rec) + '. Mínima: ' + ml(minimaDeAgua(hoje())) + '. Você pode usar outro valor.'));
+    const b = el('button', 'link', 'Usar a recomendada'); b.type = 'button'; b.onclick = () => definir(rec); box.appendChild(b);
+    if (nova) definir(rec);
+  }
+  return (alvo) => { const v = rec && Number(alvo) === rec ? 'auto' : 'minha'; if (pref('agua_meta', '') !== v) definirPref('agua_meta', v); };
 }
 
 // ---------- Tela Hidratação ----------
@@ -62,11 +89,20 @@ function desenharHidratacao() {
   topo.appendChild(anel([{ valor: total && x ? total : 0 }], x ? x.e.alvo : 1, 'grande', [ml(total), x ? 'de ' + ml(x.e.alvo) : 'sem meta']));
 
   const meta = $('ag-meta'); meta.innerHTML = '';
-  const atual = metasAtuais().find((m) => m.fonte === FONTE_AGUA);
-  if (x) meta.appendChild(el('span', 'muted', x.e.pronta ? 'Meta do dia cumprida' : (dia === h ? 'Faltam ' : 'Faltaram ') + ml(x.e.alvo - total)));
+  const atual = metaDeAguaAtual(); const minima = minimaDeAgua(dia);
+  const falta = dia === h ? 'Faltam ' : 'Faltaram ';
+  if (x) {
+    const abaixo = minima && minima < x.e.alvo && total < minima;
+    meta.appendChild(el('span', '', x.e.pronta ? 'Meta do dia cumprida' : abaixo ? falta + ml(minima - total) + ' para a mínima' : falta + ml(x.e.alvo - total) + ' para a meta'));
+  }
+  if (minima) {
+    // no dia de hoje, "recomendada" só quando a meta segue a regra
+    const nome = x && dia === h && x.e.alvo === recomendadaDeAgua() ? 'Recomendada ' : 'Meta ';
+    meta.appendChild(el('span', 'muted pequeno', (total >= minima ? '✓ ' : '') + 'Mínima ' + ml(minima) + (x ? ' · ' + (x.e.pronta ? '✓ ' : '') + nome + ml(x.e.alvo) : '')));
+  }
   if (dia === h) {
-    const b = el('button', atual ? 'link' : 'primario largo', atual ? 'Mudar a meta' : 'Definir minha meta'); b.type = 'button';
-    b.onclick = () => (atual ? abrirMeta(x ? x.m : atual) : abrirMeta(null, FONTE_AGUA)); meta.appendChild(b);
+    const b = el('button', atual ? 'link' : 'primario largo', atual ? 'Mudar a meta' : minima ? 'Definir minha meta' : 'Informar meu peso'); b.type = 'button';
+    b.onclick = () => (!atual && !minima ? abrirPerfil() : atual ? abrirMeta(x ? x.m : atual) : abrirMeta(null, FONTE_AGUA)); meta.appendChild(b);
   }
 
   const botoes = $('ag-botoes'); botoes.innerHTML = ''; botoes.appendChild(botoesAgua(dia));
@@ -102,9 +138,10 @@ MODULOS.push({
     return x ? textoNumero(t) + ' de ' + ml(x.e.alvo) + ' de água' : t ? ml(t) + ' de água hoje' : 'Hidratação do seu dia';
   },
   metas: [{
-    fonte: FONTE_AGUA, titulo: 'Beber água', tipo: 'quantidade', unidade: 'ml', periodos: ['dia'], faixa: [500, 10000],
+    fonte: FONTE_AGUA, titulo: 'Beber água', tipo: 'quantidade', unidade: 'ml', periodos: ['dia'], faixa: [500, 10500],
     registros: () => estado.agua.map((r) => ({ dia: r.dia, valor: r.quantidade_ml, registrado_em: r.registrado_em })),
     abrir: abrirAgua, sugerir: sugerirPeloPeso,
   }],
   telas: [{ id: 'hidratacao', nome: 'Hidratação', icone: 'agua', criar: ['Registrar água', () => abrirAgua(diaTela.hidratacao)] }],
+  perfilMudou: acertarMetaDeAgua,
 });

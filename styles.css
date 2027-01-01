@@ -591,3 +591,13 @@ button.sem-dia[aria-pressed="true"] { color: var(--accent); font-weight: 500; }
 button.sem-dia .anel-n { color: var(--text); }
 button.quadradinho:disabled { opacity: .35; cursor: default; }
 #ag-anel .anel b { font-size: 28px; } /* cabe "10.000 ml" */
+
+/* ===== Perfil ===== */
+#pf-dados li { align-items: center; }
+.pf-valor { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fontes h3 { color: var(--text); font-size: 20px; margin: 0 0 6px; }
+.fontes h4 { color: var(--text); font-size: 16px; margin: 20px 0 8px; }
+.fontes ul { list-style: disc; padding-left: 20px; }
+.fontes li { margin-bottom: 6px; }
+.fontes a { color: var(--accent); }
+.fontes p small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }

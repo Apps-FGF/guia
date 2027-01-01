@@ -1,0 +1,21 @@
+# Como as metas são calculadas
+
+O mesmo conteúdo aparece no app, em Perfil › Configurações (`nucleo/fontes.js`). Mude os dois juntos. Fontes conferidas em 01/01/2027.
+
+## Água
+
+- **Mínima:** peso × 30 ml por dia.
+- **Recomendada:** peso × 35 ml por dia, mais um adicional nos dias de treino. O adicional ainda não entra na conta: depende do registro de treinos.
+- A meta que vale (tarefa do dia e XP) é a recomendada, e a pessoa pode trocar por outro valor.
+
+A faixa de 30 a 35 ml por quilo vem da diretriz CG32 do NICE, feita para pacientes que não estão em estado grave. Usar 30 como mínima e 35 como recomendada é uma escolha do app. A faixa inclui a água dos alimentos, e o app conta só o que é registrado, então a meta fica um pouco acima dela.
+
+| Fonte | O que diz |
+| --- | --- |
+| [NICE. Nutrition support for adults (CG32)](https://www.nice.org.uk/guidance/cg32/chapter/recommendations) | 30 a 35 ml de líquido por quilo por dia, somando alimentos e bebidas |
+| [EFSA Journal, 2010; 8(3):1459](https://doi.org/10.2903/j.efsa.2010.1459) | 2,0 L por dia para mulheres e 2,5 L para homens; 80% de bebidas e 20% de alimentos; clima e atividade moderados |
+| [Institute of Medicine (EUA), 2004](https://www.nationalacademies.org/news/report-sets-dietary-intake-levels-for-water-salt-and-potassium-to-maintain-health-and-reduce-chronic-disease-risk) | Consumo médio de 2,7 L (mulheres) e 3,7 L (homens), contando alimentos; a sede basta para a maioria das pessoas saudáveis |
+| [Yamada e colegas. Science, 2022; 378:909-915](https://doi.org/10.1126/science.abm8668) | Em 5.604 pessoas, o uso de água variou com tamanho e composição do corpo, atividade física e clima |
+| [Sawka e colegas (ACSM). Med Sci Sports Exerc, 2007; 39(2):377-390](https://doi.org/10.1249/mss.0b013e31802ca597) | O suor varia muito entre pessoas; a reposição no treino deve ser individual |
+
+Valores para adultos saudáveis. Gravidez, amamentação e doenças do coração ou dos rins pedem orientação médica.

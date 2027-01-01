@@ -16,7 +16,7 @@
  *     abrir: (dia) => {},            abre o registro do módulo naquele dia
  *     faixa: [500, 10000],           menor e maior alvo aceitos (opcional)
  *     sugerir: (form, nova, definir) => salvar   campos a mais no cadastro que sugerem o alvo (opcional);
- *                                    definir(valor) preenche o alvo; salvar() roda ao gravar a meta
+ *                                    definir(valor) preenche o alvo; salvar(alvo) roda ao gravar a meta
  *   }]
  * Mudar o alvo ou os dias não mexe no passado: a meta antiga termina (fim) e outra continua dela (seguinte).
  *

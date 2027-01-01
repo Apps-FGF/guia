@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.7.0';
+const VERSAO = '1.8.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -31,15 +31,17 @@ const TABELAS = {
   Metas: ['id', 'titulo', 'modulo', 'fonte', 'tipo', 'periodo', 'alvo', 'unidade', 'dias_semana', 'inicio', 'fim', 'seguinte', 'registrado_em'],
   // água bebida (modulos/ginga.js): uma linha por registro; o dia soma todas. Desde 1.6.0
   Agua: ['id', 'dia', 'quantidade_ml', 'registrado_em'],
+  // dados da pessoa (nucleo/perfil.js): uma foto completa por dia em que algo mudou; id = perfil@dia. Desde 1.8.0
+  Perfil: ['id', 'dia', 'nome', 'apelido', 'sexo', 'nascimento', 'peso_kg', 'altura_cm', 'tempo_treino', 'condicionamento', 'massa_gorda_kg', 'massa_magra_kg', 'registrado_em'],
   // histórico de XP e níveis, escrito só por nucleo/evolucao.js. id = tipo:ref; situacao = vale | desfeito. Desde 1.2.0
   Evolucao: ['id', 'tipo', 'modulo', 'ref', 'dia', 'motivo', 'xp', 'regra', 'situacao', 'registrado_em', 'nota'],
   // escolhas da pessoa (chave/valor; vale a linha mais recente de cada chave)
   Preferencias: ['id', 'chave', 'valor', 'registrado_em'],
 };
 // nome da lista no aparelho para cada aba
-const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Metas: 'metas', Agua: 'agua', Evolucao: 'evolucao', Preferencias: 'prefs' };
-const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'], Metas: ['alvo'], Agua: ['quantidade_ml'] }; // colunas que são número
-const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Agua: ['dia'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim'] }; // continuam texto
+const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Metas: 'metas', Agua: 'agua', Perfil: 'perfil', Evolucao: 'evolucao', Preferencias: 'prefs' };
+const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'], Metas: ['alvo'], Agua: ['quantidade_ml'], Perfil: ['peso_kg', 'altura_cm', 'massa_gorda_kg', 'massa_magra_kg'] }; // colunas que são número
+const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Agua: ['dia'], Perfil: ['dia', 'nome', 'apelido', 'nascimento'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim'] }; // continuam texto
 
 const cfg = window.GUIA_CONFIG || {};
 const temGoogle = !!cfg.googleClientId; // sem ID do Google, só existe a opção "sem conta"

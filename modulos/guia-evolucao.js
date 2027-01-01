@@ -35,7 +35,6 @@ evolucao.modulo('guia', {
 
 // ---------- Nível no topo do Início ----------
 const numero = (n) => Number(n).toLocaleString('pt-BR');
-const dataCompleta = (d) => d.split('-').reverse().join('/');
 const contagemComecou = () => hoje() >= evolucao.INICIO;
 const textoFalta = (r) => (!contagemComecou() ? 'A contagem começa em ' + dataCompleta(evolucao.INICIO)
   : r.proximo ? 'Faltam ' + numero(r.falta) + ' XP para ' + r.proximo : 'Você chegou ao último nível');
