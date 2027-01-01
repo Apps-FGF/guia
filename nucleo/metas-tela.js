@@ -8,26 +8,29 @@ const textoTempo = (min) => { const h = Math.floor(min / 60), m = Math.round(min
 const textoNumero = (n) => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 const valorMeta = (m, v) => (m.tipo === 'tempo' ? textoTempo(v) : textoNumero(v) + (m.unidade ? ' ' + m.unidade : ''));
 const deQuanto = (m, feito, alvo) => (m.tipo === 'tempo' ? textoTempo(feito) : textoNumero(feito)) + ' de ' + valorMeta(m, alvo);
+// "1.000" = mil, como se escreve aqui
+const semMilhar = (s) => (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(String(s).trim()) ? String(s).replace(/\./g, '') : s);
 const lerNumero = (s) => { const n = Number(String(s).trim().replace(',', '.')); return isFinite(n) && n > 0 ? arred(n) : 0; };
 
 function descreverMeta(m) {
   const dias = String(m.dias_semana || '').split(',').filter(Boolean);
   const quais = !dias.length || dias.length === 7 ? 'todos os dias' : SEMANA.filter(([v]) => dias.includes(v)).map(([, n]) => n).join(', ');
-  return (m.tipo === 'feito' ? 'Fazer no dia' : valorMeta(m, m.alvo) + (m.periodo === 'semana' ? ' por semana' : ' por dia')) + ' · ' + quais;
+  return (m.tipo === 'feito' ? 'Fazer no dia' : valorMeta(m, m.alvo) + ' ' + periodoDe(m).por) + ' · ' + quais;
 }
 
 // ---------- A tarefa que a meta gera ----------
 function linhaMeta(m, e, dia, extra) {
   const h = hoje(); let t = '';
-  if (m.periodo === 'semana') {
-    const s = 'semana ' + deQuanto(m, e.semana.feito, e.semana.alvo);
-    if (e.semana.cumprida) t = 'semana cumprida · ' + deQuanto(m, e.semana.feito, e.semana.alvo);
-    else if (e.falhou) t = 'semana não cumprida · ' + deQuanto(m, e.semana.feito, e.semana.alvo);
+  const per = periodoDe(m);
+  if (per.longo) {
+    const quanto = deQuanto(m, e.periodo.feito, e.periodo.alvo); const s = per.nome + ' ' + quanto;
+    if (e.periodo.cumprido) t = per.cumprido + ' · ' + quanto;
+    else if (e.falhou) t = per.perdido + ' · ' + quanto;
     else if (dia > h) t = 'previsto ' + valorMeta(m, e.alvo) + ' · ' + s;
     else if (dia < h) t = (e.pronta ? valorMeta(m, e.feito) : deQuanto(m, e.feito, e.alvo) + ', o resto foi para os outros dias');
     else t = (e.pronta ? 'parte de hoje feita' : 'hoje ' + deQuanto(m, e.feito, e.alvo)) + ' · ' + s;
   } else if (m.tipo !== 'feito') t = deQuanto(m, e.feito, e.alvo);
-  if (e.falhou && m.periodo !== 'semana') t = ['não cumprida', t].filter(Boolean).join(' · ');
+  if (e.falhou && !per.longo) t = ['não cumprida', t].filter(Boolean).join(' · ');
   const f = fontesDeMeta()[m.fonte];
   const li = itemLinha({
     titulo: m.titulo, detalhe: [extra, t, f.detalhe ? f.detalhe() : ''].filter(Boolean).join(' · '), feito: e.pronta, atrasado: e.falhou,
@@ -45,12 +48,12 @@ function registrarMeta(m, dia, marcar) {
   const f = fontesDeMeta()[m.fonte]; (marcar && f.marcar || f.abrir)(dia);
 }
 const linhasMetas = (dia) => metasDoDia(dia).map(({ m, e }) => linhaMeta(m, e, dia));
-// diárias de ontem (ainda dá tempo de marcar) e a semana que acabou de fechar sem chegar ao alvo
+// diárias de ontem (ainda dá tempo de marcar) e a semana ou o mês que acabou de fechar sem chegar ao alvo
 function linhasMetasPerdidas() {
   const l = [];
   for (let i = 7; i >= 1; i--) {
     const dia = somaDias(hoje(), -i);
-    metasDoDia(dia).forEach(({ m, e }) => { if (e.falhou && (i === 1 || (m.periodo === 'semana' && segundaDe(dia) === somaDias(segundaDe(hoje()), -7)))) l.push(linhaMeta(m, e, dia, nomeDia(dia))); });
+    metasDoDia(dia).forEach(({ m, e }) => { if (e.falhou && (i === 1 || (m.periodo === 'semana' && segundaDe(dia) === somaDias(segundaDe(hoje()), -7)) || (m.periodo === 'mes' && fimDoMes(dia) < hoje()))) l.push(linhaMeta(m, e, dia, nomeDia(dia))); });
   }
   return l;
 }
@@ -63,7 +66,7 @@ function camposAlvo(box, m, valor) {
     return { ler: () => Math.max(0, Math.round((Number(h.value) || 0) * 60 + (Number(min.value) || 0))), foco: h, campos: [h, min], definir: (v) => { h.value = Math.floor(v / 60); min.value = v % 60; } };
   }
   const q = campo(box, 'Quantidade' + (m.unidade ? ' (' + m.unidade + ')' : ''), 'input', { inputmode: 'decimal', placeholder: '0', autocomplete: 'off' }, valor ? String(valor).replace('.', ',') : '');
-  return { ler: () => lerNumero(q.value), foco: q, campos: [q], definir: (v) => { q.value = String(v).replace('.', ','); } };
+  return { ler: () => lerNumero(semMilhar(q.value)), foco: q, campos: [q], definir: (v) => { q.value = String(v).replace('.', ','); } };
 }
 // lista do que dá para virar meta, por módulo
 function escolherMeta() {
@@ -75,7 +78,7 @@ function escolherMeta() {
       c.appendChild(el('div', 'rotulo', mod.nome)); const ul = el('ul');
       l.forEach((f) => {
         const li = el('li', 'item-clica'); const t = el('div', 'item-txt'); t.appendChild(el('span', 'ml', f.titulo));
-        t.appendChild(el('small', '', f.tipo === 'feito' ? 'fazer no dia' : (f.tipo === 'tempo' ? 'tempo' : f.unidade || 'quantidade') + ' por ' + f.periodos.map((p) => (p === 'semana' ? 'semana' : 'dia')).join(' ou ')));
+        t.appendChild(el('small', '', f.tipo === 'feito' ? 'fazer no dia' : (f.tipo === 'tempo' ? 'tempo' : f.unidade || 'quantidade') + ' por ' + f.periodos.map((p) => PERIODOS[p].botao.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' ou $1')));
         li.appendChild(t); li.appendChild(el('span', 'marca-escolha', '›')); li.onclick = f.criar || (() => abrirMeta(null, f.fonte)); ul.appendChild(li);
       });
       c.appendChild(ul);
@@ -95,7 +98,8 @@ function abrirMeta(item, fonte) {
     // o período não muda depois: os dias que já passaram perderiam o sentido
     if (!editar && tipo !== 'feito' && fo.periodos.length > 1) {
       f.appendChild(el('span', 'rot-campo', 'Conta por'));
-      f.appendChild(segmentado(fo.periodos.map((p) => [p, p === 'semana' ? 'Semana' : 'Dia']), periodo, (v) => { periodo = v; prever(); }));
+      const seg = segmentado(fo.periodos.map((p) => [p, PERIODOS[p].botao]), periodo, (v) => { periodo = v; prever(); });
+      if (fo.periodos.length > 2) seg.classList.add('tres'); f.appendChild(seg);
     }
     let salvarSugestao = null; const antesDoAlvo = el('div', 'formulario'); if (fo.sugerir) f.appendChild(antesDoAlvo);
     if (tipo !== 'feito') { rotAlvo = el('span', 'rot-campo'); f.appendChild(rotAlvo); alvo = camposAlvo(f, { tipo, unidade }, editar ? Number(item.alvo) : 0); alvo.campos.forEach((i) => { i.oninput = () => prever(); }); }
@@ -109,15 +113,19 @@ function abrirMeta(item, fonte) {
     const previa = el('p', 'previa-meta'); previa.setAttribute('role', 'status'); f.appendChild(previa);
     const rascunho = () => ({ tipo, periodo, unidade, alvo: alvo ? alvo.ler() : 1 });
     function prever() {
-      const r = rascunho(); if (rotAlvo) rotAlvo.textContent = periodo === 'semana' ? 'Quanto por semana' : 'Quanto por dia';
+      const r = rascunho(); const per = PERIODOS[periodo]; if (rotAlvo) rotAlvo.textContent = 'Quanto ' + per.por;
       if (!r.alvo || !dias.length) { previa.textContent = 'O app cria as tarefas do dia a partir desta meta.'; return; }
-      previa.textContent = periodo !== 'semana' ? 'O app cria uma tarefa' + (tipo === 'feito' ? '' : ' de ' + valorMeta(r, r.alvo)) + ' em cada dia escolhido.'
-        : 'O app cria tarefas de cerca de ' + valorMeta(r, dividir(r, r.alvo, dias.length)) + ' em cada dia escolhido. O que faltar num dia vai para os seguintes, até domingo. A meta é cumprida com ' + valorMeta(r, r.alvo) + ' na semana.';
+      // criada no meio do período, a primeira vez é proporcional
+      const esta = Object.assign({ inicio: editar ? item.inicio : hoje(), dias_semana: dias.join(',') }, r); const de = per.de(hoje());
+      const alvoAgora = per.longo ? alvoDoPeriodo(esta, de) : r.alvo;
+      previa.textContent = !per.longo ? 'O app cria uma tarefa' + (tipo === 'feito' ? '' : ' de ' + valorMeta(r, r.alvo)) + ' em cada dia escolhido.'
+        : 'O app cria tarefas de cerca de ' + valorMeta(r, dividir(r, r.alvo, diasEscolhidosEntre(esta, de, per.ate(de)))) + ' em cada dia escolhido. O que faltar num dia vai para os seguintes, ' + per.ultimo + '. A meta é cumprida com ' + valorMeta(r, r.alvo) + ' ' + per.por + '.'
+          + (alvoAgora < r.alvo ? ' Como ' + (periodo === 'mes' ? 'o mês' : 'a semana') + ' já começou, ' + per.neste + ' valem ' + valorMeta(r, alvoAgora) + '.' : '');
     }
     if (fo.sugerir) salvarSugestao = fo.sugerir(antesDoAlvo, !editar, (v) => { alvo.definir(v); prever(); });
     prever();
     if (editar) {
-      f.appendChild(el('p', 'muted pequeno', 'Mudar o alvo ou os dias vale ' + (periodo === 'semana' ? 'desta semana' : 'de hoje') + ' em diante. O que já passou fica como estava.'));
+      f.appendChild(el('p', 'muted pequeno', 'Mudar o alvo ou os dias vale ' + (PERIODOS[periodo].deste || 'de hoje') + ' em diante. O que já passou fica como estava.'));
       const enc = el('button', 'link', 'Encerrar a meta e guardar o histórico'); enc.type = 'button';
       enc.onclick = () => { if (!confirm('Encerrar a meta "' + item.titulo + '"? Ela para de criar tarefas, e o histórico continua guardado.')) return; encerrarMeta(item); fecharFolha(); salvou('Meta encerrada'); };
       f.appendChild(enc);
@@ -132,7 +140,7 @@ function abrirMeta(item, fonte) {
       if (!r.alvo) { avisar('Coloque o alvo da meta'); alvo.foco.focus(); return; }
       if (fo.faixa && (r.alvo < fo.faixa[0] || r.alvo > fo.faixa[1])) { avisar('Coloque um alvo entre ' + valorMeta(r, fo.faixa[0]) + ' e ' + valorMeta(r, fo.faixa[1])); alvo.foco.focus(); return; }
       if (!dias.length) { avisar('Escolha pelo menos um dia da semana'); return; }
-      if (tipo === 'tempo' && r.alvo > 1440 * (periodo === 'semana' ? dias.length : 1)) { avisar('Esse tempo não cabe nos dias escolhidos'); alvo.foco.focus(); return; }
+      if (tipo === 'tempo' && r.alvo > 1440 * ({ semana: dias.length, mes: dias.length * 4 }[periodo] || 1)) { avisar('Esse tempo não cabe nos dias escolhidos'); alvo.foco.focus(); return; }
       if (salvarSugestao) salvarSugestao(r.alvo);
       salvarMeta({
         id: editar ? item.id : novoId(), titulo: t, modulo: fo.modulo.id, fonte: fo.fonte, tipo, periodo, alvo: r.alvo, unidade,
@@ -146,16 +154,16 @@ function abrirMeta(item, fonte) {
 
 // ---------- Aba Metas ----------
 function cartaoMeta(m) {
-  const h = hoje(); const e = metaNoDia(m, h); const seg = segundaDe(h); const semanal = m.periodo === 'semana';
-  const feito = semanal ? somaEntre(m, seg, somaDias(seg, 6)) : somaRegistros(m, h); const alvo = semanal ? alvoDaSemana(m, seg) : Number(m.alvo);
+  const h = hoje(); const e = metaNoDia(m, h); const per = periodoDe(m); const de = per.de(h);
+  const feito = somaEntre(m, de, per.ate(h)); const alvo = per.longo ? alvoDoPeriodo(m, de) : Number(m.alvo);
   const c = el('section', 'card meta-card');
   const topo = el('button', 'meta-topo'); topo.type = 'button'; topo.setAttribute('aria-label', 'Editar a meta ' + m.titulo); topo.onclick = () => abrirMeta(m);
   const t = el('span', 'item-txt'); t.appendChild(el('b', '', m.titulo)); t.appendChild(el('small', '', descreverMeta(m))); topo.appendChild(t); topo.appendChild(el('span', 'seta', '›')); c.appendChild(topo);
   const b = el('div', 'nv-barra'); const i = el('i'); i.style.width = Math.min(100, 100 * feito / alvo).toFixed(1) + '%'; b.appendChild(i); c.appendChild(b);
   const pe = el('div', 'meta-pe'); const cumprida = feito >= alvo;
-  let txt = m.tipo === 'feito' ? (cumprida ? 'Feito hoje' : 'Falta fazer hoje') : (semanal ? 'Semana: ' : 'Hoje: ') + deQuanto(m, feito, alvo) + (cumprida ? ' · cumprida' : '');
-  if (!semanal && !cumprida && !diaEscolhido(m, h)) txt = 'Hoje não é dia desta meta';
-  else if (semanal && !cumprida && e && e.alvo) txt += ' · hoje ' + deQuanto(m, e.feito, e.alvo);
+  let txt = m.tipo === 'feito' ? (cumprida ? 'Feito hoje' : 'Falta fazer hoje') : (per.longo ? per.botao : 'Hoje') + ': ' + deQuanto(m, feito, alvo) + (cumprida ? (m.periodo === 'mes' ? ' · cumprido' : ' · cumprida') : '');
+  if (!per.longo && !cumprida && !diaEscolhido(m, h)) txt = 'Hoje não é dia desta meta';
+  else if (per.longo && !cumprida && e && e.alvo) txt += ' · hoje ' + deQuanto(m, e.feito, e.alvo);
   pe.appendChild(el('span', 'muted pequeno', txt));
   const r = el('button', 'cinza', 'Registrar'); r.type = 'button'; r.setAttribute('aria-label', 'Registrar: ' + m.titulo); r.onclick = () => registrarMeta(m, h);
   pe.appendChild(r); c.appendChild(pe); return c;
@@ -165,7 +173,7 @@ function desenharMetas() {
   const possiveis = Object.keys(fontesDeMeta()).length;
   $('m-nova').classList.toggle('escondido', !possiveis);
   $('m-vazio').classList.toggle('escondido', !!lista.length);
-  $('m-vazio-txt').textContent = possiveis ? 'Crie uma meta por dia ou por semana. O app cria as tarefas do dia e refaz a conta conforme você avança.'
+  $('m-vazio-txt').textContent = possiveis ? 'Crie uma meta por dia, semana ou mês. O app cria as tarefas do dia e refaz a conta conforme você avança.'
     : 'Cada módulo que entrar no Gênese traz as metas dele. Você escolhe a meta aqui, e o app cria as tarefas do dia e confere pelos registros do módulo.';
   MODULOS.forEach((mod) => {
     const l = lista.filter((m) => temFonte(m) && moduloDaMeta(m) === mod.id); if (!l.length) return;

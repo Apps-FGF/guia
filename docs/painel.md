@@ -15,6 +15,7 @@ Mostra como a pessoa está indo, nesta semana (de segunda até hoje) ou em 4 sem
 - **Dias com tudo feito:** só contam os dias que tinham algo planejado.
 - **Meta por dia:** em quantos dias foi cumprida, e a média. Na média, hoje só entra depois de cumprida.
 - **Meta por semana:** nesta semana, quanto já foi do alvo; em 4 semanas, em quantas foi cumprida.
+- **Meta por mês:** quanto já foi do alvo deste mês, nos dois períodos, porque 4 semanas não fecham um mês.
 - Meta que mudou de alvo continua sendo uma só: cada dia é conferido pelo alvo que valia nele. Metas encerradas ficam na tela Metas.
 - **XP:** soma do histórico da Evolução, por dia ou por semana.
 

@@ -11,6 +11,7 @@
 | Lembrete | 5 |
 | Meta do dia cumprida | 10 |
 | Meta da semana cumprida | 50, fora do teto (na primeira semana, proporcional aos dias) |
+| Meta do mês cumprida | 200, fora do teto (no primeiro mês, proporcional aos dias) |
 
 - A contagem começa em 01/01/2027. O que foi feito antes não vira XP.
 - Teto de 100 XP por dia. O que passar entra no histórico com 0 XP e ainda conta como feito.
