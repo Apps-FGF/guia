@@ -103,7 +103,7 @@ async function planilhaEmDia() {
   await sincronizar();
   return !sincronizando && !ultimoErro && !estado.fila.length;
 }
-const NOMES_ABA = { Perfil: 'Dados do perfil', Tarefas: 'Tarefas', Conclusoes: 'Tarefas marcadas como feitas', Lembretes: 'Lembretes', Metas: 'Metas', Agua: 'Registros de água', Sono: 'Noites de sono', Suplementos: 'Suplementos', SuplementosDia: 'Doses de suplemento', EstoqueSuplementos: 'Registros de estoque', Livros: 'Livros', Leituras: 'Marcações de leitura', Grifos: 'Grifos', Fontes: 'Fontes dos grifos', Colecoes: 'Coleções', Pastas: 'Pastas', Exercicios: 'Exercícios', MeusTreinos: 'Treinos salvos', Treinos: 'Treinos feitos', TreinosExercicios: 'Séries dos treinos', Programas: 'Programas de treino', ProgramasTreinos: 'Dias dos programas', TreinosPlanejados: 'Treinos planejados', Evolucao: 'Histórico de XP' };
+const NOMES_ABA = { Perfil: 'Dados do perfil', Tarefas: 'Tarefas', Conclusoes: 'Tarefas marcadas como feitas', Lembretes: 'Lembretes', Metas: 'Metas', Agua: 'Registros de água', Sono: 'Noites de sono', Suplementos: 'Suplementos', SuplementosDia: 'Doses de suplemento', EstoqueSuplementos: 'Registros de estoque', Livros: 'Livros', Leituras: 'Marcações de leitura', Grifos: 'Grifos', Fontes: 'Fontes dos grifos', Colecoes: 'Coleções', Pastas: 'Pastas', Exercicios: 'Exercícios', MeusTreinos: 'Treinos salvos', Treinos: 'Treinos feitos', TreinosExercicios: 'Séries dos treinos', Programas: 'Programas de treino', ProgramasTreinos: 'Dias dos programas', TreinosPlanejados: 'Treinos planejados', Reunioes: 'Reuniões', Evolucao: 'Histórico de XP' };
 function abrirRestauracao(b) {
   abrirFolha('Restaurar backup', (c) => {
     c.appendChild(el('p', 'muted pequeno', 'Backup' + (b.criado_em ? ' de ' + b.criado_em.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '') + (b.nome ? ' · ' + b.nome : '') +
@@ -205,6 +205,8 @@ function desenhar() {
   else if (secao === 'metas') desenharMetas();
   else if (secao === 'tarefas') desenharTarefasDoDia();
   else if (secao === 'lembretes') desenharLembretes();
+  else if (secao === 'agenda') desenharAgenda();
+  else if (secao === 'reunioes') desenharReunioes();
   else if (secao === 'evolucao') desenharEvolucao();
   else if (secao === 'todas-tarefas') desenharTarefas();
   else if (secao === 'concluidos') desenharConcluidos();

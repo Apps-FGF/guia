@@ -71,6 +71,7 @@ const SECOES = {
   metas: ['Metas'],
   tarefas: ['Tarefas', '', 'guia'],
   lembretes: ['Lembretes', '', 'guia'],
+  agenda: ['Agenda', '', 'guia'],
   evolucao: ['Evolução', '', 'guia'],
   'todas-tarefas': ['Todas as tarefas', 'tarefas', 'guia'],
   concluidos: ['Concluídos', 'lembretes', 'guia'],
@@ -89,6 +90,7 @@ const SECOES = {
   colecao: ['Coleção', 'grifos', 'grifo'],
   pasta: ['Pasta', 'colecao', 'grifo'],
   biblioteca: ['Biblioteca', '', 'grifo'],
+  reunioes: ['Reuniões', '', 'galera'],
   jogos: ['Jogos', '', 'galera'],
   perfil: ['Perfil'],
 };
