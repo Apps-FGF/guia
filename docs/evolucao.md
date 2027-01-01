@@ -10,6 +10,7 @@
 | Tarefa média ou baixa | 10 |
 | Lembrete | 5 |
 | Treino do programa feito | 10 |
+| Conta ou fatura do G+iro paga até o dia seguinte ao vencimento | 10 |
 | Meta do dia cumprida | 10 |
 | Meta da semana cumprida | 50, fora do teto (na primeira semana, proporcional aos dias) |
 | Meta do mês cumprida | 200, fora do teto (no primeiro mês, proporcional aos dias) |

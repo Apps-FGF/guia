@@ -15,8 +15,8 @@ Hexágono em aro com o G no centro. O G e o nome são brancos no escuro e grafit
 | G_rifo | `#3E74F0` | `#6A95F7` | `#2A58CC` | `#0B0B0C` |
 | G*alera | `#B58AF7` | `#B58AF7` | `#7C48C9` | `#0B0B0C` |
 
-- G+iro já tem lado no símbolo, mas ainda não é módulo do app. No G_rifo, o símbolo sem o G tem a caneta maior e a linha mais curta que no ícone completo. O símbolo do G*alera é uma roda de cinco pessoas (`#i-galera`).
-- Nas linhas do Início vai só o símbolo de cada módulo, sem o G (`#i-so-<id>`, 36px, desde a 1.15.0). Nos outros lugares, o ícone completo.
+- No G_rifo, o símbolo sem o G tem a caneta maior e a linha mais curta que no ícone completo. O símbolo do G*alera é uma roda de cinco pessoas (`#i-galera`).
+- Nas linhas do Início vai só o símbolo de cada módulo, sem o G (`#i-so-<id>`, 36px, desde a 1.15.0). O do G+iro é a moeda do ícone com o + no lugar do G. Nos outros lugares, o ícone completo.
 - No fundo claro, laranja e amarelo só em elementos grandes ou gráficos.
 - No app: `#i-genese` (`index.html`) e `icons/genese*`. O `genese-favicon.svg` tem o desenho ampliado, para caber na aba do navegador.
 - Originais (logos, ícones e módulos): `genese/identidade/final-hexagono/`, nos arquivos do projeto.
@@ -39,6 +39,8 @@ Regras: a marca é neutra primeiro (o Rubi só nos acentos); tema escuro é o pa
 No módulo G/inga, `--accent` e `--accent-2` são o verde `#2FB573`, com texto preto em cima.
 
 No módulo G)omo, são o laranja `#F28A30`, também com texto preto em cima. Nome: `G)omo`, e só o parêntese leva cor. Símbolo: G e uma fatia de laranja.
+
+No módulo G+iro, são o amarelo `#F7D548`, com texto preto em cima. Nome: `G+iro`, e só o + leva cor.
 
 No módulo G_rifo, `--accent` é o azul clareado `#6A95F7` (textos e ícones) e `--accent-2`, o cheio `#3E74F0`, com texto preto em cima. Nome: `G_rifo`, e só o sublinhado leva cor.
 
@@ -67,6 +69,7 @@ Escolhido por Fernando em 31/12/2026. Vale para o Início e para todos os módul
 - Toda tela principal de módulo abre com `anel(partes, total, 'grande', [número, legenda])`, de `nucleo/inicio.js`.
 - Exceção: a Agenda abre pelo calendário, e cada dia da semana tem o seu anel pequeno (desde a 1.22.0).
 - O gráfico dos últimos 7 dias fica logo abaixo do anel grande (`.sob-anel`), antes de qualquer lista ou botão (desde a 1.10.0).
+- O Início cabe na tela sem rolar (desde a 1.23.0): o anel vai de 236 a 124px e as linhas, de 62 a 44px, conforme a altura. Só rola quando nem no mínimo cabe. Módulo novo muda a conta sozinho (`--modulos`).
 - O Início mostra só os gráficos, os avisos e a linha de cada módulo, sem lista de tarefas (desde a 1.10.0).
 - Listas direto sobre o fundo, separadas por linhas finas. Cartão (raio 28) só para o que precisa de destaque.
 - O + do topo cria o item da tela; o menu de baixo mostra as telas do módulo e o G volta ao Início.

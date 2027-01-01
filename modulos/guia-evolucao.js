@@ -48,7 +48,7 @@ function desenharSeloNivel() {
 }
 
 // ---------- Tela Evolução ----------
-const TIPOS_XP = { 'tarefa.concluida': 'Tarefa', 'lembrete.concluido': 'Lembrete', 'treino.planejado': 'Treino do programa', 'meta.dia': 'Meta do dia', 'meta.semana': 'Meta da semana', 'meta.mes': 'Meta do mês' };
+const TIPOS_XP = { 'tarefa.concluida': 'Tarefa', 'lembrete.concluido': 'Lembrete', 'treino.planejado': 'Treino do programa', 'conta.paga': 'Conta paga', 'meta.dia': 'Meta do dia', 'meta.semana': 'Meta da semana', 'meta.mes': 'Meta do mês' };
 const DIAS_HISTORICO = 14; // quantos dias com registro aparecem de cada vez
 let diasHistorico = DIAS_HISTORICO;
 
@@ -61,6 +61,11 @@ function abrirOrigem(r) {
   if (r.tipo === 'treino.planejado') {
     const t = estado.treinos.find((x) => x.plano_id === r.ref);
     if (t) abrirTreino({ treino: t }); else avisar(evolucao.vale(r) ? 'Esse treino foi apagado. O XP continua valendo.' : 'Esse treino foi apagado.');
+    return;
+  }
+  if (r.tipo === 'conta.paga') {
+    const l = estado.lancamentos.find((x) => x.id === r.ref), f = estado.faturas.find((x) => x.id === r.ref), c = f && cartaoPorId(f.cartao_id);
+    if (l) abrirLancamento(l.tipo, l); else if (c) abrirFatura(c, f.mes); else avisar('Essa conta foi apagada. O XP continua valendo.');
     return;
   }
   const item = r.tipo === 'tarefa.concluida' ? estado.tarefas.find((t) => t.id === r.ref.split('@')[0]) : estado.lembretes.find((l) => l.id === r.ref);

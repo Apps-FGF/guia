@@ -2,6 +2,18 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.23.0 · 01/01/2027
+
+Módulo novo: **G+iro**, de finanças. Faz o que o app G+iro faz, agora dentro do Gênese, e começa sem dados.
+
+- **Resumo:** quanto do que entrou no mês já foi gasto, os gastos dos últimos 7 dias, o que está a pagar, o saldo de cada conta, os cartões e os empréstimos.
+- **Lançamentos** por mês, com filtro por tipo, conta e tag, e as despesas por categoria.
+- **Faturas** do cartão: compras parceladas, fechar conferindo com o banco, pagar inteira ou em parte e importar o PDF, que é lido no próprio aparelho.
+- **Contas a pagar viram tarefa** no dia do vencimento. Pagar até o dia seguinte vale 10 XP.
+- **Meta "Investir"**, por mês ou por semana.
+- **Início sem rolar:** os seis módulos aparecem de uma vez. O anel e as linhas se ajustam à altura da tela.
+- Seis abas novas na planilha. O app G+iro e os dados dele não são lidos nem alterados. Quem quiser trazer o histórico pode importar o backup dele, no Perfil.
+
 ## 1.22.0 · 01/01/2027
 
 **Agenda**, no G•uia, e **Reuniões**, no G*alera.

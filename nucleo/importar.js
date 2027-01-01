@@ -1,6 +1,6 @@
 /* Importar de um backup (Perfil): junta o que está no arquivo aos dados de agora. Restaurar, que troca tudo, fica no app.js.
  *
- * Aceita o backup do Gênese (.json ou .csv), o do app G/inga (.json ou .csv; com Google, ele só faz .csv) e o do app G_rifo.
+ * Aceita o backup do Gênese (.json ou .csv), o do app G/inga e o do app G+iro (.json ou .csv; com Google, eles só fazem .csv) e o do app G_rifo.
  * 1. lerParaImportar(txt): abre o arquivo e passa tudo para as abas do Gênese (o do G/inga é convertido por deGinga).
  * 2. planoDeImportacao(listas): compara com o que há aqui, por id. Entra o que falta; no que existe nos dois, vale o alterado por último.
  * 3. aplicarImportacao(plano): grava. Nada que só existe aqui é apagado, menos as séries de um treino que o arquivo atualiza.
@@ -63,10 +63,16 @@ async function lerParaImportar(txt) {
   const quando = o && Date.parse(o.criado_em); const origem = (nome) => 'Backup do ' + nome + (quando ? ' de ' + new Date(quando).toLocaleDateString('pt-BR') : '');
   if (app === 'Grifo') return { listas: listasLimpas(o.dados), origem: origem('app G_rifo'), fora: [] };
   if (app === 'Ginga' || app === 'ShapeUp') { const g = deGinga(o.dados); return { listas: listasLimpas(g.dados), origem: origem('app G/inga'), fora: g.fora }; }
-  if (app === 'Giro') return { erro: 'Esse é um backup do app G+iro. O Gênese ainda não tem finanças, então não há onde guardar esses dados.' };
+  if (app === 'Giro') return { listas: listasLimpas(deGiro(o.dados)), origem: origem('app G+iro'), fora: [] };
   if (app === 'Guia' && !o.formato) return { listas: listasLimpas(o.dados), origem: 'Cópia .csv do Gênese', fora: [] };
   const b = await window.GuiaBackup.ler(txt, TABELAS); // confere se o arquivo chegou inteiro
   return b.erro ? { erro: b.erro } : { listas: listasLimpas(b.listas), origem: origem('Gênese'), fora: [] };
+}
+
+// ---------- Backup do app G+iro: as abas são as mesmas; as preferências de lá não valem aqui ----------
+function deGiro(d) {
+  const r = {}; ['Contas', 'Cartoes', 'Categorias', 'Lancamentos', 'Faturas', 'Financiamentos'].forEach((t) => { r[t] = d[t]; });
+  return r;
 }
 
 // ---------- Backup do app G/inga: outras abas e outras colunas ----------
@@ -204,7 +210,7 @@ function aplicarImportacao(plano) {
 // ---------- Tela ----------
 function abrirImportar() {
   abrirFolha('Importar de um backup', (c) => {
-    c.appendChild(el('p', 'muted', 'Escolha um backup do Gênese, do app G/inga ou do app G_rifo. O que está nele se junta ao que você já tem aqui, sem repetir. No que existe nos dois, fica o que foi alterado por último.'));
+    c.appendChild(el('p', 'muted', 'Escolha um backup do Gênese, do app G/inga, do app G+iro ou do app G_rifo. O que está nele se junta ao que você já tem aqui, sem repetir. No que existe nos dois, fica o que foi alterado por último.'));
     c.appendChild(el('p', 'muted pequeno', 'O que você apagou depois de fazer esse backup volta. Para poder desistir, faça um backup de hoje antes.'));
     const box = el('div'); box.setAttribute('role', 'status'); c.appendChild(box);
     const aberta = () => c.contains(box);
