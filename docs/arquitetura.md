@@ -20,7 +20,8 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `servicos/avisos/` | Serviço de envio dos avisos, que roda no Google Apps Script (não faz parte do app) |
 | `modulos/guia.js` | Módulo G•uia: tarefas, lembretes e despertador |
 | `modulos/guia-evolucao.js` | O que o G•uia conta para o XP, o nível no topo do Início e a tela Evolução |
-| `modulos/ginga.js` | Módulo G/inga: por enquanto, só a Hidratação |
+| `modulos/ginga.js` | Módulo G/inga: Hidratação e a apresentação do módulo |
+| `modulos/ginga-nutricao.js` | Nutrição, no G/inga: suplementos e estoque |
 | `app.js` | Perfil, backup na tela, entrada sem conta, troca de acesso e início |
 | `nucleo/backup.js` | Monta, confere e compara o backup `.json` (sem tela e sem Google) |
 | `styles.css` | Tema escuro da família com o Rubi do G•uia |

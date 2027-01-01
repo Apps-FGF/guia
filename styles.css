@@ -589,6 +589,8 @@ button.meta-topo { width: 100%; display: flex; align-items: center; gap: 12px; p
 button.sem-dia { background: none; padding: 4px 0; font-weight: 400; }
 button.sem-dia[aria-pressed="true"] { color: var(--accent); font-weight: 500; }
 button.sem-dia .anel-n { color: var(--text); }
+.estoque-baixo .item-txt small { color: var(--c-min); }
+#inicio-avisos:not(:empty), #nu-avisos:not(:empty) { margin-top: 8px; }
 button.quadradinho:disabled { opacity: .35; cursor: default; }
 #ag-anel .anel b { font-size: 28px; } /* cabe "10.000 ml" */
 

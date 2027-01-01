@@ -12,14 +12,14 @@ Irmãos: G/inga (corpo: treino e dieta), G+iro (finanças) e G_rifo (conheciment
 - **Os dados são da pessoa.** Ficam no Google Drive dela ou no próprio aparelho. Não existe servidor nosso.
 - **Funciona sem internet.** Tudo é salvo no aparelho e sobe para o Drive quando der.
 
-## Situação atual (1.8.0)
+## Situação atual (1.9.0)
 
 | Pronto | Ainda não |
 | --- | --- |
 | Início do Gênese: o dia, os últimos 7 dias e as áreas da vida | Missões, hábitos, conquistas e jornadas |
-| Estrutura das metas (aba Metas, tarefas geradas, conferência) | Treino, Sono e Nutrição, no G/inga |
+| Estrutura das metas (aba Metas, tarefas geradas, conferência) | Treino, Sono e dieta, no G/inga |
 | Perfil com histórico por data; apelido na saudação | |
-| G/inga: Hidratação, com metas mínima e recomendada pelo peso | G+iro, G_rifo e Galera como módulos |
+| G/inga: Hidratação, com metas mínima e recomendada pelo peso, e Nutrição, com suplementos e estoque | G+iro, G_rifo e Galera como módulos |
 | XP, níveis e histórico, na tela Evolução | |
 | Painel: resultados, metas e XP da semana ou de 4 semanas | |
 | Entrar com Google ou sem conta, trocar a forma de acesso | Avisos no horário |

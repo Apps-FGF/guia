@@ -2,6 +2,17 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.9.0 · 01/01/2027
+
+Suplementação com estoque, na tela nova Nutrição do G/inga.
+
+- **Suplementos:** nome, quanto por dia e em quais dias. Cada um vira uma meta diária e cria a tarefa ("Tomar creatina"), que se marca com um toque no Início, em Tarefas ou na Nutrição. Vale XP como as outras metas.
+- **Estoque:** diga quanto você tem, e o app desconta cada dose marcada e calcula até que dia dá. Desmarcar devolve a dose. Dá para somar uma compra e corrigir a contagem.
+- **Aviso de estoque:** aparece no Início e na Nutrição quando o que resta só dá para 7 dias. Os dias mudam em cada suplemento. Ainda não chega como aviso do iPhone.
+- **Parar de tomar** guarda o histórico; dá para voltar depois.
+- No Início, a parte do G/inga agora é a média entre a água e os suplementos do dia.
+- Abas novas na planilha: `Suplementos`, `SuplementosDia` e `EstoqueSuplementos`. As outras não mudam.
+
 ## 1.8.0 · 01/01/2027
 
 Perfil completo e meta de água calculada pelo peso.

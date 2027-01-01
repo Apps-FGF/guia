@@ -6,6 +6,7 @@
  *                                         inclui as metas do próprio módulo: metasQueContam(dia, id)
  *   parte()        -> 0 a 1               quanto do dia de hoje já foi, se der para medir melhor que feitos/total (opcional)
  *   pendentes()    -> [li, ...]           o que falta hoje, do mais importante para o menos
+ *   avisos()       -> [{ texto, acao: [texto, função] }]   o que pede atenção, no alto do Início (opcional)
  *   resumo()       -> texto curto para a linha do módulo
  *   metas          -> metas possíveis com os registros do módulo (opcional; veja nucleo/metas.js)
  *   perfilMudou()  -> roda quando os dados do Perfil mudam (opcional)
@@ -99,7 +100,15 @@ function desenharAreas() {
   });
 }
 
+function desenharAvisos(box, avisos) {
+  box.innerHTML = '';
+  avisos.forEach((a) => {
+    const l = el('div', 'alerta-backup'); l.appendChild(el('span', '', a.texto));
+    const b = el('button', 'link', a.acao[0]); b.type = 'button'; b.onclick = a.acao[1]; l.appendChild(b); box.appendChild(l);
+  });
+}
 function desenharInicio() {
   $('titulo-secao').textContent = saudacao();
+  desenharAvisos($('inicio-avisos'), MODULOS.flatMap((m) => (m.avisos ? m.avisos() : [])));
   desenharSeloNivel(); desenharDia(); desenharAreas(); desenharSemana();
 }
