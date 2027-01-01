@@ -13,9 +13,9 @@ Hexágono em aro com o G no centro. O G e o nome são brancos no escuro e grafit
 | G+iro | `#F7D548` | `#F7D548` | `#9A7400` | `#0B0B0C` |
 | G/inga | `#2FB573` | `#2FB573` | `#1B7F4C` | `#0B0B0C` |
 | G_rifo | `#3E74F0` | `#6A95F7` | `#2A58CC` | `#0B0B0C` |
-| Galera | `#B58AF7` | `#B58AF7` | `#7C48C9` | `#0B0B0C` |
+| G*alera | `#B58AF7` | `#B58AF7` | `#7C48C9` | `#0B0B0C` |
 
-- G+iro, G_rifo e Galera já têm lado no símbolo, mas ainda não são módulos do app. O Galera ainda não tem símbolo próprio.
+- G+iro, G_rifo e G*alera já têm lado no símbolo, mas ainda não são módulos do app. O símbolo do G*alera é uma roda de cinco pessoas, só nos arquivos da marca por enquanto.
 - No fundo claro, laranja e amarelo só em elementos grandes ou gráficos.
 - No app: `#i-genese` (`index.html`) e `icons/genese*`. O `genese-favicon.svg` tem o desenho ampliado, para caber na aba do navegador.
 - Originais (logos, ícones e módulos): `genese/identidade/final-hexagono/`, nos arquivos do projeto.

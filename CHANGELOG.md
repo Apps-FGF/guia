@@ -6,7 +6,7 @@ Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão ap
 
 Marca nova do Gênese: o **hexágono**.
 
-- **Símbolo:** aro de seis lados com o G no centro, no lugar dos cinco pontos. Cada lado tem a cor de um módulo: G•uia, G)omo, G+iro, G/inga, G_rifo e Galera.
+- **Símbolo:** aro de seis lados com o G no centro, no lugar dos cinco pontos. Cada lado tem a cor de um módulo: G•uia, G)omo, G+iro, G/inga, G_rifo e G*alera.
 - **Cores novas dos módulos no app:** G•uia `#D6304A`, G)omo `#F28A30` e G/inga `#2FB573`, em botões, textos, ícones e anéis.
 - **Ícones do app** trocados. Ícone já instalado na tela de início pode continuar com o desenho antigo.
 - Nada muda na planilha nem nos backups.
