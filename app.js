@@ -1,11 +1,11 @@
 /* Gênese (antes G•uia) — LifeHub pessoal, by G./LAB. O primeiro módulo é o G•uia (modulos/guia.js).
  *
- * O que NÃO mudou de nome, para não perder dados: a planilha "Guia - dados", as chaves "guia-" do aparelho,
+ * O que NÃO mudou de nome, para não perder dados: as chaves "guia-" do aparelho,
  * o campo app "Guia" dos backups, o atalho "Guia Despertador" e o endereço /guia/.
  * Mesma base do G/inga e do G+iro (apps-fgf/ginga e apps-fgf/giro, branch gh-pages).
  *
  * Duas formas de entrar:
- *  - Google: os dados ficam numa planilha "Guia - dados" no Google Drive da pessoa.
+ *  - Google: os dados ficam numa planilha "Gênese - Dados" no Google Drive da pessoa.
  *    Permissão pedida: só drive.file = o app só enxerga os arquivos que ele mesmo criou.
  *  - Sem conta (neste aparelho): nome + PIN; os dados ficam só no navegador do aparelho,
  *    com backup/restauração por arquivo .json.
@@ -73,12 +73,13 @@ async function compartilharArquivo(conteudo, nome, tipo) {
 }
 
 async function fazerBackup() {
-  const ok = await compartilharArquivo(await montarJson(), 'genese-backup-' + hoje() + '.json', 'application/json');
+  const ok = await compartilharArquivo(await montarJson(), NOME_PLANILHA + ' - backup ' + hoje() + '.json', 'application/json');
   if (ok) { guardar.gravar(chaveBackup(), Date.now()); avisar('Backup pronto'); desenhar(); atualizarStatus(); }
 }
 $('btn-backup').onclick = fazerBackup;
+$('btn-importar-grifos').onclick = () => repositorio.importar();
 $('btn-csv').onclick = async () => {
-  if (await compartilharArquivo(montarCsv(), 'genese-dados-' + hoje() + '.csv', 'text/csv')) avisar('Cópia dos dados pronta');
+  if (await compartilharArquivo(montarCsv(), NOME_PLANILHA + ' ' + hoje() + '.csv', 'text/csv')) avisar('Cópia dos dados pronta');
 };
 
 // restaurar: no Perfil (troca os dados atuais) ou na tela de entrar (cria um usuário com os dados)
@@ -135,7 +136,7 @@ function abrirRestauracao(b) {
     }
     b1.onclick = async () => {
       const agora = atuais();
-      if (!await compartilharArquivo(await montarJson(), 'genese-antes-de-restaurar-' + hoje() + '.json', 'application/json')) return;
+      if (!await compartilharArquivo(await montarJson(), NOME_PLANILHA + ' - antes de restaurar ' + hoje() + '.json', 'application/json')) return;
       copiado = agora; b1.textContent = '✓ Cópia dos dados de hoje pronta'; b2.disabled = false;
     };
     b2.onclick = async () => {
@@ -319,21 +320,7 @@ function continuarMigracao() {
   const m = migracao();
   if (!m || m.de !== 'local' || m.fase !== 'copiar' || !ehGoogle()) return;
   const dados = guardar.ler('guia-local-' + m.id, null);
-  if (dados) {
-    // junta por id: o que só existe no aparelho sobe; o que existe nos dois fica com a versão mais recente
-    emLoteDe(() => Object.keys(TABELAS).forEach((t) => {
-      const lista = dados[CHAVES[t]] || [];
-      const atuais = {}; listaDe(t).forEach((x) => { atuais[x.id] = x; });
-      const trocar = [];
-      lista.forEach((x) => {
-        if (!x || !x.id) return;
-        const y = atuais[x.id];
-        if (!y) registrar(t, x);
-        else if (String(x.registrado_em || '') > String(y.registrado_em || '')) trocar.push(x);
-      });
-      if (trocar.length) substituirVarios(t, trocar);
-    }));
-  }
+  if (dados) juntarDados(dados);
   guardar.gravar(CHAVE_MIGRAR, Object.assign({}, m, { fase: 'enviar' }));
 }
 // chamado depois de cada sincronização: quando a fila esvazia, os dados do aparelho já estão no Drive

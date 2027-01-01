@@ -13,7 +13,8 @@ const VERSAO = '1.19.0';
 document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) e.preventDefault(); }, { passive: false });
 
 // ---------- Estrutura da planilha ----------
-const NOME_PLANILHA = 'Guia - dados';
+const NOME_PLANILHA = 'Gênese - Dados';
+const NOME_PLANILHA_ANTIGO = 'Guia - dados'; // até a 1.17.0. O app acha pelos dois nomes e troca o antigo pelo novo (nucleo/drive.js)
 const TABELAS = {
   // lembrete: acontece uma vez. dia (AAAA-MM-DD) e hora (HH:MM) opcionais; feito_em vazio = pendente
   // despertador = sim | nao (cria alarme no Relógio do iPhone pelo app Atalhos). Desde 0.3.0

@@ -1,6 +1,8 @@
 # Dados
 
-## Planilha "Guia - dados" (modo Google)
+## Planilha "Gênese - Dados" (modo Google)
+
+Até a 1.17.0 se chamava "Guia - dados". Na primeira sincronização da 1.18.0, o app troca o nome da planilha que já existe: o id, as abas e as linhas continuam os mesmos. Ao entrar num aparelho novo, procura pelo nome novo e, se não achar, pelo antigo. Se a pessoa deu outro nome à planilha, ele é respeitado. Um aparelho que entre no Google ainda na versão anterior pode criar outra "Guia - dados"; quando ele atualiza, o que gravou passa para a "Gênese - Dados" e a outra fica no Drive, sem uso.
 
 Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enxerga os arquivos que ele mesmo criou). As abas vêm de `TABELAS` no `app.js`; as que faltarem são criadas na próxima sincronização.
 
@@ -50,7 +52,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 - **Exercicios, MeusTreinos, Treinos, TreinosExercicios, Programas, ProgramasTreinos e TreinosPlanejados:** veja [treino.md](treino.md). Não têm ligação com a planilha do app G/inga.
 - **Evolucao:** histórico de XP e níveis, uma linha por ação reconhecida. `id` = `tipo:ref`, montado a partir do registro de origem (a mesma ação não conta duas vezes). `situacao` = `vale` ou `desfeito` (só `vale` soma). `nota` explica quando o XP foi zero ou menor: `limite do dia`, `marcada com atraso`, `já pontuou`. As linhas `nivel.alcancado:N` guardam o dia em que o nível chegou e, em `ref`, o XP que ele exigia.
 
-`Preferencias` é chave/valor: vale a linha mais recente de cada chave. Hoje guarda `base_colecoes` (as coleções prontas do Repositório já foram criadas), `grifo_trazido` (data do registro mais novo que já veio do app G_rifo), `boas_vindas` (quando a pessoa passou pela tela de boas-vindas), `agua_meta` (`auto` = a meta de água segue a recomendada; `minha` = a pessoa escolheu o valor), `sono_meta` (igual, para a meta de sono) `treino_kcal` (`estimar` ou `relogio`, a última escolha ao registrar um treino) e `peso_kg` (peso informado até a 1.6.0, usado só enquanto o Perfil não tem peso).
+`Preferencias` é chave/valor: vale a linha mais recente de cada chave. Hoje guarda `base_colecoes` (as coleções prontas do Repositório já foram criadas), `grifo_trazido` (data do registro mais novo que já foi importado de um backup), `boas_vindas` (quando a pessoa passou pela tela de boas-vindas), `agua_meta` (`auto` = a meta de água segue a recomendada; `minha` = a pessoa escolheu o valor), `sono_meta` (igual, para a meta de sono), `treino_kcal` (`estimar` ou `relogio`, a última escolha ao registrar um treino) e `peso_kg` (peso informado até a 1.6.0, usado só enquanto o Perfil não tem peso).
 
 ## Chaves no aparelho (localStorage)
 
@@ -68,5 +70,7 @@ Os apps da família moram no mesmo endereço (`apps-fgf.github.io`) e dividem o 
 ## Backup
 
 - **`.json` (backup completo, nas duas formas de entrar):** `app: "Guia"`, `formato: 2`, `versao`, `criado_em`, `nome`, `contagem` (registros por aba), `conferencia` (SHA-256 de `dados`) e `dados` (uma lista por aba). Restaura no Perfil ou, para criar um usuário sem conta, na tela de entrar. O formato 1 (até a 0.4.1) continua aceito. O arquivo não tem senha.
+- **Nomes dos arquivos:** `Gênese - Dados - backup AAAA-MM-DD.json` e `Gênese - Dados AAAA-MM-DD.csv`. O nome do arquivo não importa para restaurar.
+- **Importar grifos de um backup:** no Perfil; junta em vez de trocar. Veja [repositorio.md](repositorio.md).
 - **`.csv`:** cópia separada por `;` para abrir no Excel. Não serve para restaurar.
 - **Restaurar no Google:** o app sincroniza, compara por `id` e coloca na fila só o que muda. O resto da planilha não é tocado.

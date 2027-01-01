@@ -44,7 +44,6 @@
   <symbol id="i-rp-busca" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-rp-fonte" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7.2 4.5 3.5 4.8v13.6c3.7-.3 6.5.2 8.5 1.6 2-1.4 4.8-1.9 8.5-1.6V4.8C16.8 4.5 14 5 12 6.5zM12 6.5V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-rp-colecao" viewBox="0 0 24 24"><path d="M3.5 6.5a1 1 0 0 1 1-1h4.8l2 2.2h8.2a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
-  <symbol id="i-rp-trazer" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 16.5v3a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-repositorio" viewBox="0 0 24 24"><path d="M15.2 4.3 18.7 7.8 9.4 17.1 5 18l.9-4.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M4 21h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-agua" viewBox="0 0 24 24"><path d="M12 3.2s6.2 6.6 6.2 11.2a6.2 6.2 0 0 1-12.4 0C5.8 9.8 12 3.2 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.2 14.6a2.9 2.9 0 0 0 2.6 2.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-sono" viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M15.5 4.5h3l-3 3.5h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -348,7 +347,6 @@
       <svg class="ic-grande"><use href="#i-rp-nota"/></svg>
       <b>Nenhum grifo ainda</b>
       <p class="muted pequeno">Guarde notas, citações, links e ideias. Toque no + para criar o primeiro.</p>
-      <button class="link espaco-cima" type="button" id="rp-trazer-vazio">Trazer os que já tenho no app G_rifo</button>
     </section>
     <div id="rp-com-grifos">
       <button class="rp-ir-busca" type="button" id="rp-ir-busca"><svg><use href="#i-rp-busca"/></svg>Buscar nos grifos</button>
@@ -362,7 +360,6 @@
     <ul class="rp-organizar">
       <li><button type="button" data-ir="colecoes"><svg><use href="#i-rp-colecao"/></svg><span>Coleções</span><small id="rp-qtd-colecoes"></small><svg class="ic-seta"><use href="#i-seta"/></svg></button></li>
       <li><button type="button" data-ir="fontes"><svg><use href="#i-rp-fonte"/></svg><span>Fontes</span><small id="rp-qtd-fontes"></small><svg class="ic-seta"><use href="#i-seta"/></svg></button></li>
-      <li><button type="button" id="rp-trazer"><svg><use href="#i-rp-trazer"/></svg><span>Trazer do app G_rifo</span><svg class="ic-seta"><use href="#i-seta"/></svg></button></li>
     </ul>
   </div>
 
@@ -460,13 +457,19 @@
       <div class="muted pequeno" id="conta-onde"></div>
       <button class="link" id="btn-acesso">Mudar a forma de acesso</button>
       <button class="link" id="btn-avisos">Avisos no iPhone</button>
-      <button class="link" id="btn-backup">Fazer backup (.json)</button>
-      <button class="link" id="btn-restaurar">Restaurar backup</button>
-      <button class="link" id="btn-csv">Baixar para planilha (.csv)</button>
       <button class="link" id="btn-sair">Sair</button>
       <button class="link perigo escondido" id="btn-apagar-local">Apagar meus dados deste aparelho</button>
-      <div class="muted pequeno" id="backup-info"></div>
       <div class="dica-instalar escondido" id="perfil-instalar"></div>
+    </section>
+    <div class="rotulo">Backup</div>
+    <section class="card conta">
+      <div class="muted pequeno" id="backup-info"></div>
+      <button class="link" id="btn-backup">Fazer backup (.json)</button>
+      <button class="link" id="btn-restaurar">Restaurar backup</button>
+      <small class="muted">Troca todos os dados do app pelos do arquivo.</small>
+      <button class="link" id="btn-importar-grifos">Importar grifos de um backup</button>
+      <small class="muted">Junta os grifos do arquivo aos que já estão aqui. O resto não muda.</small>
+      <button class="link" id="btn-csv">Baixar para planilha (.csv)</button>
     </section>
     <input type="file" id="arq-importar" accept=".json,application/json" hidden>
     <div class="assinatura"><span class="wordmark">Gênese</span><i></i><span>G./LAB</span></div>
