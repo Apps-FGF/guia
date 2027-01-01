@@ -18,7 +18,8 @@ Irmãos: G/inga (corpo: treino e dieta), G+iro (finanças) e G_rifo (conheciment
 | --- | --- |
 | Início do Gênese: o dia, os últimos 7 dias e as áreas da vida | Missões, hábitos, conquistas e jornadas |
 | Estrutura das metas (aba Metas, tarefas geradas, conferência) | Treino, Sono e dieta, no G/inga |
-| G/inga: Hidratação, com a meta de água, e Nutrição, com suplementos e estoque | G+iro, G_rifo e Galera como módulos |
+| Perfil com histórico por data; apelido na saudação | |
+| G/inga: Hidratação, com metas mínima e recomendada pelo peso, e Nutrição, com suplementos e estoque | G+iro, G_rifo e Galera como módulos |
 | XP, níveis e histórico, na tela Evolução | |
 | Painel: resultados, metas e XP da semana ou de 4 semanas | |
 | Entrar com Google ou sem conta, trocar a forma de acesso | Avisos no horário |

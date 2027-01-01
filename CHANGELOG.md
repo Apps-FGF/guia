@@ -13,6 +13,16 @@ Suplementação com estoque, na tela nova Nutrição do G/inga.
 - No Início, a parte do G/inga agora é a média entre a água e os suplementos do dia.
 - Abas novas na planilha: `Suplementos`, `SuplementosDia` e `EstoqueSuplementos`. As outras não mudam.
 
+## 1.8.0 · 01/01/2027
+
+Perfil completo e meta de água calculada pelo peso.
+
+- **Perfil:** nome, apelido, sexo, nascimento (o app calcula a idade), peso, altura, tempo de treino, condicionamento, massa gorda e massa magra. Cada mudança fica no histórico, com a data e a diferença.
+- **Início:** a saudação usa o apelido.
+- **Água:** mínima de 30 ml por quilo e recomendada de 35 ml por quilo. Ao salvar o peso, a meta é criada sozinha com a recomendada e acompanha o peso. Quem escolhe outro valor fica com ele. O adicional por treino entra com o registro de treinos.
+- **Configurações, no Perfil:** como as metas são calculadas, com os estudos e links.
+- Aba nova na planilha: `Perfil`.
+
 ## 1.7.0 · 01/01/2027
 
 - **Painel:** tela nova no menu, no lugar do botão + do Início. Mostra, nesta semana ou em 4 semanas, quanto do planejado foi feito (no total e por módulo), os dias com tudo feito, o resultado de cada meta, o nível e o XP. Cada linha abre a tela do assunto.

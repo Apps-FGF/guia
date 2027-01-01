@@ -16,7 +16,7 @@
  *     abrir: (dia) => {},            abre o registro do módulo naquele dia
  *     faixa: [500, 10000],           menor e maior alvo aceitos (opcional)
  *     sugerir: (form, nova, definir) => salvar   campos a mais no cadastro que sugerem o alvo (opcional);
- *                                    definir(valor) preenche o alvo; salvar() roda ao gravar a meta
+ *                                    definir(valor) preenche o alvo; salvar(alvo) roda ao gravar a meta
  *     marcar: (dia) => {},           a tarefa se marca com um toque, sem abrir o registro (opcional)
  *     detalhe: () => '5 g',          texto pequeno na linha da tarefa (opcional)
  *     criar, editar: () => {},       o módulo usa o cadastro dele no lugar do comum (opcional)

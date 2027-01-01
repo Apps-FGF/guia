@@ -25,6 +25,7 @@
 
 // ---------- Perfil ----------
 function desenharPerfil() {
+  desenharDadosPerfil();
   const u = usuarioLocal();
   if (ehGoogle()) {
     $('conta-email').textContent = (conta && conta.email) || 'Conta Google';
@@ -102,7 +103,7 @@ async function planilhaEmDia() {
   await sincronizar();
   return !sincronizando && !ultimoErro && !estado.fila.length;
 }
-const NOMES_ABA = { Tarefas: 'Tarefas', Conclusoes: 'Tarefas marcadas como feitas', Lembretes: 'Lembretes', Metas: 'Metas', Agua: 'Registros de água', Suplementos: 'Suplementos', SuplementosDia: 'Doses de suplemento', EstoqueSuplementos: 'Registros de estoque', Evolucao: 'Histórico de XP' };
+const NOMES_ABA = { Perfil: 'Dados do perfil', Tarefas: 'Tarefas', Conclusoes: 'Tarefas marcadas como feitas', Lembretes: 'Lembretes', Metas: 'Metas', Agua: 'Registros de água', Suplementos: 'Suplementos', SuplementosDia: 'Doses de suplemento', EstoqueSuplementos: 'Registros de estoque', Evolucao: 'Histórico de XP' };
 function abrirRestauracao(b) {
   abrirFolha('Restaurar backup', (c) => {
     c.appendChild(el('p', 'muted pequeno', 'Backup' + (b.criado_em ? ' de ' + b.criado_em.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '') + (b.nome ? ' · ' + b.nome : '') +

@@ -26,4 +26,6 @@ Opcionais: `faixa` (menor e maior alvo aceitos) e `sugerir` (campos a mais no ca
 
 A meta conta no dia do módulo dela: use `metasQueContam(dia, id)` em `progresso` e `linhasMetasPendentes(id)` em `pendentes`. Na tela Tarefas do G•uia aparecem as metas de todos os módulos.
 
+A meta de água é criada sozinha quando a pessoa informa o peso no Perfil e acompanha o peso, menos quando ela escolhe outro valor. Regra e estudos: [fontes.md](fontes.md). Outro módulo pode fazer o mesmo com `perfilMudou()`, em `MODULOS`.
+
 `fonte` fica gravada na meta: não mude depois. `tipo` = `tempo` (minutos), `quantidade` (com `unidade`) ou `feito` (valor 1). O resto (cadastro, tarefas do dia, Início, XP) já funciona.

@@ -134,7 +134,7 @@ function abrirMeta(item, fonte) {
       if (fo.faixa && (r.alvo < fo.faixa[0] || r.alvo > fo.faixa[1])) { avisar('Coloque um alvo entre ' + valorMeta(r, fo.faixa[0]) + ' e ' + valorMeta(r, fo.faixa[1])); alvo.foco.focus(); return; }
       if (!dias.length) { avisar('Escolha pelo menos um dia da semana'); return; }
       if (tipo === 'tempo' && r.alvo > 1440 * (periodo === 'semana' ? dias.length : 1)) { avisar('Esse tempo não cabe nos dias escolhidos'); alvo.foco.focus(); return; }
-      if (salvarSugestao) salvarSugestao();
+      if (salvarSugestao) salvarSugestao(r.alvo);
       salvarMeta({
         id: editar ? item.id : novoId(), titulo: t, modulo: fo.modulo.id, fonte: fo.fonte, tipo, periodo, alvo: r.alvo, unidade,
         dias_semana: dias.length === 7 ? '' : dias.slice().sort().join(','), inicio: editar ? item.inicio : hoje(), fim: '', seguinte: '', registrado_em: new Date().toISOString(),

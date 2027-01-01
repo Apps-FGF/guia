@@ -256,6 +256,20 @@
 
   <!-- ===== Perfil ===== -->
   <div data-secao="perfil" class="escondido">
+    <div class="rotulo">Meus dados</div>
+    <section class="card">
+      <p class="muted pequeno sem-margem" id="pf-vazio">Com o seu peso, o app calcula a meta de água. Cada mudança fica guardada com a data, para você acompanhar a evolução.</p>
+      <ul id="pf-dados"></ul>
+      <button class="primario largo espaco-cima" type="button" id="pf-editar"></button>
+    </section>
+    <div id="pf-hist-box">
+      <div class="rotulo">Histórico</div>
+      <section class="card card-lista"><ul id="pf-historico"></ul><button class="link centro-bloco" type="button" id="pf-mais"></button></section>
+    </div>
+    <div class="rotulo">Configurações</div>
+    <section class="card conta">
+      <button class="link" type="button" id="btn-fontes">Como as metas são calculadas (estudos)</button>
+    </section>
     <div class="rotulo">Conta</div>
     <section class="card conta">
       <div id="conta-email"></div>
@@ -297,6 +311,8 @@
 <script src="nucleo/evolucao.js"></script>
 <script src="nucleo/metas.js"></script>
 <script src="nucleo/metas-tela.js"></script>
+<script src="nucleo/perfil.js"></script>
+<script src="nucleo/fontes.js"></script>
 <script src="nucleo/inicio.js"></script>
 <script src="nucleo/painel.js"></script>
 <script src="modulos/guia.js"></script>
