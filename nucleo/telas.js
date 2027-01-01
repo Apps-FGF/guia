@@ -44,7 +44,7 @@ function atualizarStatus() {
 
 // ---------- Telas e menu ----------
 // o Gênese é neutro (branco); a cor de um app só aparece nas telas dele
-const TELAS_NEUTRAS = ['', 'inicio', 'metas', 'perfil'];
+const TELAS_NEUTRAS = ['', 'inicio', 'painel', 'metas', 'perfil'];
 function corDaTela(nome) {
   document.body.classList.toggle('neutro', TELAS_NEUTRAS.indexOf(nome) >= 0);
   MODULOS.forEach((m) => document.body.classList.toggle('cor-' + m.id, !!SECOES[nome] && SECOES[nome][2] === m.id));
@@ -67,6 +67,7 @@ const MODULOS = [];
 // nome: [título, tela pai (para o botão voltar), módulo]
 const SECOES = {
   inicio: ['Início'],
+  painel: ['Painel'],
   metas: ['Metas'],
   tarefas: ['Tarefas', '', 'guia'],
   lembretes: ['Lembretes', '', 'guia'],
@@ -98,7 +99,6 @@ function irPara(nome) {
   // no celular o menu mostra um grupo por vez: o da casa ou o do módulo aberto ("fora" só vale no celular)
   document.querySelectorAll('[data-menu]').forEach((g) => g.classList.toggle('fora', g.dataset.menu !== (idModulo || 'casa')));
   document.querySelector('.menu-volta').classList.toggle('fora', !idModulo);
-  $('menu-criar').classList.toggle('fora', !!idModulo);
   if (modulo && !pai) $('titulo-secao').innerHTML = modulo.marca;
   else $('titulo-secao').textContent = titulo;
   $('data-hoje').classList.toggle('escondido', secao !== 'inicio');
@@ -127,20 +127,9 @@ function montarMenus() {
       b.innerHTML = '<svg><use href="#i-' + t.icone + '"/></svg>'; b.appendChild(el('span', '', t.nome));
       b.onclick = () => irPara(t.id); g.appendChild(b);
     });
-    $('menu-criar').before(g);
+    $('menu-status').before(g);
   });
 }
-// o + do menu: tudo o que dá para criar, por módulo
-$('menu-criar').onclick = () => abrirFolha('Criar', (c) => {
-  const ul = el('ul'); c.appendChild(ul);
-  const linha = (txt, detalhe, fn) => {
-    const li = el('li', 'item-clica'); const b = el('button', 'criar-item'); b.type = 'button';
-    b.appendChild(el('b', '', txt)); b.appendChild(el('small', '', detalhe)); b.onclick = fn; li.appendChild(b); ul.appendChild(li);
-  };
-  MODULOS.forEach((m) => m.acoes.forEach(([txt, fn]) => linha(txt, m.nome, fn)));
-  if (Object.keys(fontesDeMeta()).length) linha('Meta', 'Acompanhada pelos registros dos módulos', escolherMeta);
-});
-
 // botões (i): mostram/escondem a explicação
 document.querySelectorAll('[data-info]').forEach((b) => {
   b.setAttribute('aria-expanded', 'false');

@@ -42,3 +42,4 @@ Escolhido por Fernando em 31/12/2026. Vale para o Início e para todos os módul
 - Toda tela principal de módulo abre com `anel(partes, total, 'grande', [número, legenda])`, de `nucleo/inicio.js`.
 - Listas direto sobre o fundo, separadas por linhas finas. Cartão (raio 28) só para o que precisa de destaque.
 - O + do topo cria o item da tela; o menu de baixo mostra as telas do módulo e o G volta ao Início.
+- Nas telas da casa (Início, Painel, Metas e Perfil) o menu não tem botão + (desde a 1.7.0).
