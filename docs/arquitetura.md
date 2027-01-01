@@ -23,6 +23,7 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `modulos/ginga.js` | Módulo G/inga: Hidratação e a apresentação do módulo |
 | `modulos/ginga-sono.js` | Sono, no G/inga: noites, nota e meta pela idade |
 | `modulos/gomo.js` | Módulo G)omo: suplementos e estoque. Até a 1.12.0 era a Nutrição do G/inga |
+| `modulos/galera.js` | Módulo G*alera: só a apresentação, com a tela Jogos ainda vazia |
 | `app.js` | Perfil, backup na tela, entrada sem conta, troca de acesso e início |
 | `nucleo/backup.js` | Monta, confere e compara o backup `.json` (sem tela e sem Google) |
 | `styles.css` | Tema escuro da família com o Rubi do G•uia |
@@ -56,6 +57,6 @@ Os arquivos dividem as mesmas variáveis e são carregados na ordem do `index.ht
 1. Adicione a aba em `TABELAS` e em `CHAVES` (coluna nova em aba que já existe vai sempre no fim) (e em `NUMEROS`/`TEXTOS`, se tiver colunas de número). O app cria a aba nas planilhas que já existem na próxima sincronização.
 2. Crie o bloco da tela em `index.html` (`<div data-secao="...">`) . O menu do módulo sai de `telas`, em `MODULOS` (até 4 telas); não mexa no `<nav>`.
 3. Registre a tela em `SECOES` e chame o desenho dela em `desenhar()`.
-4. Apresente o módulo ao Início com `MODULOS.push({...})` (campos no topo de `nucleo/inicio.js`) e crie a classe `cor-<id>` no `styles.css`.
+4. Apresente o módulo ao Início com `MODULOS.push({...})` (campos no topo de `nucleo/inicio.js`) e crie a classe `cor-<id>` no `styles.css`. No `index.html`, crie os ícones `#i-<icone>` (completo) e `#i-so-<id>` (só o símbolo, para o Início).
 5. Declare as metas possíveis do módulo no campo `metas` (veja [metas.md](metas.md)) e o que vale XP (veja [evolucao.md](evolucao.md)).
 6. Documente a aba em [dados.md](dados.md) e a versão no [CHANGELOG](../CHANGELOG.md).

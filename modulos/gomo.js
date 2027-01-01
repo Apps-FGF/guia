@@ -1,4 +1,4 @@
-/* Módulo G)omo: nutrição. Por enquanto só a suplementação e o estoque dela; a dieta entra depois, como mais uma tela.
+/* Módulo G)omo: nutrição. Por enquanto só a suplementação e o estoque dela; a tela Nutrição (dieta) já existe, ainda vazia.
  *
  * Até a 1.12.0 a suplementação ficava no G/inga. Nada do que já estava gravado foi reescrito: as abas são as mesmas,
  * e as metas continuam com a fonte 'ginga.suplemento.<id>'. Quem diz que elas são do Gomo é a fonte (moduloDaMeta).
@@ -248,5 +248,6 @@ MODULOS.push({
     return sups.length ? tomados + ' de ' + plural(sups.length, 'suplemento', 'suplementos') : supsAtivos().length ? 'Nenhum suplemento para hoje' : 'Suplementos e estoque';
   },
   get metas() { return metasDeSuplemento(); },
-  telas: [{ id: 'suplementacao', nome: 'Suplementação', icone: 'suplemento', criar: ['Novo suplemento', () => abrirSuplemento()] }],
+  telas: [{ id: 'suplementacao', nome: 'Suplementação', icone: 'suplemento', criar: ['Novo suplemento', () => abrirSuplemento()] },
+    { id: 'nutricao', nome: 'Nutrição', icone: 'nutricao' }],
 });

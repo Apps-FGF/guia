@@ -4,7 +4,7 @@
 
 O **G•uia** (falado "Guia") é o app de lembretes pessoais da família G./LAB. O símbolo `•` é o marcador de lista: o Guia é o que conduz o dia.
 
-Irmãos: G/inga (corpo: treino, hidratação e sono), G)omo (nutrição: dieta e suplementação), G+iro (finanças) e G_rifo (conhecimento).
+Irmãos: G/inga (corpo: treino, hidratação e sono), G)omo (nutrição: dieta e suplementação), G+iro (finanças), G_rifo (conhecimento) e G*alera (jogos).
 
 ## Princípios
 
@@ -12,14 +12,14 @@ Irmãos: G/inga (corpo: treino, hidratação e sono), G)omo (nutrição: dieta e
 - **Os dados são da pessoa.** Ficam no Google Drive dela ou no próprio aparelho. Não existe servidor nosso.
 - **Funciona sem internet.** Tudo é salvo no aparelho e sobe para o Drive quando der.
 
-## Situação atual (1.14.0)
+## Situação atual (1.15.0)
 
 | Pronto | Ainda não |
 | --- | --- |
 | Início do Gênese: o dia, os últimos 7 dias e as áreas da vida | Missões, hábitos, conquistas e jornadas |
-| Estrutura das metas (aba Metas, tarefas geradas, conferência) | Treino, no G/inga, e dieta, no G)omo |
+| Estrutura das metas (aba Metas, tarefas geradas, conferência) | Conteúdo das telas Treino (G/inga), Nutrição (G)omo) e Jogos (G*alera), que já existem vazias |
 | Perfil com registros por data (fora da tela), IMC com a faixa; apelido na saudação | |
-| G/inga: Hidratação, com metas mínima e recomendada pelo peso, e Sono, com meta pela idade. G)omo: Suplementação, com estoque | G+iro, G_rifo e Galera como módulos |
+| G/inga: Hidratação, com metas mínima e recomendada pelo peso, e Sono, com meta pela idade. G)omo: Suplementação, com estoque | G+iro e G_rifo como módulos |
 | XP, níveis e histórico, na tela Evolução | |
 | Painel: resultados, metas e XP da semana ou de 4 semanas | |
 | Entrar com Google ou sem conta, trocar a forma de acesso | Avisos no horário |
