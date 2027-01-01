@@ -476,6 +476,7 @@ body.neutro { --accent: #ffffff; --accent-2: #ffffff; --no-accent: #0b0b0c; --ac
 .cor-guia { --accent: #ee5a6f; --accent-2: #d6304a; --no-accent: #ffffff; --accent-soft: #2f181d; }
 .cor-ginga { --accent: #2fb573; --accent-2: #2fb573; --no-accent: #0b0b0c; --accent-soft: #17241f; }
 .cor-gomo { --accent: #f28a30; --accent-2: #f28a30; --no-accent: #0b0b0c; --accent-soft: #2c2119; }
+.cor-galera { --accent: #b58af7; --accent-2: #b58af7; --no-accent: #0b0b0c; --accent-soft: #251f2f; }
 
 /* ===== anel de progresso ===== */
 .anel { position: relative; flex: none; }
@@ -525,6 +526,7 @@ button.largo { border-radius: 99px; }
 button.area { width: 100%; min-height: 62px; padding: 9px 0; border-radius: 0; background: none; color: var(--text); text-align: left; font-weight: 400; display: flex; align-items: center; gap: 12px; }
 button.area + button.area { border-top: 1px solid var(--linha); }
 .area .logo { flex: none; width: 44px; height: 29px; }
+#inicio-areas .logo { width: 36px; height: 36px; } /* só o símbolo, sem o G */
 .area .item-txt { flex: 1; }
 .area .item-txt b { font-size: 19px; line-height: 1.2; }
 .area-pct { color: var(--accent); font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }

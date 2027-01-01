@@ -1,5 +1,5 @@
 /* Módulo G/inga: saúde. Aqui, a Hidratação e a apresentação do módulo; o Sono está em modulos/ginga-sono.js.
- * Treino entra depois, como mais uma tela. A suplementação saiu daqui na 1.13.0: é do módulo G)omo (modulos/gomo.js).
+ * Treino já tem a tela, ainda vazia. A suplementação saiu daqui na 1.13.0: é do módulo G)omo (modulos/gomo.js).
  *
  * Os registros são do Gênese (aba Agua). O app G/inga, que continua à parte, não é lido nem alterado.
  * A meta de água é uma meta comum da aba Metas (fonte 'ginga.agua'): aqui só se registra e se mostra.
@@ -146,6 +146,7 @@ MODULOS.push({
     abrir: abrirAgua, sugerir: sugerirPeloPeso,
   }, metaPossivelDeSono()]; },
   telas: [{ id: 'hidratacao', nome: 'Hidratação', icone: 'agua', criar: ['Registrar água', () => abrirAgua(diaTela.hidratacao)] },
-    { id: 'sono', nome: 'Sono', icone: 'sono', criar: ['Registrar a noite', () => abrirSono(diaTela.sono)] }],
+    { id: 'sono', nome: 'Sono', icone: 'sono', criar: ['Registrar a noite', () => abrirSono(diaTela.sono)] },
+    { id: 'treino', nome: 'Treino', icone: 'treino' }],
   perfilMudou() { acertarMetaDeAgua(); acertarMetaDeSono(); },
 });

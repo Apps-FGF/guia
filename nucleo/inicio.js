@@ -10,7 +10,7 @@
  *   metas          -> metas possíveis com os registros do módulo (opcional; veja nucleo/metas.js)
  *   perfilMudou()  -> roda quando os dados do Perfil mudam (opcional)
  *   telas          -> [{ id, nome, icone, criar: [texto, função] }]   menu do módulo (até 4); criar = o + do topo (opcional)
- * A cor do módulo vem da classe "cor-<id>" no styles.css.
+ * A cor do módulo vem da classe "cor-<id>" no styles.css. Na linha do Início vai só o símbolo, sem o G: #i-so-<id>, no index.html.
  *
  * O nível, no canto do topo, vem de desenharSeloNivel (modulos/guia-evolucao.js).
  */
@@ -77,7 +77,7 @@ function desenharAreas() {
   const box = $('inicio-areas'); box.innerHTML = '';
   MODULOS.forEach((m) => {
     const b = el('button', 'area cor-' + m.id); b.type = 'button';
-    b.innerHTML = '<svg class="logo" aria-hidden="true"><use href="#i-' + m.icone + '"/></svg><span class="item-txt"><b>' + m.marca + '</b></span>';
+    b.innerHTML = '<svg class="logo" aria-hidden="true"><use href="#i-so-' + m.id + '"/></svg><span class="item-txt"><b>' + m.marca + '</b></span>';
     b.querySelector('.item-txt').appendChild(el('small', '', m.resumo()));
     b.appendChild(el('span', 'area-pct', porCentoDoDia(diaDoModulo(m, hoje()))));
     b.insertAdjacentHTML('beforeend', '<svg class="ic-seta" aria-hidden="true"><use href="#i-seta"/></svg>');

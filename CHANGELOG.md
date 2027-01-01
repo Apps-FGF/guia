@@ -2,6 +2,16 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.15.0 · 01/01/2027
+
+Ícones mais limpos no Início e lugar para o que vem a seguir.
+
+- **Início:** a linha de cada módulo mostra só o símbolo dele, maior e sem o G.
+- **G/inga:** tela Treino. **G)omo:** tela Nutrição. As duas ainda vazias.
+- **Módulo novo G*alera**, em lilás, com a tela Jogos ainda vazia.
+- O que está vazio não muda a porcentagem do dia nem cria metas.
+- Nada muda na planilha nem nos backups.
+
 ## 1.14.0 · 01/01/2027
 
 Marca nova do Gênese: o **hexágono**.
