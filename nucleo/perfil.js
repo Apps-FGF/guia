@@ -1,7 +1,8 @@
 /* Perfil da pessoa: dados do corpo e do treino, com histórico por data, e a parte de cima da tela Perfil.
  *
  * Cada linha da aba Perfil é uma foto completa dos dados num dia (id = perfil@dia). Salvar de novo no mesmo dia
- * corrige a linha do dia; em outro dia, cria uma nova. Assim a evolução fica registrada.
+ * corrige a linha do dia; em outro dia, cria uma nova. As linhas antigas não aparecem na tela: servem para avaliar a
+ * evolução do peso, das massas e do IMC (imcDe(linha) calcula o de qualquer data; por isso ele não é gravado).
  * Quem usa estes dados pergunta por perfilAtual(), idadeEm(dia) e pesoNoDia(dia). Um módulo que precisa reagir a uma
  * mudança (ex.: refazer uma meta) declara perfilMudou() em MODULOS.
  *
@@ -20,7 +21,7 @@ const CAMPOS_PERFIL = {
   peso_kg: ['Peso', emKg], altura_cm: ['Altura', (v) => textoNumero(v) + ' cm'], tempo_treino: ['Tempo de treino', String], condicionamento: ['Condicionamento', String],
   massa_gorda_kg: ['Massa gorda', emKg], massa_muscular_kg: ['Massa muscular esquelética', emKg],
 };
-// só no histórico: até a 1.9.0 o app pedia a massa magra. É outra medida (inclui água, ossos e órgãos), então não vira massa muscular
+// só nos registros antigos: até a 1.9.0 o app pedia a massa magra. É outra medida (inclui água, ossos e órgãos), então não vira massa muscular
 const CAMPOS_ANTIGOS = { massa_magra_kg: ['Massa magra', emKg] };
 
 // ---------- Consultas ----------
@@ -36,6 +37,21 @@ function pesoNoDia(dia) {
 function idadeEm(dia) {
   const p = perfilAtual(); if (!p || !ehDia(p.nascimento)) return null;
   return Number(dia.slice(0, 4)) - Number(p.nascimento.slice(0, 4)) - (dia.slice(5) < p.nascimento.slice(5) ? 1 : 0);
+}
+// IMC de uma linha do Perfil, com uma casa e sem arredondar para cima, para o número e a faixa sempre combinarem
+function imcDe(p) {
+  const peso = Number(p && p.peso_kg), m = Number(p && p.altura_cm) / 100;
+  return peso > 0 && m > 0 ? Math.floor(10 * peso / (m * m) + 1e-9) / 10 : 0;
+}
+// faixas: [IMC a partir do qual vale, nome, intervalo]. Regra e fontes em nucleo/fontes.js
+const FAIXAS_IMC = [[0, 'Baixo peso', 'menos de 18,5'], [18.5, 'Peso adequado', '18,5 a 24,9'], [25, 'Sobrepeso', '25 a 29,9'],
+  [30, 'Obesidade grau 1', '30 a 34,9'], [35, 'Obesidade grau 2', '35 a 39,9'], [40, 'Obesidade grau 3', '40 ou mais']];
+const FAIXAS_IMC_60 = [[0, 'Baixo peso', 'até 22'], [22.1, 'Peso adequado', '22,1 a 26,9'], [27, 'Sobrepeso', '27 ou mais']];
+// idade null (sem nascimento): vale a tabela dos adultos. Menos de 20 anos: as faixas são outras, por idade e sexo
+function faixaDoImc(imc, idade) {
+  if (!imc || (idade !== null && idade < 20)) return null;
+  const [, nome, intervalo] = (idade >= 60 ? FAIXAS_IMC_60 : FAIXAS_IMC).filter((f) => imc >= f[0]).pop();
+  return { nome, intervalo };
 }
 // como o Início chama a pessoa
 function comoChamar() {
@@ -106,16 +122,11 @@ function medidaEm(k) {
   while (i > 0 && String(ps[i - 1][k]) === String(ps[i][k])) i--;
   return i < ps.length - 1 ? 'medida em ' + dataCompleta(ps[i].dia) : '';
 }
-function mudancas(p, antes) {
-  const campos = Object.assign({}, CAMPOS_PERFIL, CAMPOS_ANTIGOS);
-  return Object.keys(campos).filter((k) => String(p[k] || '') !== String((antes && antes[k]) || '') && (p[k] || !CAMPOS_ANTIGOS[k])).map((k) => {
-    const [nome, mostrarValor] = campos[k]; const v = (x) => (x ? mostrarValor(x) : 'vazio');
-    if (!antes || !antes[k]) return nome + ': ' + v(p[k]);
-    const dif = /_(kg|cm)$/.test(k) && p[k] ? arred(p[k] - antes[k]) : 0;
-    return nome + ': ' + v(antes[k]) + ' para ' + v(p[k]) + (dif ? ' (' + (dif > 0 ? '+' : '−') + textoNumero(Math.abs(dif)) + ')' : '');
-  });
+function linhaImc(p) {
+  const imc = imcDe(p); if (!imc) return linhaPerfil('IMC', '', 'preencha o peso e a altura');
+  const f = faixaDoImc(imc, idadeEm(hoje()));
+  return linhaPerfil('IMC', textoNumero(imc), f ? f.nome + ' (' + f.intervalo + ')' : 'as faixas do app são para 20 anos ou mais');
 }
-let historicoInteiro = false;
 function desenharDadosPerfil() {
   const p = perfilAtual(); const ul = $('pf-dados'); ul.innerHTML = '';
   $('pf-vazio').classList.toggle('escondido', !!p); ul.classList.toggle('escondido', !p);
@@ -125,17 +136,8 @@ function desenharDadosPerfil() {
       const [nome, mostrarValor] = CAMPOS_PERFIL[k]; const v = p[k] ? mostrarValor(p[k]) : '';
       if (k === 'nascimento') { ul.appendChild(linhaPerfil('Idade', v ? idadeEm(hoje()) + ' anos' : '', v && 'nascimento em ' + v)); return; }
       ul.appendChild(linhaPerfil(nome, v, v && /^massa/.test(k) ? medidaEm(k) : ''));
+      if (k === 'altura_cm') ul.appendChild(linhaImc(p));
     });
   }
-  const ps = perfisEmOrdem(); const h = $('pf-historico'); h.innerHTML = ''; $('pf-hist-box').classList.toggle('escondido', !ps.length);
-  ps.map((x, i) => [x, ps[i - 1]]).reverse().slice(0, historicoInteiro ? undefined : 5).forEach(([x, antes]) => {
-    const li = el('li'); const t = el('div', 'item-txt'); t.appendChild(el('span', 'ml', dataCompleta(x.dia)));
-    const l = mudancas(x, antes); (l.length ? l : ['Sem mudanças']).forEach((m) => t.appendChild(el('small', '', m))); li.appendChild(t);
-    const b = el('button', '', '✕'); b.type = 'button'; b.setAttribute('aria-label', 'Apagar o registro de ' + dataCompleta(x.dia));
-    b.onclick = () => { if (!confirm('Apagar os dados registrados em ' + dataCompleta(x.dia) + '?')) return; remover('Perfil', x.id); avisarModulos(); salvou('Registro apagado'); };
-    li.appendChild(b); h.appendChild(li);
-  });
-  $('pf-mais').classList.toggle('escondido', ps.length <= 5); $('pf-mais').textContent = historicoInteiro ? 'Mostrar menos' : 'Ver tudo (' + ps.length + ')';
 }
 $('pf-editar').onclick = abrirPerfil;
-$('pf-mais').onclick = () => { historicoInteiro = !historicoInteiro; desenharDadosPerfil(); };
