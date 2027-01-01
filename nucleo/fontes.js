@@ -1,6 +1,6 @@
-/* Como as metas são calculadas, com os estudos. Abre no Perfil, em Configurações.
+/* Regras do app (metas e IMC), com os estudos. Abre no Perfil, em Configurações.
  * O mesmo conteúdo, para quem lê o repositório, está em docs/fontes.md: mude os dois juntos.
- * Meta nova com regra entra como mais um bloco aqui. Só cite o que foi conferido na fonte.
+ * Regra nova entra como mais um bloco aqui. Só cite o que foi conferido na fonte.
  */
 'use strict';
 
@@ -42,10 +42,29 @@ const FONTES_METAS = [{
     ['Watson e colegas (AASM e Sleep Research Society). Recommended amount of sleep for a healthy adult. Sleep, 2015; 38(6):843-844.', 'Adultos devem dormir 7 horas ou mais por noite, com regularidade. Mais de 9 horas pode ser adequado para jovens, para quem recupera sono atrasado e para quem está doente.', 'https://doi.org/10.5665/sleep.4716'],
     ['Carney e colegas. The Consensus Sleep Diary. Sleep, 2012; 35(2):287-302.', 'Padroniza o diário de sono: horários, vezes em que a pessoa acordou e qualidade da noite.', 'https://doi.org/10.5665/sleep.1642'],
   ],
+}, {
+  titulo: 'IMC',
+  regras: [
+    'IMC = peso (kg) ÷ altura (m) ÷ altura (m). Ex.: 80 kg e 1,75 m dão 26,1.',
+    'De 20 a 59 anos: menos de 18,5, baixo peso; 18,5 a 24,9, peso adequado; 25 a 29,9, sobrepeso; 30 a 34,9, obesidade grau 1; 35 a 39,9, grau 2; 40 ou mais, grau 3.',
+    'A partir de 60 anos: até 22, baixo peso; entre 22 e 27, peso adequado; 27 ou mais, sobrepeso.',
+    'Antes dos 20 anos o app mostra só o número, porque as faixas dependem da idade e do sexo.',
+    'Sem a data de nascimento, vale a tabela de 20 a 59 anos.',
+  ],
+  explicacao: [
+    'As faixas dos adultos são as da Organização Mundial da Saúde, com os três graus de obesidade usados pelo Ministério da Saúde. As de 60 anos ou mais são do Ministério da Saúde.',
+    'O IMC serve para triagem e não é diagnóstico. Ele não separa gordura de músculo: quem tem muita massa muscular pode aparecer em sobrepeso. Por isso, olhe também a massa gorda e a massa muscular.',
+  ],
+  estudos: [
+    ['Organização Mundial da Saúde. Obesity and overweight.', 'Define o IMC e os limites de 25 para sobrepeso e 30 para obesidade em adultos.', 'https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight'],
+    ['Organização Mundial da Saúde. Nutrition Landscape Information System.', 'Abaixo de 18,5 é baixo peso e de 18,5 a 24,9 é peso normal.', 'https://apps.who.int/nutrition/landscape/help.aspx?helpid=392&menu=0'],
+    ['Ministério da Saúde. Cadernos de Atenção Básica nº 38: obesidade, 2014.', 'Traz os graus 1, 2 e 3 de obesidade para adultos e os limites de 22 e 27 para 60 anos ou mais.', 'https://goias.gov.br/saude/wp-content/uploads/sites/34/2012/12/caderno_38-533.pdf'],
+    ['National Academies (EUA). Measures of Body Composition, Body Fat Distribution, and Obesity, 2024.', 'O IMC não mede a gordura diretamente nem distingue gordura de massa magra.', 'https://www.nationalacademies.org/read/27461/chapter/4'],
+  ],
 }];
 
 function abrirFontes() {
-  abrirFolha('Como as metas são calculadas', (c) => {
+  abrirFolha('Regras e estudos', (c) => {
     const box = el('div', 'ajuda fontes'); c.appendChild(box);
     const lista = (itens) => { const ul = el('ul'); itens.forEach((t) => ul.appendChild(el('li', '', t))); box.appendChild(ul); };
     FONTES_METAS.forEach((m) => {

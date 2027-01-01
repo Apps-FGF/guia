@@ -2,6 +2,13 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.12.0 · 01/01/2027
+
+- **IMC no Perfil**, com a faixa (ex.: sobrepeso). A partir de 60 anos valem os limites do Ministério da Saúde para essa idade.
+- **Perfil sem a lista de alterações.** Os registros continuam guardados com a data, para avaliar a evolução do peso, da massa gorda, da massa muscular e do IMC.
+- **Regras e estudos** (Perfil › Configurações, antes "Como as metas são calculadas"): entram a conta e a classificação do IMC.
+- Nada muda na planilha nem nos backups.
+
 ## 1.11.0 · 01/01/2027
 
 O Sono entra no G/inga, entre a Hidratação e a Nutrição.

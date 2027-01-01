@@ -1,4 +1,4 @@
-# Como as metas são calculadas
+# Regras e estudos usados pelo app
 
 O mesmo conteúdo aparece no app, em Perfil › Configurações (`nucleo/fontes.js`). Mude os dois juntos. Fontes conferidas em 01/01/2027.
 
@@ -31,5 +31,29 @@ As faixas são da National Sleep Foundation. Usar o começo da faixa como meta �
 | [Hirshkowitz e colegas (National Sleep Foundation). Sleep Health, 2015; 1(1):40-43](https://doi.org/10.1016/j.sleh.2014.12.010) | 7 a 9 horas para adultos, 7 a 8 para idosos, 8 a 10 para adolescentes, 9 a 11 para crianças em idade escolar |
 | [Watson e colegas (AASM e Sleep Research Society). Sleep, 2015; 38(6):843-844](https://doi.org/10.5665/sleep.4716) | Adultos: 7 horas ou mais por noite, com regularidade; mais de 9 pode ser adequado para jovens, sono atrasado ou doença |
 | [Carney e colegas. Sleep, 2012; 35(2):287-302](https://doi.org/10.5665/sleep.1642) | Diário de Sono de Consenso: horários, vezes em que acordou e qualidade da noite |
+
+## IMC
+
+- **Conta:** peso (kg) ÷ altura (m)². O app mostra uma casa, sem arredondar para cima, para o número e a faixa combinarem.
+- Não é gravado: sai do peso e da altura de cada linha da aba `Perfil`, então dá para calcular o de qualquer data.
+- Antes dos 20 anos o app mostra só o número. Sem data de nascimento, vale a tabela de 20 a 59 anos.
+
+| Faixa | 20 a 59 anos | 60 anos ou mais |
+| --- | --- | --- |
+| Baixo peso | menos de 18,5 | até 22 |
+| Peso adequado | 18,5 a 24,9 | entre 22 e 27 |
+| Sobrepeso | 25 a 29,9 | 27 ou mais |
+| Obesidade grau 1 | 30 a 34,9 | |
+| Obesidade grau 2 | 35 a 39,9 | |
+| Obesidade grau 3 | 40 ou mais | |
+
+O IMC é triagem, não diagnóstico, e não separa gordura de músculo.
+
+| Fonte | O que diz |
+| --- | --- |
+| [OMS. Obesity and overweight](https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight) | Definição do IMC; sobrepeso a partir de 25 e obesidade a partir de 30 |
+| [OMS. Nutrition Landscape Information System](https://apps.who.int/nutrition/landscape/help.aspx?helpid=392&menu=0) | Baixo peso abaixo de 18,5; normal de 18,5 a 24,9 |
+| [Ministério da Saúde. Cadernos de Atenção Básica nº 38, 2014](https://goias.gov.br/saude/wp-content/uploads/sites/34/2012/12/caderno_38-533.pdf) | Graus 1, 2 e 3 de obesidade em adultos; limites de 22 e 27 para 60 anos ou mais |
+| [National Academies (EUA), 2024](https://www.nationalacademies.org/read/27461/chapter/4) | O IMC não mede a gordura diretamente nem distingue gordura de massa magra |
 
 Valores para adultos saudáveis. Gravidez, amamentação e doenças do coração ou dos rins pedem orientação médica.
