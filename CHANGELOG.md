@@ -2,6 +2,16 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.10.0 · 01/01/2027
+
+Início mais limpo e massa muscular no Perfil.
+
+- **Anel do Início:** o que está pela metade já aparece, na cor do módulo. Antes, a água só entrava no anel com a meta do dia cumprida. A porcentagem e os últimos 7 dias seguem a mesma conta.
+- **Últimos 7 dias** logo abaixo do anel grande, no Início, na Hidratação e na Nutrição.
+- **Início** sem a lista do que falta fazer: ficam os gráficos, os avisos de estoque e a linha de cada app. As tarefas continuam dentro de cada app.
+- **Perfil:** massa muscular esquelética no lugar da massa magra. É um valor digitado, sem conta pela diferença do peso. A massa magra já registrada continua no histórico.
+- Coluna nova na aba `Perfil` da planilha: `massa_muscular_kg`, no fim.
+
 ## 1.9.0 · 01/01/2027
 
 Suplementação com estoque, na tela nova Nutrição do G/inga.

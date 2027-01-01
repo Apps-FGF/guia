@@ -18,8 +18,10 @@ const dataCompleta = (dia) => String(dia).split('-').reverse().join('/');
 const CAMPOS_PERFIL = {
   nome: ['Nome', String], apelido: ['Apelido', String], sexo: ['Sexo', String], nascimento: ['Nascimento', dataCompleta],
   peso_kg: ['Peso', emKg], altura_cm: ['Altura', (v) => textoNumero(v) + ' cm'], tempo_treino: ['Tempo de treino', String], condicionamento: ['Condicionamento', String],
-  massa_gorda_kg: ['Massa gorda', emKg], massa_magra_kg: ['Massa magra', emKg],
+  massa_gorda_kg: ['Massa gorda', emKg], massa_muscular_kg: ['Massa muscular esquelética', emKg],
 };
+// só no histórico: até a 1.9.0 o app pedia a massa magra. É outra medida (inclui água, ossos e órgãos), então não vira massa muscular
+const CAMPOS_ANTIGOS = { massa_magra_kg: ['Massa magra', emKg] };
 
 // ---------- Consultas ----------
 const perfisEmOrdem = () => estado.perfil.slice().sort((a, b) => (a.dia < b.dia ? -1 : 1));
@@ -62,16 +64,10 @@ function abrirPerfil() {
     d = duas();
     i.tempo_treino = campo(d, 'Tempo de treino', 'select', lista(TEMPOS_TREINO), ini('tempo_treino'));
     i.condicionamento = campo(d, 'Condicionamento', 'select', lista(CONDICIONAMENTOS), ini('condicionamento'));
-    d = duas();
-    i.massa_gorda_kg = campo(d, 'Massa gorda (kg)', 'input', dec('opcional'), numero(ini('massa_gorda_kg')));
-    i.massa_magra_kg = campo(d, 'Massa magra (kg)', 'input', dec('opcional'), numero(ini('massa_magra_kg')));
-    f.appendChild(el('p', 'muted pequeno dica-campo', 'Preencha uma das massas e o app calcula a outra pelo peso. Se a sua avaliação trouxe as duas, digite as duas.'));
-    // a outra massa = peso menos a digitada, enquanto a pessoa não digitar as duas
-    const tocada = {};
-    const completar = (de, para) => { if (tocada[para]) return; const r = arred(lerNumero(i.peso_kg.value) - lerNumero(i[de].value)); i[para].value = lerNumero(i[de].value) && r > 0 ? numero(r) : ''; };
-    const refazer = () => { if (tocada.massa_gorda_kg) completar('massa_gorda_kg', 'massa_magra_kg'); else if (tocada.massa_magra_kg) completar('massa_magra_kg', 'massa_gorda_kg'); };
-    ['massa_gorda_kg', 'massa_magra_kg'].forEach((k) => { i[k].oninput = () => { tocada[k] = true; refazer(); }; });
-    i.peso_kg.oninput = refazer;
+    i.massa_gorda_kg = campo(f, 'Massa gorda (kg)', 'input', dec('opcional'), numero(ini('massa_gorda_kg')));
+    i.massa_muscular_kg = campo(f, 'Massa muscular esquelética (kg)', 'input', dec('opcional'), numero(ini('massa_muscular_kg')));
+    f.appendChild(el('p', 'muted pequeno dica-campo', 'Copie as massas da sua avaliação física ou bioimpedância. O app não calcula uma pela outra.'));
+    const massas = ['massa_gorda_kg', 'massa_muscular_kg'];
     const ok = el('button', 'primario largo', 'Salvar'); ok.type = 'submit'; f.appendChild(ok);
     f.onsubmit = (ev) => {
       ev.preventDefault(); const n = {};
@@ -82,15 +78,17 @@ function abrirPerfil() {
       if (n.nascimento && (n.nascimento > hoje() || n.nascimento < somaDias(hoje(), -366 * 120))) return recusar('nascimento', 'Confira a data de nascimento');
       if (n.peso_kg && (n.peso_kg < PESO_ACEITO[0] || n.peso_kg > PESO_ACEITO[1])) return recusar('peso_kg', 'Coloque o peso em quilos, entre 20 e 300');
       if (n.altura_cm && (n.altura_cm < 80 || n.altura_cm > 250)) return recusar('altura_cm', 'Coloque a altura em centímetros (ex.: 175)');
-      if ((tocada.massa_gorda_kg || tocada.massa_magra_kg) && (n.massa_gorda_kg || n.massa_magra_kg)) {
-        if (!n.peso_kg) return recusar('peso_kg', 'Coloque também o peso');
-        const k = ['massa_gorda_kg', 'massa_magra_kg'].find((x) => n[x] >= n.peso_kg); if (k) return recusar(k, 'A massa precisa ser menor que o peso');
-        if (n.massa_gorda_kg && n.massa_magra_kg && Math.abs(n.massa_gorda_kg + n.massa_magra_kg - n.peso_kg) > 1) return recusar('massa_gorda_kg', 'As duas massas somadas precisam dar o peso');
+      // só confere as massas quando uma delas muda: depois de atualizar apenas o peso, elas continuam sendo as da última avaliação
+      if (n.peso_kg && massas.some((k) => String(n[k]) !== String(ini(k)))) {
+        const k = massas.find((x) => n[x] >= n.peso_kg); if (k) return recusar(k, 'A massa precisa ser menor que o peso');
+        if (Number(n.massa_gorda_kg) + Number(n.massa_muscular_kg) > n.peso_kg) return recusar('massa_muscular_kg', 'As duas massas somadas não podem passar do peso');
       }
       if (!Object.keys(n).some((k) => n[k])) return recusar('nome', 'Preencha pelo menos um campo');
       if (Object.keys(n).every((k) => String(n[k]) === String(ini(k)))) { fecharFolha(); avisar('Nada mudou'); return undefined; }
-      const dia = hoje(); const item = Object.assign({ id: 'perfil@' + dia, dia }, n, { registrado_em: new Date().toISOString() });
-      if (estado.perfil.some((x) => x.id === item.id)) substituirVarios('Perfil', [item]); else registrar('Perfil', item);
+      const dia = hoje(); const doDia = estado.perfil.find((x) => x.id === 'perfil@' + dia);
+      const antigos = {}; Object.keys(CAMPOS_ANTIGOS).forEach((k) => { antigos[k] = (doDia && doDia[k]) || ''; }); // corrigir o dia não apaga a massa magra dele
+      const item = Object.assign({ id: 'perfil@' + dia, dia }, n, antigos, { registrado_em: new Date().toISOString() });
+      if (doDia) substituirVarios('Perfil', [item]); else registrar('Perfil', item);
       avisarModulos(); fecharFolha(); salvou('Perfil salvo'); return undefined;
     };
     c.appendChild(f);
@@ -109,8 +107,9 @@ function medidaEm(k) {
   return i < ps.length - 1 ? 'medida em ' + dataCompleta(ps[i].dia) : '';
 }
 function mudancas(p, antes) {
-  return Object.keys(CAMPOS_PERFIL).filter((k) => String(p[k] || '') !== String((antes && antes[k]) || '')).map((k) => {
-    const [nome, mostrarValor] = CAMPOS_PERFIL[k]; const v = (x) => (x ? mostrarValor(x) : 'vazio');
+  const campos = Object.assign({}, CAMPOS_PERFIL, CAMPOS_ANTIGOS);
+  return Object.keys(campos).filter((k) => String(p[k] || '') !== String((antes && antes[k]) || '') && (p[k] || !CAMPOS_ANTIGOS[k])).map((k) => {
+    const [nome, mostrarValor] = campos[k]; const v = (x) => (x ? mostrarValor(x) : 'vazio');
     if (!antes || !antes[k]) return nome + ': ' + v(p[k]);
     const dif = /_(kg|cm)$/.test(k) && p[k] ? arred(p[k] - antes[k]) : 0;
     return nome + ': ' + v(antes[k]) + ' para ' + v(p[k]) + (dif ? ' (' + (dif > 0 ? '+' : '−') + textoNumero(Math.abs(dif)) + ')' : '');

@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.9.0';
+const VERSAO = '1.10.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -32,7 +32,8 @@ const TABELAS = {
   // água bebida (modulos/ginga.js): uma linha por registro; o dia soma todas. Desde 1.6.0
   Agua: ['id', 'dia', 'quantidade_ml', 'registrado_em'],
   // dados da pessoa (nucleo/perfil.js): uma foto completa por dia em que algo mudou; id = perfil@dia. Desde 1.8.0
-  Perfil: ['id', 'dia', 'nome', 'apelido', 'sexo', 'nascimento', 'peso_kg', 'altura_cm', 'tempo_treino', 'condicionamento', 'massa_gorda_kg', 'massa_magra_kg', 'registrado_em'],
+  // massa_magra_kg não é mais pedida desde a 1.10.0: fica só com o que já foi registrado
+  Perfil: ['id', 'dia', 'nome', 'apelido', 'sexo', 'nascimento', 'peso_kg', 'altura_cm', 'tempo_treino', 'condicionamento', 'massa_gorda_kg', 'massa_magra_kg', 'registrado_em', 'massa_muscular_kg'],
   // suplementos (modulos/ginga-nutricao.js): dose = quanto por dia, na unidade; os dias e a tarefa ficam na meta dele. Desde 1.9.0
   Suplementos: ['id', 'nome', 'dose', 'unidade', 'avisar_dias', 'registrado_em'],
   // suplemento tomado num dia. id = suplemento_id@dia; quantidade = a dose naquele dia
@@ -46,7 +47,7 @@ const TABELAS = {
 };
 // nome da lista no aparelho para cada aba
 const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Metas: 'metas', Agua: 'agua', Perfil: 'perfil', Suplementos: 'suplementos', SuplementosDia: 'suplementosDia', EstoqueSuplementos: 'estoqueSup', Evolucao: 'evolucao', Preferencias: 'prefs' };
-const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'], Metas: ['alvo'], Agua: ['quantidade_ml'], Perfil: ['peso_kg', 'altura_cm', 'massa_gorda_kg', 'massa_magra_kg'], Suplementos: ['dose', 'avisar_dias'], SuplementosDia: ['quantidade'], EstoqueSuplementos: ['quantidade'] }; // colunas que são número
+const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'], Metas: ['alvo'], Agua: ['quantidade_ml'], Perfil: ['peso_kg', 'altura_cm', 'massa_gorda_kg', 'massa_magra_kg', 'massa_muscular_kg'], Suplementos: ['dose', 'avisar_dias'], SuplementosDia: ['quantidade'], EstoqueSuplementos: ['quantidade'] }; // colunas que são número
 const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Agua: ['dia'], Perfil: ['dia', 'nome', 'apelido', 'nascimento'], Suplementos: ['nome'], SuplementosDia: ['dia'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim'] }; // continuam texto
 
 const cfg = window.GUIA_CONFIG || {};

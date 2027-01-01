@@ -4,8 +4,7 @@
  *   id, nome, marca (HTML do nome), icone, area, tela (primeira tela do módulo)
  *   progresso(dia) -> { feitos, total }   o que foi planejado e feito num dia
  *                                         inclui as metas do próprio módulo: metasQueContam(dia, id)
- *   parte()        -> 0 a 1               quanto do dia de hoje já foi, se der para medir melhor que feitos/total (opcional)
- *   pendentes()    -> [li, ...]           o que falta hoje, do mais importante para o menos
+ *   parte(dia)     -> 0 a 1 ou null       quanto do dia já foi, contando o que está pela metade (opcional; sem ele, vale feitos/total)
  *   avisos()       -> [{ texto, acao: [texto, função] }]   o que pede atenção, no alto do Início (opcional)
  *   resumo()       -> texto curto para a linha do módulo
  *   metas          -> metas possíveis com os registros do módulo (opcional; veja nucleo/metas.js)
@@ -16,8 +15,6 @@
  * O nível, no canto do topo, vem de desenharSeloNivel (modulos/guia-evolucao.js).
  */
 'use strict';
-
-const MAX_NO_INICIO = 3; // quantos itens pendentes o Início mostra
 
 function saudacao() {
   const h = new Date().getHours(); const n = comoChamar(); // nucleo/perfil.js
@@ -40,32 +37,20 @@ function anel(partes, total, cls, centro) {
   return box;
 }
 const porCento = (p) => (p.total ? Math.floor(100 * p.feitos / p.total) + '%' : '');
-const porCentoDoModulo = (m) => { const p = m.parte ? m.parte() : null; return p === null ? porCento(m.progresso(hoje())) : Math.floor(100 * p) + '%'; };
-const somaDosModulos = (dia) => MODULOS.map((m) => m.progresso(dia)).reduce((a, p) => ({ feitos: a.feitos + p.feitos, total: a.total + p.total }), { feitos: 0, total: 0 });
+// o dia de um módulo no Início: { feitos, total, valor }. valor = feitos mais a parte do que está pela metade (meia meta de água = 0,5)
+function diaDoModulo(m, dia) {
+  const p = m.progresso(dia); const parte = m.parte ? m.parte(dia) : null;
+  return { feitos: p.feitos, total: p.total, valor: parte === null ? p.feitos : parte * p.total };
+}
+const porCentoDoDia = (d) => (d.total ? Math.floor(100 * d.valor / d.total + 1e-6) + '%' : '');
+const somaDosModulos = (dia) => MODULOS.map((m) => diaDoModulo(m, dia)).reduce((a, p) => ({ feitos: a.feitos + p.feitos, total: a.total + p.total, valor: a.valor + p.valor }), { feitos: 0, total: 0, valor: 0 });
 
 function desenharDia() {
-  const partes = MODULOS.map((m) => ({ id: m.id, valor: m.progresso(hoje()).feitos }));
+  const partes = MODULOS.map((m) => ({ id: m.id, valor: diaDoModulo(m, hoje()).valor }));
   const s = somaDosModulos(hoje());
   const topo = $('inicio-anel'); topo.innerHTML = '';
   topo.appendChild(anel(partes, s.total, 'enorme', !s.total ? ['Livre', 'nada marcado para hoje']
-    : [porCento(s), s.feitos === s.total ? 'tudo feito por hoje' : s.feitos + ' de ' + s.total + ' no seu dia']));
-
-  // o que vem agora
-  const box = $('inicio-dia'); box.innerHTML = '';
-  const listas = MODULOS.map((m) => ({ m, itens: m.pendentes() })).filter((x) => x.itens.length);
-  const pendentes = listas.reduce((t, x) => t + x.itens.length, 0);
-  box.classList.toggle('escondido', !pendentes);
-  let vagas = MAX_NO_INICIO, resto = null; // resto = primeiro módulo com itens que não couberam
-  listas.forEach(({ m, itens }) => {
-    if (itens.length > vagas && !resto) resto = m;
-    if (vagas <= 0) return;
-    const ul = el('ul', 'cor-' + m.id); itens.slice(0, vagas).forEach((li) => ul.appendChild(li)); vagas -= itens.length;
-    box.appendChild(ul);
-  });
-  if (pendentes > MAX_NO_INICIO) {
-    const b = el('button', 'link ver-mais', 'Ver mais ' + (pendentes - MAX_NO_INICIO)); b.type = 'button';
-    b.onclick = () => irPara(resto.tela); box.appendChild(b);
-  }
+    : [porCentoDoDia(s), s.feitos === s.total ? 'tudo feito por hoje' : s.feitos + ' de ' + s.total + (s.feitos === 1 ? ' feito' : ' feitos')]));
 }
 
 // um dia da semana com o anel pequeno; tag = div ou button
@@ -82,7 +67,7 @@ function desenharSemana() {
   const box = $('inicio-semana'); box.innerHTML = '';
   for (let i = 6; i >= 0; i--) {
     const dia = somaDias(hoje(), -i); const s = somaDosModulos(dia);
-    const col = colunaDia('div', dia, s.feitos, s.total, s.total ? s.feitos + ' de ' + s.total : 'nada planejado'); col.setAttribute('role', 'img');
+    const col = colunaDia('div', dia, s.valor, s.total, s.total ? s.feitos + ' de ' + s.total : 'nada planejado'); col.setAttribute('role', 'img');
     box.appendChild(col);
   }
 }
@@ -94,7 +79,7 @@ function desenharAreas() {
     const b = el('button', 'area cor-' + m.id); b.type = 'button';
     b.innerHTML = '<svg class="logo" aria-hidden="true"><use href="#i-' + m.icone + '"/></svg><span class="item-txt"><b>' + m.marca + '</b></span>';
     b.querySelector('.item-txt').appendChild(el('small', '', m.resumo()));
-    b.appendChild(el('span', 'area-pct', porCentoDoModulo(m)));
+    b.appendChild(el('span', 'area-pct', porCentoDoDia(diaDoModulo(m, hoje()))));
     b.insertAdjacentHTML('beforeend', '<svg class="ic-seta" aria-hidden="true"><use href="#i-seta"/></svg>');
     b.onclick = () => irPara(m.tela); box.appendChild(b);
   });
@@ -110,5 +95,5 @@ function desenharAvisos(box, avisos) {
 function desenharInicio() {
   $('titulo-secao').textContent = saudacao();
   desenharAvisos($('inicio-avisos'), MODULOS.flatMap((m) => (m.avisos ? m.avisos() : [])));
-  desenharSeloNivel(); desenharDia(); desenharAreas(); desenharSemana();
+  desenharSeloNivel(); desenharDia(); desenharSemana(); desenharAreas();
 }

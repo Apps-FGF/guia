@@ -1,6 +1,6 @@
 /* Painel: os resultados da pessoa ao longo do tempo. Só lê e mostra: nada é criado nem gravado aqui.
  *
- *   Início   = o que fazer hoje
+ *   Início   = quanto do dia já foi
  *   Painel   = como está indo: o que foi feito, as metas e o XP, nesta semana ou nas últimas 4
  *   Metas    = criar, mudar e registrar cada meta
  *   Evolução = de onde veio cada XP, os níveis e as regras
