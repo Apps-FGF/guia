@@ -80,14 +80,48 @@ const faixa = (aba, resto) => encodeURIComponent("'" + aba + "'" + (resto || '')
 
 let planilha = guardar.ler('guia-planilha', null); // { id, abas: {nome: sheetId} }
 
+// a planilha mais antiga com esse nome, ou null
+async function achaPlanilha(nome) {
+  const q = "name='" + nome + "' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
+  const r = await google(DRIVE + '?q=' + encodeURIComponent(q) + '&fields=files(id)&orderBy=createdTime&pageSize=1');
+  return r.files && r.files.length ? r.files[0].id : null;
+}
+
+/* A planilha se chamava "Guia - dados" até a 1.17.0. Ela é renomeada no lugar: o id, as abas e as linhas continuam os mesmos,
+ * e quem já está conectado, mesmo numa versão anterior, segue usando a mesma planilha, porque o app guarda o id dela.
+ * Só um caso cria outra: entrar no Google, pela primeira vez, num aparelho que ainda abriu a versão anterior.
+ * Quando esse aparelho atualiza, o que ele gravou passa para a planilha certa (a que já tem o nome novo). */
+async function acertarNomeDaPlanilha() {
+  if (planilha.nome !== NOME_PLANILHA_ANTIGO) return; // já trocado, ou a pessoa escolheu outro nome
+  const certa = await achaPlanilha(NOME_PLANILHA);
+  if (certa && certa !== planilha.id) { await passarParaPlanilha(certa); return; }
+  try {
+    await google(DRIVE + '/' + planilha.id + '?fields=id', { method: 'PATCH', body: { name: NOME_PLANILHA } });
+    planilha.nome = NOME_PLANILHA; guardar.gravar('guia-planilha', planilha);
+  } catch (e) { if (e.status === 401) throw e; console.error(e); } // é só o nome: sincroniza assim mesmo e tenta na próxima
+}
+// leva os dados da planilha em uso para outra. A de origem não é mudada nem apagada.
+async function passarParaPlanilha(id) {
+  const origem = planilha;
+  await enviarFila(); await baixarTudo();
+  const dados = JSON.parse(JSON.stringify(estado));
+  try {
+    await carregaAbas(id);
+    guardar.gravar('guia-planilha', origem); // se o app fechar no meio, recomeça da origem
+    await baixarTudo();
+    juntarDados(dados); // entra na fila e sobe em seguida
+    guardar.gravar('guia-planilha', planilha);
+  } catch (e) { planilha = origem; guardar.gravar('guia-planilha', origem); throw e; }
+}
+
 async function achaOuCriaPlanilha() {
   if (planilha && planilha.id) {
-    try { await carregaAbas(planilha.id); return; }
+    try { await carregaAbas(planilha.id); }
     catch (e) { if (e.status !== 404 && e.status !== 403) throw e; planilha = null; }
+    if (planilha) { await acertarNomeDaPlanilha(); return; }
   }
-  const q = "name='" + NOME_PLANILHA + "' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
-  const r = await google(DRIVE + '?q=' + encodeURIComponent(q) + '&fields=files(id)&orderBy=createdTime&pageSize=1');
-  if (r.files && r.files.length) { await carregaAbas(r.files[0].id); return; }
+  const achada = await achaPlanilha(NOME_PLANILHA) || await achaPlanilha(NOME_PLANILHA_ANTIGO);
+  if (achada) { await carregaAbas(achada); await acertarNomeDaPlanilha(); return; }
 
   const nova = await google(SHEETS, { method: 'POST', body: {
     properties: { title: NOME_PLANILHA, locale: 'pt_BR' },
@@ -188,6 +222,21 @@ async function enviarFila() {
     estado.fila = estado.fila.filter((x) => lote.indexOf(x) < 0);
     salvarEstado();
   }
+}
+
+// junta por id a uma cópia dos dados: o que só existe nela entra; no que existe nos dois, fica a versão mais recente
+function juntarDados(dados) {
+  emLoteDe(() => Object.keys(TABELAS).forEach((t) => {
+    const atuais = {}; listaDe(t).forEach((x) => { atuais[x.id] = x; });
+    const trocar = [];
+    (dados[CHAVES[t]] || []).forEach((x) => {
+      if (!x || !x.id) return;
+      const y = atuais[x.id];
+      if (!y) registrar(t, x);
+      else if (String(x.registrado_em || '') > String(y.registrado_em || '')) trocar.push(x);
+    });
+    if (trocar.length) substituirVarios(t, trocar);
+  }));
 }
 
 async function baixarTudo() {

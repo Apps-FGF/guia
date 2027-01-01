@@ -1,6 +1,6 @@
 # Repositório (G_rifo)
 
-O app G_rifo (0.5.0) dentro do Gênese. O app separado continua existindo e nunca é alterado daqui.
+O app G_rifo (0.5.0) dentro do Gênese. O app separado será descontinuado.
 
 ## Telas
 
@@ -20,10 +20,11 @@ O app G_rifo (0.5.0) dentro do Gênese. O app separado continua existindo e nunc
 
 `grifo.grifos`, "Relacionar grifos", por dia, semana ou mês. Cada grifo conta no dia de `criado_em`; editar não conta.
 
-## Trazer do app G_rifo
+## Importar grifos de um backup
 
-- **Com Google:** lê a planilha "Grifo - dados" do mesmo Drive. Funciona porque os dois apps usam o mesmo ID de cliente do Google. Só leitura: nada é gravado nela.
-- **Sem conta:** usa o backup `.json` do app G_rifo.
-- Os ids são os mesmos, então dá para trazer quantas vezes quiser sem repetir. No que existe nos dois, vale a versão alterada por último.
-- O que já tinha vindo e foi apagado aqui só volta se a pessoa marcar a opção.
-- Não é sincronização: grifo criado no Gênese não vai para o app G_rifo, e o que mudar lá só chega quando a pessoa toca em trazer.
+Fica no Perfil, em Backup (até a 1.17.0 era "Trazer do app G_rifo", no Repositório, que também lia a planilha daquele app).
+
+- Aceita o backup `.json` do app G_rifo e o do próprio Gênese. Do segundo, usa só grifos, fontes, coleções e pastas.
+- É diferente de "Restaurar backup", que troca todos os dados do app pelos do arquivo.
+- Os ids são os mesmos, então dá para importar quantas vezes quiser sem repetir. No que existe nos dois, vale a versão alterada por último.
+- O que é mais antigo que a última importação e não está aqui pode ter sido apagado: só entra se a pessoa marcar a opção.

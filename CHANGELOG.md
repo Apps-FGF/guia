@@ -2,6 +2,13 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.18.0 · 01/01/2027
+
+- **Planilha com o nome novo:** "Guia - dados" passa a se chamar **"Gênese - Dados"** no Google Drive. É a mesma planilha, só renomeada, na primeira sincronização.
+- **Arquivos salvos no aparelho** também: `Gênese - Dados - backup (data).json` e `Gênese - Dados (data).csv`. Os backups antigos continuam servindo.
+- **Importar grifos de um backup**, no Perfil: junta os grifos de um backup do Gênese ou do app G_rifo aos que já existem. Sai o "Trazer do app G_rifo" do Repositório.
+- **Perfil:** o backup tem um cartão próprio, com a diferença entre restaurar e importar.
+
 ## 1.17.0 · 01/01/2027
 
 **Repositório**, no G_rifo: o que o app G_rifo faz, agora dentro do Gênese.
