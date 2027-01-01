@@ -21,6 +21,7 @@ const evolucao = (function () {
   const REGRAS = {
     'tarefa.concluida': { xp: { prioritaria: 20, comum: 10 }, teto: true },
     'lembrete.concluido': { xp: 5, teto: true },
+    'treino.planejado': { xp: 10, teto: true },
     'meta.dia': { xp: 10, teto: true },
     'meta.semana': { xp: 50 },
     'meta.mes': { xp: 200 },

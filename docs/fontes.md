@@ -5,7 +5,16 @@ O mesmo conteúdo aparece no app, em Perfil › Configurações (`nucleo/fontes.
 ## Água
 
 - **Mínima:** peso × 30 ml por dia.
-- **Recomendada:** peso × 35 ml por dia, mais um adicional nos dias de treino. O adicional ainda não entra na conta: depende do registro de treinos.
+- **Recomendada:** peso × 35 ml por dia, mais um adicional nos dias de treino. O adicional (tabela do app, a mesma do G/inga, sem estudo por trás) sai dos minutos do dia:
+
+  | Minutos no dia | Só força, yoga ou alongamento | Com algum cárdio |
+  | --- | --- | --- |
+  | até 15 | 0 (100 ml com 15 min) | 100 ml |
+  | até 45 | 100 ml | 200 ml |
+  | até 60 | 250 ml | 350 ml |
+  | acima de 60 | 400 ml | 500 ml |
+
+- O adicional só é somado enquanto a meta é a recomendada, e não entra na conta do XP: registrar um treino nunca tira o XP da água.
 - A meta que vale (tarefa do dia e XP) é a recomendada, e a pessoa pode trocar por outro valor.
 
 A faixa de 30 a 35 ml por quilo vem da diretriz CG32 do NICE, feita para pacientes que não estão em estado grave. Usar 30 como mínima e 35 como recomendada é uma escolha do app. A faixa inclui a água dos alimentos, e o app conta só o que é registrado, então a meta fica um pouco acima dela.
@@ -17,6 +26,23 @@ A faixa de 30 a 35 ml por quilo vem da diretriz CG32 do NICE, feita para pacient
 | [Institute of Medicine (EUA), 2004](https://www.nationalacademies.org/news/report-sets-dietary-intake-levels-for-water-salt-and-potassium-to-maintain-health-and-reduce-chronic-disease-risk) | Consumo médio de 2,7 L (mulheres) e 3,7 L (homens), contando alimentos; a sede basta para a maioria das pessoas saudáveis |
 | [Yamada e colegas. Science, 2022; 378:909-915](https://doi.org/10.1126/science.abm8668) | Em 5.604 pessoas, o uso de água variou com tamanho e composição do corpo, atividade física e clima |
 | [Sawka e colegas (ACSM). Med Sci Sports Exerc, 2007; 39(2):377-390](https://doi.org/10.1249/mss.0b013e31802ca597) | O suor varia muito entre pessoas; a reposição no treino deve ser individual |
+
+## Treino
+
+- **Meta sugerida:** 150 minutos por semana. O app soma todos os minutos, sem dobrar os vigorosos nem separar o que é aeróbico (simplificação do app).
+- **Calorias totais** = MET × gasto parado por hora × horas. **Ativas** = (MET − 1) × gasto parado por hora × horas.
+- **MET:** tipo de treino e esforço (1 a 3, leve; 4 a 6 ou sem nota, moderado; 7 e 8, vigoroso; 9 e 10, muito vigoroso). Com distância, vale a velocidade. Musculação com exercícios: média pelas séries (aquecimento conta metade). Tabelas e códigos em `modulos/ginga-calorias.js`, conferidos no site do Compêndio.
+- **Gasto parado por hora:** taxa basal de Mifflin-St Jeor ÷ 24. Sem sexo, idade ou altura, 1 kcal por kg.
+- **Duração pelas séries:** 3 s por repetição e 90 s de descanso.
+
+Ligar a nota de esforço aos níveis, os 3 s por repetição e os valores de "Outro" são escolhas do app. O resultado é estimativa.
+
+| Fonte | O que diz |
+| --- | --- |
+| [OMS. Br J Sports Med, 2020; 54(24):1451-1462](https://doi.org/10.1136/bjsports-2020-102955) | 150 a 300 min por semana de atividade aeróbica moderada, ou 75 a 150 de vigorosa; fortalecimento em 2 ou mais dias |
+| [Herrmann e colegas. J Sport Health Sci, 2024; 13(1):6-12](https://doi.org/10.1016/j.jshs.2023.10.010) | Valores de MET ([tabelas](https://pacompendium.com)); ponto de partida, não o gasto exato de cada pessoa |
+| [Mifflin e colegas. Am J Clin Nutr, 1990; 51(2):241-247](https://pubmed.ncbi.nlm.nih.gov/2305711/) | Gasto em repouso por peso, altura, idade e sexo |
+| [ACSM. Med Sci Sports Exerc, 2009; 41(3):687-708](https://doi.org/10.1249/MSS.0b013e3181915670) | 1 a 2 min de descanso entre séries para hipertrofia |
 
 ## Sono
 

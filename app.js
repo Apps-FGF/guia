@@ -210,6 +210,7 @@ function desenhar() {
   else if (secao === 'concluidos') desenharConcluidos();
   else if (secao === 'hidratacao') desenharHidratacao();
   else if (secao === 'sono') desenharSono();
+  else if (TELAS_TREINO[secao]) TELAS_TREINO[secao]();
   else if (secao === 'suplementacao') desenharSuplementacao();
   else if (secao === 'biblioteca') desenharBiblioteca();
   else if (repositorio.telas.includes(secao)) repositorio.desenhar(secao);

@@ -8,6 +8,8 @@
  *   avisos()       -> [{ texto, acao: [texto, função] }]   o que pede atenção, no alto do Início (opcional)
  *   resumo()       -> texto curto para a linha do módulo
  *   metas          -> metas possíveis com os registros do módulo (opcional; veja nucleo/metas.js)
+ *   tarefas(dia)   -> [{ titulo, detalhe, feito, marcar, abrir }]   o que entra nas tarefas do dia, no G•uia, além das metas (opcional);
+ *                                         conta em progresso e parte do próprio módulo
  *   perfilMudou()  -> roda quando os dados do Perfil mudam (opcional)
  *   dadosProntos() -> roda quando os dados estão em dia: depois de sincronizar ou, sem conta, ao abrir (opcional)
  *   telas          -> [{ id, nome, icone, criar: [texto, função] }]   menu do módulo (até 4); criar = o + do topo (opcional)

@@ -155,7 +155,7 @@ function abrirMeta(item, fonte) {
 // ---------- Aba Metas ----------
 function cartaoMeta(m) {
   const h = hoje(); const e = metaNoDia(m, h); const per = periodoDe(m); const de = per.de(h);
-  const feito = somaEntre(m, de, per.ate(h)); const alvo = per.longo ? alvoDoPeriodo(m, de) : Number(m.alvo);
+  const feito = somaEntre(m, de, per.ate(h)); const alvo = per.longo ? alvoDoPeriodo(m, de) : alvoDoDia(m, h);
   const c = el('section', 'card meta-card');
   const topo = el('button', 'meta-topo'); topo.type = 'button'; topo.setAttribute('aria-label', 'Editar a meta ' + m.titulo); topo.onclick = () => abrirMeta(m);
   const t = el('span', 'item-txt'); t.appendChild(el('b', '', m.titulo)); t.appendChild(el('small', '', descreverMeta(m))); topo.appendChild(t); topo.appendChild(el('span', 'seta', '›')); c.appendChild(topo);

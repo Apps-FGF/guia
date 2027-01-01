@@ -23,9 +23,11 @@ metas: [{
 }]
 ```
 
-Opcionais: `faixa` (menor e maior alvo aceitos) e `sugerir` (campos a mais no cadastro que calculam o alvo). Exemplo real: `modulos/ginga.js`. `periodos` aceita `dia`, `semana` e `mes`; o primeiro é o sugerido. Os textos e os limites de cada período estão em `PERIODOS` (`nucleo/metas.js`). `definitivo: true` diz que um registro fecha o dia: a noite de sono abaixo do alvo já aparece como não cumprida. Para quem tem cadastro próprio, como os suplementos (`modulos/gomo.js`): `marcar(dia)` (a tarefa se marca com um toque), `detalhe()`, `criar()`, `editar()` e `oculta`.
+Opcionais: `faixa` (menor e maior alvo aceitos) e `sugerir` (campos a mais no cadastro que calculam o alvo). Exemplo real: `modulos/ginga.js`. `periodos` aceita `dia`, `semana` e `mes`; o primeiro é o sugerido. Os textos e os limites de cada período estão em `PERIODOS` (`nucleo/metas.js`). `adicional(dia, m)` soma ao alvo de uma meta diária naquele dia, sem mudar o XP (a água nos dias de treino). `definitivo: true` diz que um registro fecha o dia: a noite de sono abaixo do alvo já aparece como não cumprida. Para quem tem cadastro próprio, como os suplementos (`modulos/gomo.js`): `marcar(dia)` (a tarefa se marca com um toque), `detalhe()`, `criar()`, `editar()` e `oculta`.
 
 A meta conta no dia do módulo dela: use `metasQueContam(dia, id)` em `progresso` e, para a parte já feita aparecer no anel do Início, `parteDasMetas(dia, id)` em `parte(dia)`. Na tela Tarefas do G•uia aparecem as metas de todos os módulos.
+
+Um módulo também pode pôr tarefas próprias no dia, com `tarefas(dia)` em `MODULOS` (o treino do programa, no G/inga).
 
 A meta de água é criada sozinha quando a pessoa informa o peso no Perfil e acompanha o peso, menos quando ela escolhe outro valor. A de sono, quando há data de nascimento. Regra e estudos: [fontes.md](fontes.md). Outro módulo pode fazer o mesmo com `perfilMudou()`, em `MODULOS`.
 

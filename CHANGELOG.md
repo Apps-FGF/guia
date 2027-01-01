@@ -2,6 +2,18 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.19.0 · 01/01/2027
+
+**Treino**, no G/inga.
+
+- **Cadastros:** exercícios, treinos (com séries, repetições e carga) e programas semanais ou de 4 semanas. Começa vazio, com um exemplo para quem quiser.
+- **Programa nas tarefas:** escolha o dia de começar e os treinos entram nas tarefas do dia. Dá para mudar o dia, tirar um treino ou parar o programa.
+- **Registrar:** só o tipo, a duração e o esforço; com os exercícios; ou validando o que estava previsto e mudando só o que foi diferente. O treino aberto não se perde se o app fechar.
+- **Calorias sem relógio**, estimadas pelo tipo de treino, pelo esforço e pelos dados do Perfil.
+- **Água:** os treinos do dia aumentam a meta recomendada.
+- **Meta de tempo de treino**, por semana, dia ou mês. Treino do programa feito vale 10 XP.
+- Sete abas novas na planilha. O app G/inga e a planilha dele não são lidos nem alterados.
+
 ## 1.17.0 · 01/01/2027
 
 **Repositório**, no G_rifo: o que o app G_rifo faz, agora dentro do Gênese.

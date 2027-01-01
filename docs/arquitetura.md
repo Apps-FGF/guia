@@ -22,6 +22,9 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `modulos/guia-evolucao.js` | O que o G•uia conta para o XP, o nível no topo do Início e a tela Evolução |
 | `modulos/ginga.js` | Módulo G/inga: Hidratação e a apresentação do módulo |
 | `modulos/ginga-sono.js` | Sono, no G/inga: noites, nota e meta pela idade |
+| `modulos/ginga-treino.js` | Treino, no G/inga: registrar e validar o treino do dia (veja [treino.md](treino.md)) |
+| `modulos/ginga-treino-cadastro.js` | Exercícios, treinos salvos e programas |
+| `modulos/ginga-calorias.js` | Estimativa de calorias e adicional de água dos treinos |
 | `modulos/gomo.js` | Módulo G)omo: suplementos e estoque. Até a 1.12.0 era a Nutrição do G/inga |
 | `modulos/grifo.js` | Apresentação do módulo G_rifo: junta os submódulos (`SUBMODULOS_GRIFO`) |
 | `modulos/grifo-repositorio.js` | Repositório, no G_rifo: o que era o app G_rifo (veja [repositorio.md](repositorio.md)) |

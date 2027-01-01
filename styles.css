@@ -601,6 +601,32 @@ button.quadradinho:disabled { opacity: .35; cursor: default; }
 .centro-txt { text-align: center; margin: 10px 0 0; }
 .centro-txt:empty { display: none; }
 
+/* ===== G/inga: treino ===== */
+.tr-editor { display: flex; flex-direction: column; gap: 8px; }
+li.tr-ex { display: block; padding: 12px 0; }
+.tr-ex-topo { display: flex; align-items: flex-start; gap: 12px; }
+.tr-ex-topo .item-txt { flex: 1; overflow-wrap: anywhere; }
+.tr-ex.ok button.marcar { background: var(--accent-2); border-color: var(--accent-2); }
+.tr-ex.ok button.marcar svg { opacity: 1; }
+li.tr-ex button.marcar { padding: 0; }
+li .item-txt small.tr-feito { color: var(--accent); }
+.tr-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 8px; align-items: end; margin-top: 8px; }
+.formulario .tr-nums label { font-size: 13px; gap: 4px; }
+.tr-nums input { padding: 9px 10px; }
+.tr-mais { display: flex; gap: 20px; margin-top: 8px; }
+.tr-mais button.link { color: var(--accent); font-size: 14px; padding: 6px 0; }
+.tr-adicionar { border: 1px solid var(--borda); border-radius: 16px; padding: 0 14px; }
+.tr-adicionar summary { min-height: 46px; display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 600; cursor: pointer; list-style: none; }
+.tr-adicionar summary::-webkit-details-marker { display: none; }
+.tr-adicionar summary::before { content: '+'; margin-right: 8px; }
+.tr-adicionar ul { max-height: 260px; overflow-y: auto; margin: 6px 0; }
+.tr-esforco { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.tr-esforco button { padding: 10px 0; border-radius: 10px; background: var(--campo); border: 1px solid var(--borda); color: var(--muted); font-weight: 500; }
+.tr-esforco button[aria-pressed="true"] { background: var(--accent-2); border-color: var(--accent-2); color: var(--no-accent); }
+.tr-dia { display: grid; grid-template-columns: 58px 1fr; gap: 10px; align-items: start; padding: 5px 0; }
+.tr-dia > span { line-height: 46px; color: #c7c7cc; font-size: 15px; }
+.tr-dia > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+
 /* ===== G_rifo: biblioteca ===== */
 .bi-linha .item-txt { flex: 1; }
 .bi-linha .ml, .bi-titulo { overflow-wrap: anywhere; }

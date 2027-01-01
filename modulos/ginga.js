@@ -1,5 +1,5 @@
-/* Módulo G/inga: saúde. Aqui, a Hidratação e a apresentação do módulo; o Sono está em modulos/ginga-sono.js.
- * Treino já tem a tela, ainda vazia. A suplementação saiu daqui na 1.13.0: é do módulo G)omo (modulos/gomo.js).
+/* Módulo G/inga: saúde. Aqui, a Hidratação e a apresentação do módulo; o Sono está em modulos/ginga-sono.js
+ * e o Treino, em ginga-treino.js, ginga-treino-cadastro.js e ginga-calorias.js. A suplementação saiu daqui na 1.13.0: é do módulo G)omo (modulos/gomo.js).
  *
  * Os registros são do Gênese (aba Agua). O app G/inga, que continua à parte, não é lido nem alterado.
  * A meta de água é uma meta comum da aba Metas (fonte 'ginga.agua'): aqui só se registra e se mostra.
@@ -44,7 +44,8 @@ function abrirAgua(dia) {
 }
 
 // ---------- Meta: calculada pelo peso do Perfil (regra e estudos em nucleo/fontes.js) ----------
-// O adicional por treino da recomendada entra aqui quando existir o submódulo Treino.
+// A meta gravada é peso × 35. O adicional dos treinos do dia é somado na hora, só enquanto ela segue a recomendada: valor escolhido pela pessoa não muda.
+const adicionalDeAgua = (dia, m) => (Number(m.alvo) === Math.round(pesoNoDia(dia) * ML_POR_KG) ? aguaPelosTreinos(dia) : 0); // ginga-calorias.js
 const minimaDeAgua = (dia) => Math.round(pesoNoDia(dia) * ML_POR_KG_MINIMA); // 0 = sem peso
 const recomendadaDeAgua = () => Math.round(pesoNoDia(hoje()) * ML_POR_KG);
 const metaDeAguaAtual = () => metasAtuais().find((m) => m.fonte === FONTE_AGUA);
@@ -73,7 +74,7 @@ function sugerirPeloPeso(box, nova, definir) {
     box.appendChild(el('p', 'muted pequeno dica-campo', 'Com o seu peso no Perfil, o app calcula a meta recomendada.'));
     const b = el('button', 'link', 'Preencher meu perfil'); b.type = 'button'; b.onclick = abrirPerfil; box.appendChild(b);
   } else {
-    box.appendChild(el('p', 'muted pequeno dica-campo', 'Recomendada: ' + textoNumero(pesoNoDia(hoje())) + ' kg × ' + ML_POR_KG + ' ml = ' + ml(rec) + '. Mínima: ' + ml(minimaDeAgua(hoje())) + '. Você pode usar outro valor.'));
+    box.appendChild(el('p', 'muted pequeno dica-campo', 'Recomendada: ' + textoNumero(pesoNoDia(hoje())) + ' kg × ' + ML_POR_KG + ' ml = ' + ml(rec) + ', mais um adicional nos dias de treino. Mínima: ' + ml(minimaDeAgua(hoje())) + '. Você pode usar outro valor, e aí ele não muda com os treinos.'));
     const b = el('button', 'link', 'Usar a recomendada'); b.type = 'button'; b.onclick = () => definir(rec); box.appendChild(b);
     if (nova) definir(rec);
   }
@@ -98,9 +99,10 @@ function desenharHidratacao() {
   }
   if (minima) {
     // no dia de hoje, "recomendada" só quando a meta segue a regra
-    const nome = x && dia === h && x.e.alvo === recomendadaDeAgua() ? 'Recomendada ' : 'Meta ';
+    const nome = x && dia === h && Number(x.m.alvo) === recomendadaDeAgua() ? 'Recomendada ' : 'Meta ';
     meta.appendChild(el('span', 'muted pequeno', (total >= minima ? '✓ ' : '') + 'Mínima ' + ml(minima) + (x ? ' · ' + (x.e.pronta ? '✓ ' : '') + nome + ml(x.e.alvo) : '')));
   }
+  const extra = x ? adicionalDeAgua(dia, x.m) : 0; if (extra) meta.appendChild(el('span', 'muted pequeno', 'Inclui ' + ml(extra) + ' pelo treino ' + (dia === h ? 'de hoje' : 'do dia')));
   if (dia === h) {
     const b = el('button', atual ? 'link' : 'primario largo', atual ? 'Mudar a meta' : minima ? 'Definir minha meta' : 'Informar meu peso'); b.type = 'button';
     b.onclick = () => (!atual && !minima ? abrirPerfil() : atual ? abrirMeta(x ? x.m : atual) : abrirMeta(null, FONTE_AGUA)); meta.appendChild(b);
@@ -131,22 +133,25 @@ function desenharHidratacao() {
 MODULOS.push({
   id: 'ginga', nome: 'G/inga', icone: 'ginga', tela: 'hidratacao',
   marca: '<span class="wordmark">G<span class="simbolo barra">/</span>inga</span>',
-  progresso(dia) { const m = metasQueContam(dia, 'ginga'); return { feitos: m.filter((x) => x.e.pronta).length, total: m.length }; },
-  // média das metas do dia: a água conta pela parte já bebida
-  parte: (dia) => parteDasMetas(dia, 'ginga'),
+  // as metas do dia e os treinos do programa
+  progresso(dia) { const m = metasQueContam(dia, 'ginga'), t = planejadosDoDia(dia); return { feitos: m.filter((x) => x.e.pronta).length + t.filter(treinoDoPlano).length, total: m.length + t.length }; },
+  // média do dia: a água conta pela parte já bebida
+  parte(dia) { const m = metasQueContam(dia, 'ginga').length, t = planejadosDoDia(dia); return m + t.length ? ((parteDasMetas(dia, 'ginga') || 0) * m + t.filter(treinoDoPlano).length) / (m + t.length) : null; },
+  tarefas: tarefasDeTreino,
   resumo() {
     const t = totalAgua(hoje()), x = metaDeAgua(hoje());
     const agua = x ? textoNumero(t) + ' de ' + ml(x.e.alvo) + ' de água' : t ? ml(t) + ' de água hoje' : '';
     const noite = noiteDoDia(hoje()); const sono = noite && noite.minutos ? textoTempo(noite.minutos) + ' de sono' : '';
-    return [agua, sono].filter(Boolean).join(' · ') || 'Água e sono do seu dia';
+    const falta = planejadosDoDia(hoje()).find((p) => !treinoDoPlano(p)), min = minutosNoDia(hoje()); const treino = falta ? 'treino: ' + falta.nome : min ? textoTempo(min) + ' de treino' : '';
+    return [agua, sono, treino].filter(Boolean).join(' · ') || 'Água, sono e treino do seu dia';
   },
   get metas() { return [{
     fonte: FONTE_AGUA, titulo: 'Beber água', tipo: 'quantidade', unidade: 'ml', periodos: ['dia'], faixa: [500, 10500],
     registros: () => estado.agua.map((r) => ({ dia: r.dia, valor: r.quantidade_ml, registrado_em: r.registrado_em })),
-    abrir: abrirAgua, sugerir: sugerirPeloPeso,
-  }, metaPossivelDeSono()]; },
+    abrir: abrirAgua, sugerir: sugerirPeloPeso, adicional: adicionalDeAgua,
+  }, metaPossivelDeSono(), metaPossivelDeTreino()]; },
   telas: [{ id: 'hidratacao', nome: 'Hidratação', icone: 'agua', criar: ['Registrar água', () => abrirAgua(diaTela.hidratacao)] },
     { id: 'sono', nome: 'Sono', icone: 'sono', criar: ['Registrar a noite', () => abrirSono(diaTela.sono)] },
-    { id: 'treino', nome: 'Treino', icone: 'treino' }],
+    { id: 'treino', nome: 'Treino', icone: 'treino', criar: ['Registrar treino', () => abrirTreino({ dia: diaTela.treino > hoje() ? hoje() : diaTela.treino })] }],
   perfilMudou() { acertarMetaDeAgua(); acertarMetaDeSono(); },
 });

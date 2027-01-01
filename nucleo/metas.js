@@ -18,6 +18,7 @@
  *     faixa: [500, 10000],           menor e maior alvo aceitos (opcional)
  *     sugerir: (form, nova, definir) => salvar   campos a mais no cadastro que sugerem o alvo (opcional);
  *                                    definir(valor) preenche o alvo; salvar(alvo) roda ao gravar a meta
+ *     adicional: (dia, m) => 0,      quanto o alvo sobe naquele dia, como a água nos dias de treino (só na diária, opcional; não muda o XP)
  *     definitivo: true,              um registro fecha o dia: abaixo do alvo, já não dá para completar, como o sono (opcional)
  *     marcar: (dia) => {},           a tarefa se marca com um toque, sem abrir o registro (opcional)
  *     detalhe: () => '5 g',          texto pequeno na linha da tarefa (opcional)
@@ -79,6 +80,9 @@ function parteDoPeriodo(m, de) {
 }
 const alvoDoPeriodo = (m, de) => { const p = parteDoPeriodo(m, de); return p === 1 ? Number(m.alvo) : dividir(m, Number(m.alvo) * p, 1); };
 
+// alvo de uma meta diária num dia, com o que o módulo soma nele. O XP (fatos, abaixo) usa o alvo sem isso: registrar um treino não tira o da água
+const alvoDoDia = (m, dia) => { const f = fontesDeMeta()[m.fonte]; return Number(m.alvo) + (f && f.adicional ? f.adicional(dia, m) : 0); };
+
 /* A meta num dia, ou null se ela não cai nele.
  * { alvo, feito, pronta, falhou } do dia; na semanal e na mensal também { periodo: { alvo, feito, cumprido, de } }
  *   pronta = a parte do dia está feita. falhou = passou e não dá mais para compensar em outro dia. */
@@ -87,7 +91,7 @@ function metaNoDia(m, dia) {
   const h = hoje(); const feito = somaRegistros(m, dia); const per = periodoDe(m);
   if (!diaEscolhido(m, dia) && (!feito || !per.longo)) return null; // na semana e no mês, o que foi feito em outro dia também conta
   if (!per.longo) {
-    const alvo = Number(m.alvo); const pronta = feito >= alvo;
+    const alvo = alvoDoDia(m, dia); const pronta = feito >= alvo;
     return { alvo, feito, pronta, falhou: !pronta && (dia < h || (feito > 0 && !!fontesDeMeta()[m.fonte].definitivo)) };
   }
   const de = per.de(dia), ate = per.ate(dia); const total = alvoDoPeriodo(m, de);
