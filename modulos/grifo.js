@@ -6,7 +6,7 @@
  *   telas     como em MODULOS
  *   metas()   metas possíveis com os registros dele; elas já contam no progresso do módulo, pela fonte
  *   resumo()  texto curto para a linha do G_rifo no Início, ou '' se não há nada para dizer
- * O módulo abre na primeira tela da lista. O app G_rifo continua à parte e nunca é alterado; o Repositório só lê os dados dele quando a pessoa pede para trazer.
+ * O módulo abre na primeira tela da lista. Os grifos do app G_rifo antigo entram por um backup, no Perfil.
  *
  * Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html.
  */

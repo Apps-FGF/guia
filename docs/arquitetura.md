@@ -45,7 +45,7 @@ Os arquivos dividem as mesmas variáveis e são carregados na ordem do `index.ht
 2. **Utilidades:** datas, ids, `guardar` (localStorage com JSON), `avisar`.
 3. **Sessão:** `{ modo: 'google' }` ou `{ modo: 'local', id }`.
 4. **Dados no aparelho:** `estado` com uma lista por aba e a `fila` de pendências. `registrar(tabela, item)` grava e põe na fila; `remover(tabela, id)` apaga.
-5. **Google:** login por redirecionamento (token no `#` do endereço), criação da planilha "Guia - dados", envio da fila e download de tudo.
+5. **Google:** login por redirecionamento (token no `#` do endereço), criação da planilha "Gênese - Dados", envio da fila e download de tudo.
 6. **Telas:** `SECOES` define título, ícone, tela pai e módulo; `MODULOS` é a lista de módulos; `irPara(nome)` troca de tela; `desenhar()` redesenha a tela atual.
 7. **Lembretes e tarefas:** `tarefaNoDia(t, dia)` diz se a tarefa cai num dia; formulários `abrirLembrete` e `abrirTarefa`; `desenharTarefasDoDia` monta as tarefas do dia, `desenharLembretes` os lembretes, `desenharTarefas` a lista de todas as tarefas e `desenharConcluidos` os lembretes feitos. `criarAlarme` abre o atalho do despertador. `diaTela` guarda o dia aberto em cada tela e `desenharSeletorDia` desenha o ‹ data ›. Constantes no topo da seção: `HORA_PADRAO`, `DIAS_NAO_CUMPRIDAS`, `DIAS_PROXIMOS`.
 8. **Perfil, backup, modo sem conta, troca de acesso, boas-vindas e início.**

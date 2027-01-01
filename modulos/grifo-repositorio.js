@@ -1,7 +1,7 @@
 /* Repositório, no G_rifo: notas, citações, links e ideias, com fontes, coleções, pastas, tags e busca.
  *
  * É o app G_rifo (apps-fgf/grifo, 0.5.0) dentro do Gênese: mesmas telas, mesmas colunas e o mesmo texto em Markdown (modulos/grifo-texto.js).
- * O app G_rifo continua à parte e nunca é alterado daqui. "Trazer do app G_rifo" só lê a planilha ou o backup dele e copia.
+ * "Importar grifos de um backup" fica no Perfil (app.js) e é feito aqui (abrirImportar).
  * A meta "Relacionar grifos" é uma meta comum da aba Metas (fonte 'grifo.grifos').
  *
  * Tudo fica dentro de `repositorio`, para os nomes não se misturarem com os dos outros arquivos. Quem apresenta o módulo é modulos/grifo.js.
@@ -568,7 +568,6 @@ const repositorio = (function () {
   }
   $('rp-ir-busca').onclick = () => { limparFiltros(); irPara('grifos'); $('rp-b-busca').focus(); }; // foco no mesmo toque: é o que abre o teclado no iPhone
   $('rp-ver-todos').onclick = () => { limparFiltros(); irPara('grifos'); };
-  $('rp-trazer').onclick = $('rp-trazer-vazio').onclick = () => abrirTrazer();
 
   // ---------- Tela Todos os grifos: busca e filtros ----------
   let busca = '';
@@ -755,14 +754,11 @@ const repositorio = (function () {
     listaDeGrifos($('rp-p-lista'), estado.grifos.filter((g) => g.pasta_id === p.id), 'Nenhum grifo nesta pasta ainda.');
   }
 
-  // ---------- Trazer os grifos do app G_rifo ----------
-  /* Copia o que está no app G_rifo, que continua como está. Só lê:
-   *   - a planilha "Grifo - dados", no mesmo Google Drive (o acesso do Gênese serve, porque os apps usam o mesmo ID de cliente); ou
-   *   - o backup .json de quem usa o app G_rifo sem conta.
-   * Os ids são os mesmos, então trazer de novo não repete: entra o que é novo e, no que existe nos dois, fica a versão mais recente.
-   * Preferência grifo_trazido = data do registro mais novo que já veio. O que é mais antigo que ela e não está aqui foi apagado
-   * no Gênese (ou chegou atrasado à planilha): só volta se a pessoa pedir. */
-  const PLANILHA_GRIFO = 'Grifo - dados';
+  // ---------- Importar grifos de um backup (botão no Perfil) ----------
+  /* Aceita o backup .json do app G_rifo (o antigo, à parte) e o do próprio Gênese; do segundo, usa só os grifos, fontes, coleções e pastas.
+   * Os ids são os mesmos, então importar de novo não repete: entra o que é novo e, no que existe nos dois, fica a versão mais recente.
+   * Preferência grifo_trazido = data do registro mais novo que já foi importado. O que é mais antigo que ela e não está aqui
+   * pode ter sido apagado pela pessoa: só entra se ela pedir. */
   const ABAS_GRIFO = ['Colecoes', 'Pastas', 'Fontes', 'Grifos'];
   const NOMES_TRAZER = { Grifos: ['grifo', 'grifos'], Fontes: ['fonte', 'fontes'], Colecoes: ['coleção', 'coleções'], Pastas: ['pasta', 'pastas'] };
   const DATA_BASE = '2026-01-01T00:00:00.000Z'; // coleções prontas: antigas de propósito, para a versão da pessoa sempre valer mais
@@ -782,21 +778,15 @@ const repositorio = (function () {
     listas.jaUsou = (Array.isArray(dados.Preferencias) ? dados.Preferencias : []).some((p) => p && p.chave === 'base_colecoes');
     return listas;
   }
-  // lê a planilha do app G_rifo. Só usa GET: nada é gravado nela. null = não existe neste Drive
-  async function lerPlanilhaDoGrifo() {
-    const q = "name='" + PLANILHA_GRIFO + "' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
-    const r = await google(DRIVE + '?q=' + encodeURIComponent(q) + '&fields=files(id)&orderBy=createdTime&pageSize=1'); // a mesma escolha do app G_rifo
-    if (!r.files || !r.files.length) return null;
-    const url = SHEETS + '/' + r.files[0].id;
-    const abas = (await google(url + '?fields=sheets.properties(title)')).sheets.map((s) => s.properties.title);
-    const ler = ABAS_GRIFO.concat('Preferencias').filter((t) => abas.includes(t)); // planilha antiga pode não ter Pastas
-    const v = ler.length ? await google(url + '/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&' + ler.map((t) => 'ranges=' + faixa(t, '!A2:' + letraColuna(TABELAS[t].length))).join('&')) : { valueRanges: [] };
-    const dados = {}; ler.forEach((t, i) => { dados[t] = (v.valueRanges[i].values || []).filter((l) => l[0]).map((l) => deLinha(t, l)); });
-    return arrumarListas(dados);
-  }
-  function lerArquivoDoGrifo(txt) {
-    let o; try { o = JSON.parse(txt); } catch (e) { return null; }
-    return o && o.app === 'Grifo' && o.dados && typeof o.dados === 'object' ? arrumarListas(o.dados) : null;
+  // devolve { listas, origem } ou { erro }
+  async function lerArquivo(txt) {
+    let o = null; try { o = JSON.parse(txt); } catch (e) { /* cai no erro abaixo */ }
+    if (o && o.app === 'Grifo' && o.dados && typeof o.dados === 'object') return { listas: arrumarListas(o.dados), origem: 'Backup do app G_rifo' };
+    const b = await window.GuiaBackup.ler(txt, TABELAS);
+    if (b.erro) return { erro: b.erro };
+    const listas = arrumarListas(b.listas);
+    listas.jaUsou = false; // as coleções prontas que faltam no arquivo continuam aqui
+    return { listas, origem: 'Backup do Gênese' + (b.criado_em ? ' de ' + b.criado_em.toLocaleDateString('pt-BR') : '') };
   }
   // o que muda aqui: { Aba: { novos, trocar, antes } }. antes = já tinha vindo e não está mais aqui
   function compararComGrifo(listas) {
@@ -829,54 +819,47 @@ const repositorio = (function () {
     return true;
   }
 
-  function abrirTrazer() {
-    abrirFolha('Trazer do app G_rifo', (c) => {
-      c.appendChild(el('p', 'muted', 'Copia para cá os grifos, as fontes, as coleções e as pastas que estão no app G_rifo. Nada muda lá: o app e os dados dele continuam como estão.'));
+  function abrirImportar() {
+    abrirFolha('Importar grifos', (c) => {
+      c.appendChild(el('p', 'muted', 'Escolha um backup .json do Gênese ou do app G_rifo. Os grifos, as fontes, as coleções e as pastas do arquivo se juntam aos que já estão aqui. Nada se repete.'));
       const box = el('div'); box.setAttribute('role', 'status'); c.appendChild(box);
       const aberta = () => c.contains(box);
       const dizer = (txt, erro) => { box.innerHTML = ''; box.appendChild(el('p', 'msg' + (erro ? ' erro' : ''), txt)); };
+      const arq = el('input'); arq.type = 'file'; arq.accept = '.json,application/json'; arq.hidden = true; c.appendChild(arq);
+      const ba = el('button', 'primario largo espaco-cima', 'Escolher o arquivo'); ba.type = 'button'; ba.id = 'rp-escolher';
+      ba.onclick = () => { arq.value = ''; arq.click(); }; c.appendChild(ba);
 
-      function mostrarAchados(listas) {
-        box.innerHTML = ''; ba.className = 'link espaco-cima'; ba.textContent = ehGoogle() ? ba.textContent : 'Escolher outro arquivo';
+      function mostrarAchados(listas, origem) {
+        box.innerHTML = ''; ba.className = 'link espaco-cima'; ba.textContent = 'Escolher outro arquivo';
         const r = compararComGrifo(listas); const novos = somaDe(r, 'novos'), trocar = somaDe(r, 'trocar'), antes = somaDe(r, 'antes');
-        const achados = el('div', 'acesso-atual'); achados.appendChild(el('small', 'muted', 'No app G_rifo')); box.appendChild(achados);
-        achados.appendChild(el('b', '', ['Grifos', 'Fontes', 'Colecoes', 'Pastas'].filter((t) => listas[t].length).map((t) => plural(listas[t].length, NOMES_TRAZER[t][0], NOMES_TRAZER[t][1])).join(', ') || 'Nada registrado'));
+        const achados = el('div', 'acesso-atual'); achados.appendChild(el('small', 'muted', origem)); box.appendChild(achados);
+        achados.appendChild(el('b', '', ['Grifos', 'Fontes', 'Colecoes', 'Pastas'].filter((t) => listas[t].length).map((t) => plural(listas[t].length, NOMES_TRAZER[t][0], NOMES_TRAZER[t][1])).join(', ') || 'Nenhum grifo'));
         if (novos) box.appendChild(el('p', '', 'Entram aqui: ' + contarAbas(r, 'novos') + '.'));
-        if (trocar) box.appendChild(el('p', '', 'Estão mais atualizados lá e trocam os daqui: ' + contarAbas(r, 'trocar') + '.'));
-        if (!novos && !trocar) box.appendChild(el('p', '', antes ? 'Nada novo para trazer.' : 'Já está tudo aqui.'));
+        if (trocar) box.appendChild(el('p', '', 'Estão mais atualizados no arquivo e trocam os daqui: ' + contarAbas(r, 'trocar') + '.'));
+        if (!novos && !trocar) box.appendChild(el('p', '', antes ? 'Nada novo para importar.' : 'Já está tudo aqui.'));
         let volta = null;
         if (antes) {
-          const l = el('label', 'linha-chave'); l.appendChild(el('span', '', 'Trazer também o que já tinha vindo e não está mais aqui: ' + contarAbas(r, 'antes')));
+          const l = el('label', 'linha-chave'); l.appendChild(el('span', '', 'Importar também os mais antigos que não estão aqui (você pode ter apagado): ' + contarAbas(r, 'antes')));
           volta = el('input', 'chave'); volta.type = 'checkbox'; l.appendChild(volta); const f = el('div', 'formulario'); f.appendChild(l); box.appendChild(f);
         }
-        const b = el('button', 'primario largo espaco-cima', 'Trazer para o Gênese'); b.type = 'button'; box.appendChild(b);
+        const b = el('button', 'primario largo espaco-cima', 'Importar'); b.type = 'button'; b.id = 'rp-importar'; box.appendChild(b);
         const ligar = () => { b.disabled = !(novos || trocar || (volta && volta.checked)); }; ligar(); if (volta) volta.onchange = ligar;
         b.onclick = () => {
           const total = novos + trocar + (volta && volta.checked ? antes : 0);
-          if (!gravarDoGrifo(listas, !!(volta && volta.checked))) { dizer('Não coube no espaço deste navegador. Nada foi trazido.', true); return; }
-          fecharFolha(); irPara('repositorio'); salvou(plural(total, 'registro trazido', 'registros trazidos'));
+          if (!gravarDoGrifo(listas, !!(volta && volta.checked))) { dizer('Não coube no espaço deste navegador. Nada foi importado.', true); return; }
+          fecharFolha(); irPara('repositorio'); salvou(plural(total, 'registro importado', 'registros importados'));
         };
       }
-      async function procurar() {
-        dizer('Procurando a planilha "' + PLANILHA_GRIFO + '" no seu Google Drive…');
-        try {
-          // compara com o que está mesmo na planilha do Gênese: outro aparelho pode já ter trazido
-          const emDia = await planilhaEmDia(); if (!aberta()) return;
-          if (!emDia) { dizer('Não consegui conferir o seu Drive agora. Nada foi mudado. Feche esta janela, espere o app sincronizar e tente de novo.', true); return; }
-          const listas = await lerPlanilhaDoGrifo(); if (!aberta()) return;
-          if (!listas) { dizer('Não achei a planilha "' + PLANILHA_GRIFO + '" nesta conta Google. Confira se é a mesma conta do app G_rifo ou, se você usa ele sem conta, escolha o backup abaixo.', true); return; }
-          mostrarAchados(listas);
-        } catch (e) { console.error(e); if (aberta()) dizer('Não consegui ler a planilha do app G_rifo. Nada foi mudado. Tente de novo daqui a pouco.', true); }
-      }
-      if (ehGoogle()) { c.insertBefore(el('p', 'muted pequeno', 'Antes, abra o app G_rifo uma vez com internet, para a planilha dele ficar em dia.'), box); procurar(); }
-      const arq = el('input'); arq.type = 'file'; arq.accept = '.json,application/json'; arq.hidden = true; c.appendChild(arq);
-      const ba = el('button', ehGoogle() ? 'link espaco-cima' : 'primario largo espaco-cima', ehGoogle() ? 'Usar um backup do app G_rifo (.json)' : 'Escolher o backup do app G_rifo'); ba.type = 'button';
-      ba.onclick = () => { arq.value = ''; arq.click(); }; c.appendChild(ba);
-      if (!ehGoogle()) c.appendChild(el('p', 'muted pequeno', 'No app G_rifo, em Perfil, toque em "Fazer backup" e guarde o arquivo. Depois escolha ele aqui.'));
       arq.onchange = async () => {
         const f = arq.files[0]; if (!f) return;
-        const listas = lerArquivoDoGrifo(await f.text());
-        if (listas) mostrarAchados(listas); else dizer('Esse arquivo não é um backup do app G_rifo.', true);
+        const a = await lerArquivo(await f.text()); if (!aberta()) return;
+        if (a.erro) { dizer(a.erro, true); return; }
+        // Google: compara com o que está mesmo na planilha, porque outro aparelho pode já ter importado
+        if (ehGoogle()) { ba.disabled = true; dizer('Conferindo a planilha no Drive…'); }
+        const emDia = await planilhaEmDia(); if (!aberta()) return;
+        ba.disabled = false;
+        if (!emDia) { dizer('Não consegui conferir a planilha no Drive. Nada foi mudado. Feche esta janela, espere o app sincronizar e tente de novo.', true); return; }
+        mostrarAchados(a.listas, a.origem);
       };
     });
   }
@@ -887,6 +870,7 @@ const repositorio = (function () {
     desenhar: (nome) => TELAS[nome](),
     telas: Object.keys(TELAS), // todas; no menu aparece só a primeira
     novo: () => abrirGrifo('nota'),
+    importar: abrirImportar, // botão no Perfil
     dadosProntos: semearColecoes,
     resumo() {
       const x = metaDeGrifos(hoje()); const n = grifosDoDia(hoje());
