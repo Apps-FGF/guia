@@ -33,6 +33,7 @@
   <symbol id="i-so-grifo" viewBox="0 0 48 48"><g fill="#3e74f0"><path d="M6 39h36v4.5H6z"/><g transform="translate(13.5 34.5) rotate(-45) scale(.78)"><path d="M0 0 13-6V6z"/><rect x="15" y="-6" width="30" height="12" rx="2"/></g></g></symbol>
   <symbol id="i-so-galera" viewBox="95 24.5 70 70"><use href="#s-galera"/></symbol>
   <symbol id="i-treino" viewBox="0 0 24 24"><path d="M8 12h8M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10.5h16M8 3.5V7M16 3.5V7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-nutricao" viewBox="0 0 24 24"><path d="M5 3.5v5a2.5 2.5 0 0 0 5 0v-5M7.5 3.5v17M18 20.5V3.5c-2.6 1.4-4 4.4-4 8.5v2h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7.2 4.5 3.5 4.8v13.6c3.7-.3 6.5.2 8.5 1.6 2-1.4 4.8-1.9 8.5-1.6V4.8C16.8 4.5 14 5 12 6.5zM12 6.5V20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   <symbol id="i-jogos" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.9"/><g fill="currentColor"><circle cx="8.6" cy="8.6" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="15.4" cy="15.4" r="1.5"/></g></symbol>
@@ -223,7 +224,7 @@
       <details class="registros"><summary>Todos os níveis</summary><ul id="e-niveis" class="nv-lista"></ul></details>
       <details class="registros"><summary>Como ganho XP</summary>
         <ul class="nv-regras">
-          <li>Tarefa urgente ou alta: 20 XP. Média ou baixa: 10 XP. Lembrete: 5 XP.</li>
+          <li>Tarefa urgente ou alta: 20 XP. Média ou baixa: 10 XP. Lembrete: 5 XP. Treino do programa: 10 XP.</li>
           <li>Meta do dia cumprida: 10 XP. Meta da semana cumprida: 50 XP. Meta do mês: 200 XP. As duas ficam fora do limite diário.</li>
           <li>Até 100 XP por dia. O que passar disso conta como feito, sem XP.</li>
           <li>Marcada até o dia seguinte, a tarefa ainda vale XP.</li>
@@ -274,13 +275,38 @@
     <div id="sn-noite"></div>
   </div>
 
-  <!-- ===== G/inga: treino: ainda sem conteúdo ===== -->
+  <!-- ===== G/inga: treino do dia (modulos/ginga-treino.js) ===== -->
   <div data-secao="treino" class="escondido">
-    <section class="card vazio">
-      <svg class="ic-grande"><use href="#i-treino"/></svg>
-      <b>Treino</b>
-      <p class="muted pequeno">Em breve.</p>
-    </section>
+    <div class="seletor-dia" data-dia-de="treino"></div>
+    <div class="anel-centro" id="tr-anel"></div>
+    <div class="sob-anel">
+      <div class="rotulo">Últimos 7 dias</div>
+      <section class="semana" id="tr-semana"></section>
+      <p class="muted pequeno centro-txt" id="tr-resumo"></p>
+    </div>
+    <div class="ag-meta" id="tr-meta"></div>
+    <div id="tr-lista"></div>
+    <div class="rotulo">Organizar</div>
+    <ul class="rp-organizar">
+      <li><button type="button" data-ir="tr-programas"><svg><use href="#i-calendario"/></svg><span>Programas</span><small id="tr-qtd-programas"></small><svg class="ic-seta"><use href="#i-seta"/></svg></button></li>
+      <li><button type="button" data-ir="tr-modelos"><svg><use href="#i-treino"/></svg><span>Treinos salvos</span><small id="tr-qtd-modelos"></small><svg class="ic-seta"><use href="#i-seta"/></svg></button></li>
+      <li><button type="button" data-ir="tr-exercicios"><svg><use href="#i-lembrete"/></svg><span>Exercícios</span><small id="tr-qtd-exercicios"></small><svg class="ic-seta"><use href="#i-seta"/></svg></button></li>
+    </ul>
+    <button class="link centro-bloco espaco-cima" type="button" id="tr-exemplo">Criar um exemplo para ver como funciona</button>
+  </div>
+
+  <!-- ===== G/inga: cadastros do treino (modulos/ginga-treino-cadastro.js) ===== -->
+  <div data-secao="tr-programas" class="escondido">
+    <button class="primario largo com-icone" type="button" id="tr-novo-programa"><svg><use href="#i-mais"/></svg>Novo programa</button>
+    <div id="tr-c-programas"></div>
+  </div>
+  <div data-secao="tr-modelos" class="escondido">
+    <button class="primario largo com-icone" type="button" id="tr-novo-modelo"><svg><use href="#i-mais"/></svg>Novo treino</button>
+    <div id="tr-c-modelos"></div>
+  </div>
+  <div data-secao="tr-exercicios" class="escondido">
+    <button class="primario largo com-icone" type="button" id="tr-novo-exercicio"><svg><use href="#i-mais"/></svg>Novo exercício</button>
+    <div id="tr-c-exercicios"></div>
   </div>
 
   <!-- ===== G)omo: suplementação (modulos/gomo.js) ===== -->
@@ -479,6 +505,9 @@
 <script src="modulos/guia.js"></script>
 <script src="modulos/guia-evolucao.js"></script>
 <script src="modulos/ginga-sono.js"></script>
+<script src="modulos/ginga-calorias.js"></script>
+<script src="modulos/ginga-treino.js"></script>
+<script src="modulos/ginga-treino-cadastro.js"></script>
 <script src="modulos/ginga.js"></script>
 <script src="modulos/gomo.js"></script>
 <script src="modulos/grifo-biblioteca.js"></script>

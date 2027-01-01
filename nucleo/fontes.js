@@ -9,12 +9,15 @@ const FONTES_METAS = [{
   regras: [
     'Mínima: peso × 30 ml por dia.',
     'Recomendada: peso × 35 ml por dia, mais um adicional nos dias de treino.',
-    'O adicional de treino ainda não entra na conta. Ele começa quando o Gênese tiver o registro de treinos.',
+    'Só força, yoga ou alongamento no dia: 15 a 45 minutos, mais 100 ml; até 60, mais 250 ml; acima disso, mais 400 ml.',
+    'Com corrida ou outro cárdio no dia: até 15 minutos, mais 100 ml; até 45, mais 200 ml; até 60, mais 350 ml; acima disso, mais 500 ml.',
+    'O adicional só vale enquanto a meta é a recomendada, e não muda o XP da água.',
     'A meta que vale é a recomendada. Você pode trocar por outro valor.',
   ],
   explicacao: [
     'A faixa de 30 a 35 ml por quilo vem de uma diretriz britânica (NICE) de nutrição para pacientes que não estão em estado grave. Usar 30 como mínima e 35 como recomendada é uma escolha do app, não da diretriz.',
     'A faixa da diretriz inclui a água dos alimentos, cerca de 20% do total. O app conta só o que você registra, então a meta fica um pouco acima dela.',
+    'Os valores do adicional são uma tabela do app, a mesma do G/inga. Não vêm de um estudo.',
     'Nenhum valor serve para todos: calor, atividade física e tamanho do corpo mudam a necessidade.',
   ],
   estudos: [
@@ -23,6 +26,28 @@ const FONTES_METAS = [{
     ['Institute of Medicine (EUA). Ingestão de água, 2004.', 'Mulheres bem hidratadas consomem em média 2,7 litros por dia e homens, 3,7, contando os alimentos. A sede basta para a maioria das pessoas saudáveis.', 'https://www.nationalacademies.org/news/report-sets-dietary-intake-levels-for-water-salt-and-potassium-to-maintain-health-and-reduce-chronic-disease-risk'],
     ['Yamada e colegas. Variation in human water turnover. Science, 2022; 378:909-915.', 'Em 5.604 pessoas, o uso de água do corpo variou com tamanho, composição corporal, atividade física e clima. Um valor único não serve para todos.', 'https://doi.org/10.1126/science.abm8668'],
     ['Sawka e colegas (ACSM). Exercise and fluid replacement. Med Sci Sports Exerc, 2007; 39(2):377-390.', 'O suor varia muito de uma pessoa para outra, por isso a reposição no treino deve ser individual.', 'https://doi.org/10.1249/mss.0b013e31802ca597'],
+  ],
+}, {
+  titulo: 'Treino',
+  regras: [
+    'Sugestão de meta: 150 minutos por semana. Você pode trocar por outro valor.',
+    'Calorias totais = MET × gasto parado por hora × horas de treino.',
+    'Calorias ativas = (MET − 1) × gasto parado por hora × horas: tira o que você gastaria sem treinar.',
+    'MET é quantas vezes a atividade gasta mais do que ficar parado. Ele muda com o tipo de treino e com a nota de esforço: 1 a 3, leve; 4 a 6 ou sem nota, moderado; 7 e 8, vigoroso; 9 e 10, muito vigoroso.',
+    'Na corrida, na caminhada, no ciclismo e na natação com a distância, vale a velocidade. Na musculação com exercícios, a média deles pelo número de séries.',
+    'Gasto parado, para homens: (10 × peso + 6,25 × altura em cm − 5 × idade + 5) ÷ 24. Para mulheres, − 161 no lugar de + 5. Sem esses dados no Perfil: 1 kcal por quilo por hora.',
+    'Duração pelas séries: 3 segundos por repetição e 90 de descanso por série.',
+  ],
+  explicacao: [
+    'A OMS conta atividade aeróbica, e cada minuto vigoroso vale por dois moderados. O app soma todos os minutos de treino do mesmo jeito, para a conta ficar simples.',
+    'Os valores de MET são médias de grupos de pessoas. O resultado é uma estimativa, e não o gasto exato do seu treino. Se você tem relógio, pode digitar as calorias dele.',
+    'Ligar a nota de esforço aos níveis de MET, usar 3 segundos por repetição e os valores do tipo "Outro" são escolhas do app.',
+  ],
+  estudos: [
+    ['Organização Mundial da Saúde. 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med, 2020; 54(24):1451-1462.', 'Adultos: de 150 a 300 minutos por semana de atividade aeróbica moderada, ou de 75 a 150 de vigorosa, e fortalecimento muscular em 2 ou mais dias.', 'https://doi.org/10.1136/bjsports-2020-102955'],
+    ['Herrmann e colegas. 2024 Adult Compendium of Physical Activities. J Sport Health Sci, 2024; 13(1):6-12.', 'Traz os valores de MET usados aqui. Serve como ponto de partida e não reflete o gasto exato de cada pessoa.', 'https://doi.org/10.1016/j.jshs.2023.10.010'],
+    ['Mifflin e colegas. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr, 1990; 51(2):241-247.', 'Equação do gasto em repouso por peso, altura, idade e sexo. O app usa a forma arredondada.', 'https://pubmed.ncbi.nlm.nih.gov/2305711/'],
+    ['ACSM. Progression models in resistance training for healthy adults. Med Sci Sports Exerc, 2009; 41(3):687-708.', 'Indica de 1 a 2 minutos de descanso entre séries para ganhar massa muscular. O app usa o meio, 90 segundos.', 'https://doi.org/10.1249/MSS.0b013e3181915670'],
   ],
 }, {
   titulo: 'Sono',

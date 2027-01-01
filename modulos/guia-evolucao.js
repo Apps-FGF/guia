@@ -48,7 +48,7 @@ function desenharSeloNivel() {
 }
 
 // ---------- Tela Evolução ----------
-const TIPOS_XP = { 'tarefa.concluida': 'Tarefa', 'lembrete.concluido': 'Lembrete', 'meta.dia': 'Meta do dia', 'meta.semana': 'Meta da semana', 'meta.mes': 'Meta do mês' };
+const TIPOS_XP = { 'tarefa.concluida': 'Tarefa', 'lembrete.concluido': 'Lembrete', 'treino.planejado': 'Treino do programa', 'meta.dia': 'Meta do dia', 'meta.semana': 'Meta da semana', 'meta.mes': 'Meta do mês' };
 const DIAS_HISTORICO = 14; // quantos dias com registro aparecem de cada vez
 let diasHistorico = DIAS_HISTORICO;
 
@@ -56,6 +56,11 @@ function abrirOrigem(r) {
   if (r.modulo === 'metas') {
     const m = estado.metas.find((x) => x.id === r.ref.split('@')[0]);
     if (!m) avisar('Essa meta foi apagada. O XP continua valendo.'); else if (m.fim) avisar('Essa meta foi encerrada ou mudou depois. O XP continua valendo.'); else abrirMeta(m);
+    return;
+  }
+  if (r.tipo === 'treino.planejado') {
+    const t = estado.treinos.find((x) => x.plano_id === r.ref);
+    if (t) abrirTreino({ treino: t }); else avisar(evolucao.vale(r) ? 'Esse treino foi apagado. O XP continua valendo.' : 'Esse treino foi apagado.');
     return;
   }
   const item = r.tipo === 'tarefa.concluida' ? estado.tarefas.find((t) => t.id === r.ref.split('@')[0]) : estado.lembretes.find((l) => l.id === r.ref);

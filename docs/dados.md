@@ -24,6 +24,13 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `Fontes` | id, titulo, tipo, autor, link, registrado_em | 1.17.0 |
 | `Colecoes` | id, nome, registrado_em, icone | 1.17.0 |
 | `Pastas` | id, nome, colecao_id, icone, registrado_em | 1.17.0 |
+| `Exercicios` | id, nome, grupo, equipamento, obs, registrado_em | 1.19.0 |
+| `MeusTreinos` | id, nome, atividade, minutos, obs, registrado_em | 1.19.0 |
+| `Treinos` | id, dia, nome, atividade, minutos, esforco, kcal_ativas, kcal_totais, kcal_estimada, distancia_km, hora, local, fc_media, obs, modelo_id, plano_id, registrado_em | 1.19.0 |
+| `TreinosExercicios` | id, pai_id, item, ordem, exercicio_id, exercicio, grupo, tipo_serie, series, repeticoes, carga_kg, registrado_em | 1.19.0 |
+| `Programas` | id, nome, duracao, registrado_em | 1.19.0 |
+| `ProgramasTreinos` | id, programa_id, dia_n, ordem, treino_id, registrado_em | 1.19.0 |
+| `TreinosPlanejados` | id, dia, modelo_id, nome, programa_id, programa, registrado_em | 1.19.0 |
 | `Evolucao` | id, tipo, modulo, ref, dia, motivo, xp, regra, situacao, registrado_em, nota | 1.2.0 |
 | `Preferencias` | id, chave, valor, registrado_em | 0.1.0 |
 
@@ -42,9 +49,10 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 - **Livros:** `pagina_inicial` = onde a pessoa já estava ao cadastrar; não conta como leitura (num livro cadastrado como "Já li", é a última página). `situacao` = `quero`, `lendo` ou `parado`. Lido não é gravado: é quem chegou à última página.
 - **Leituras:** uma linha por marcação. `pagina` = onde a pessoa parou; `tipo` = `leitura` ou `recomeco` (ler de novo, volta à página 0). As páginas lidas não são gravadas: são a diferença para a marcação anterior do mesmo livro. Apagar uma marcação do meio passa as páginas dela para a seguinte. Não tem ligação com a planilha do app G_rifo.
 - **Grifos, Fontes, Colecoes e Pastas:** as mesmas colunas do app G_rifo, explicadas em [repositorio.md](repositorio.md).
+- **Exercicios, MeusTreinos, Treinos, TreinosExercicios, Programas, ProgramasTreinos e TreinosPlanejados:** veja [treino.md](treino.md). Não têm ligação com a planilha do app G/inga.
 - **Evolucao:** histórico de XP e níveis, uma linha por ação reconhecida. `id` = `tipo:ref`, montado a partir do registro de origem (a mesma ação não conta duas vezes). `situacao` = `vale` ou `desfeito` (só `vale` soma). `nota` explica quando o XP foi zero ou menor: `limite do dia`, `marcada com atraso`, `já pontuou`. As linhas `nivel.alcancado:N` guardam o dia em que o nível chegou e, em `ref`, o XP que ele exigia.
 
-`Preferencias` é chave/valor: vale a linha mais recente de cada chave. Hoje guarda `base_colecoes` (as coleções prontas do Repositório já foram criadas), `grifo_trazido` (data do registro mais novo que já foi importado de um backup), `boas_vindas` (quando a pessoa passou pela tela de boas-vindas), `agua_meta` (`auto` = a meta de água segue a recomendada; `minha` = a pessoa escolheu o valor), `sono_meta` (igual, para a meta de sono) e `peso_kg` (peso informado até a 1.6.0, usado só enquanto o Perfil não tem peso).
+`Preferencias` é chave/valor: vale a linha mais recente de cada chave. Hoje guarda `base_colecoes` (as coleções prontas do Repositório já foram criadas), `grifo_trazido` (data do registro mais novo que já foi importado de um backup), `boas_vindas` (quando a pessoa passou pela tela de boas-vindas), `agua_meta` (`auto` = a meta de água segue a recomendada; `minha` = a pessoa escolheu o valor), `sono_meta` (igual, para a meta de sono), `treino_kcal` (`estimar` ou `relogio`, a última escolha ao registrar um treino) e `peso_kg` (peso informado até a 1.6.0, usado só enquanto o Perfil não tem peso).
 
 ## Chaves no aparelho (localStorage)
 

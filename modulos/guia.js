@@ -365,6 +365,13 @@ function grupoPerdidas(box, linhas) {
   det.appendChild(s); det.appendChild(ul); det.ontoggle = () => { perdidasAbertas = det.open; };
   box.appendChild(det);
 }
+// tarefas que os outros módulos colocam no dia (campo tarefas, em MODULOS), como o treino do programa. Quem marca é o módulo
+const tarefasDosModulos = (dia) => MODULOS.flatMap((m) => (m.tarefas ? m.tarefas(dia) : []));
+function linhaDoModulo(x, dia, extra) {
+  const perdida = dia < hoje() && !x.feito;
+  const li = itemLinha({ titulo: x.titulo, detalhe: [perdida ? 'não cumprida' : '', extra, x.detalhe].filter(Boolean).join(' · '), feito: x.feito, atrasado: perdida, marcar: x.marcar, abrir: x.abrir });
+  li.querySelector('.marcar').setAttribute('aria-label', 'Abrir ' + x.titulo); return li;
+}
 function desenharTarefasDoDia() {
   desenharSeletorDia('tarefas');
   const h = hoje();
@@ -372,13 +379,13 @@ function desenharTarefasDoDia() {
   const tarefas = estado.tarefas;
   const temAlgo = tarefas.some((t) => t.ativa !== 'nao');
   const d = diaTela.tarefas;
-  const doDia = tarefasDoDia(d), metasDia = metasQueContam(d);
-  anelDoDia('h-anel', doDia.filter((x) => x.feito).length + metasDia.filter((x) => x.e.pronta).length, doDia.length + metasDia.length);
+  const doDia = tarefasDoDia(d), metasDia = metasQueContam(d), dosModulos = tarefasDosModulos(d);
+  anelDoDia('h-anel', doDia.concat(dosModulos).filter((x) => x.feito).length + metasDia.filter((x) => x.e.pronta).length, doDia.length + dosModulos.length + metasDia.length);
 
   if (d !== h) {
     // outro dia: as tarefas daquele dia. No passado, o que ficou sem marcar é "não cumprida";
     // no futuro, marcar = adiantar.
-    const linhas = doDia.map(({ t, feito }) => linhaTarefa(t, d, d < h && !feito ? 'não cumprida' : ''));
+    const linhas = dosModulos.map((x) => linhaDoModulo(x, d)).concat(doDia.map(({ t, feito }) => linhaTarefa(t, d, d < h && !feito ? 'não cumprida' : '')));
     const metas = linhasMetas(d); grupo(box, 'Tarefas das metas', metas);
     if (linhas.length) grupo(box, d < h ? 'Tarefas do dia' : 'Tarefas do dia (marque para adiantar)', linhas);
     else if (!metas.length) { box.appendChild(el('div', 'rotulo', 'Tarefas do dia')); box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhuma tarefa neste dia.')); }
@@ -390,16 +397,18 @@ function desenharTarefasDoDia() {
   const perdidas = [];
   for (let i = DIAS_NAO_CUMPRIDAS; i >= 1; i--) {
     const dia = somaDias(h, -i);
+    tarefasDosModulos(dia).filter((x) => !x.feito).forEach((x) => perdidas.push(linhaDoModulo(x, dia, nomeDia(dia))));
     tarefasDoDia(dia).filter((x) => !x.feito).forEach(({ t }) => perdidas.push(linhaTarefa(t, dia, 'não cumprida · ' + nomeDia(dia))));
   }
-  const deHoje = tarefasDoDia(h).map(({ t }) => linhaTarefa(t, h));
+  const deHoje = dosModulos.map((x) => linhaDoModulo(x, h)).concat(tarefasDoDia(h).map(({ t }) => linhaTarefa(t, h)));
 
   // Próximas: as que não são diárias, nos próximos dias (as diárias ficariam repetidas em todo dia)
   const futuras = [];
   for (let i = 1; i <= DIAS_PROXIMOS; i++) {
     const dia = somaDias(h, i);
     const naoDiarias = tarefasDoDia(dia).filter((x) => x.t.frequencia !== 'diaria');
-    if (naoDiarias.length) { futuras.push(el('li', 'titulo-grupo', nomeDia(dia))); naoDiarias.forEach(({ t }) => futuras.push(linhaTarefa(t, dia))); }
+    const outras = tarefasDosModulos(dia);
+    if (naoDiarias.length || outras.length) { futuras.push(el('li', 'titulo-grupo', nomeDia(dia))); outras.forEach((x) => futuras.push(linhaDoModulo(x, dia))); naoDiarias.forEach(({ t }) => futuras.push(linhaTarefa(t, dia))); }
   }
 
   const metas = linhasMetas(h);
@@ -408,7 +417,7 @@ function desenharTarefasDoDia() {
   if (deHoje.length) grupo(box, 'Hoje', deHoje);
   else if (temAlgo) { box.appendChild(el('div', 'rotulo', 'Hoje')); box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhuma tarefa para hoje.')); }
   grupo(box, 'Próximas', futuras);
-  $('h-vazio').classList.toggle('escondido', !!temAlgo || !!perdidas.length || !!metas.length);
+  $('h-vazio').classList.toggle('escondido', !!temAlgo || !!box.children.length);
 }
 
 // ---------- Lembretes ----------
