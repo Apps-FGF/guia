@@ -11,7 +11,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `Conclusoes` | id, tarefa_id, dia, registrado_em | 0.2.0 |
 | `Metas` | id, titulo, modulo, fonte, tipo, periodo, alvo, unidade, dias_semana, inicio, fim, seguinte, registrado_em | 1.3.0 |
 | `Agua` | id, dia, quantidade_ml, registrado_em | 1.6.0 |
-| `Perfil` | id, dia, nome, apelido, sexo, nascimento, peso_kg, altura_cm, tempo_treino, condicionamento, massa_gorda_kg, massa_magra_kg, registrado_em | 1.8.0 |
+| `Perfil` | id, dia, nome, apelido, sexo, nascimento, peso_kg, altura_cm, tempo_treino, condicionamento, massa_gorda_kg, massa_magra_kg, registrado_em, massa_muscular_kg | 1.8.0 (massa_muscular_kg: 1.10.0) |
 | `Suplementos` | id, nome, dose, unidade, avisar_dias, registrado_em | 1.9.0 |
 | `SuplementosDia` | id, suplemento_id, dia, quantidade, registrado_em | 1.9.0 |
 | `EstoqueSuplementos` | id, suplemento_id, tipo, quantidade, registrado_em | 1.9.0 |
@@ -25,7 +25,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 - **Conclusoes:** uma linha por tarefa feita num dia, com `id` = `tarefa_id@dia`. Ocorrência sem conclusão depois que o dia passou = não cumprida. Conclusão num dia futuro = tarefa adiantada. Apagar a tarefa apaga as conclusões dela.
 - **Metas:** `fonte` diz qual registro do módulo conta para a meta. `tipo` = `tempo` (alvo em minutos), `quantidade` ou `feito`. `periodo` = `dia` ou `semana` (segunda a domingo). `dias_semana` vazio = todos. `fim` vazio = em andamento. Mudar o alvo encerra a versão antiga e cria outra (`seguinte` = id dela), para o passado não mudar. As tarefas geradas não são gravadas: são calculadas na hora. Veja [metas.md](metas.md).
 - **Agua:** uma linha por registro de água; o total do dia é a soma. Não tem ligação com a planilha do app G/inga.
-- **Perfil:** uma foto completa dos dados por dia em que algo mudou, com `id` = `perfil@dia`. Salvar de novo no mesmo dia corrige a linha. Vale a mais recente; para um dia passado, a última até ele. A idade sai de `nascimento`. Campo não informado fica vazio.
+- **Perfil:** uma foto completa dos dados por dia em que algo mudou, com `id` = `perfil@dia`. Salvar de novo no mesmo dia corrige a linha. Vale a mais recente; para um dia passado, a última até ele. A idade sai de `nascimento`. Campo não informado fica vazio. `massa_muscular_kg` é a massa muscular esquelética, digitada pela pessoa. `massa_magra_kg` não é mais pedida desde a 1.10.0: guarda o que já tinha sido registrado e só aparece no histórico.
 - **Suplementos:** `dose` = quanto por dia, em `unidade`. Os dias da semana ficam na meta do suplemento (`fonte` = `ginga.suplemento.<id>`); sem meta em andamento, ele está parado.
 - **SuplementosDia:** uma linha por suplemento tomado num dia, com `id` = `suplemento_id@dia`. `quantidade` = a dose naquele dia.
 - **EstoqueSuplementos:** `tipo` = `definir` (contagem) ou `adicionar` (compra). O que resta não é gravado: é a última contagem, mais as compras, menos as doses marcadas depois dela. Dose de um dia anterior à contagem não desconta.

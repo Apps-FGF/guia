@@ -45,7 +45,7 @@ function registrarMeta(m, dia, marcar) {
   const f = fontesDeMeta()[m.fonte]; (marcar && f.marcar || f.abrir)(dia);
 }
 const linhasMetas = (dia) => metasDoDia(dia).map(({ m, e }) => linhaMeta(m, e, dia));
-const linhasMetasPendentes = (modulo) => metasDoDia(hoje(), modulo).filter((x) => !x.e.pronta).map(({ m, e }) => linhaMeta(m, e, hoje()));
+
 // diárias de ontem (ainda dá tempo de marcar) e a semana que acabou de fechar sem chegar ao alvo
 function linhasMetasPerdidas() {
   const l = [];

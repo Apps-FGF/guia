@@ -477,13 +477,6 @@ MODULOS.push({
     const t = tarefasDoDia(dia), l = lembretesDoDia(dia);
     return { feitos: t.filter((x) => x.feito).length + l.filter((x) => x.feito_em).length, total: t.length + l.length };
   },
-  // lembretes atrasados, lembretes de hoje e tarefas de hoje (da mais urgente para a menos). As metas vêm do módulo de cada uma
-  pendentes() {
-    const h = hoje(); const aFazer = estado.lembretes.filter((l) => !l.feito_em && ehDia(l.dia));
-    return aFazer.filter((l) => l.dia < h).sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : porHora(a, b))).map((l) => linhaLembrete(l, 'atrasado · ' + nomeDia(l.dia)))
-      .concat(aFazer.filter((l) => l.dia === h).sort(porHora).map((l) => linhaLembrete(l, 'lembrete')))
-      .concat(tarefasDoDia(h).filter((x) => !x.feito).map(({ t }) => linhaTarefa(t, h)));
-  },
   resumo() {
     const ativas = estado.tarefas.filter((t) => t.ativa !== 'nao').length, lemb = estado.lembretes.filter((l) => !l.feito_em).length;
     if (!ativas && !lemb) return 'Tarefas e lembretes do seu dia';

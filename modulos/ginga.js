@@ -133,9 +133,8 @@ MODULOS.push({
   marca: '<span class="wordmark">G<span class="simbolo barra">/</span>inga</span>',
   progresso(dia) { const m = metasQueContam(dia, 'ginga'); return { feitos: m.filter((x) => x.e.pronta).length, total: m.length }; },
   // média das metas do dia: a água conta pela parte já bebida
-  parte() { const l = metasQueContam(hoje(), 'ginga'); return l.length ? l.reduce((t, { e }) => t + Math.min(1, e.feito / e.alvo), 0) / l.length : null; },
+  parte(dia) { const l = metasQueContam(dia, 'ginga'); return l.length ? l.reduce((t, { e }) => t + (e.pronta ? 1 : Math.min(1, e.feito / e.alvo)), 0) / l.length : null; },
   avisos: avisosDeEstoque,
-  pendentes: () => linhasMetasPendentes('ginga'),
   resumo() {
     const t = totalAgua(hoje()), x = metaDeAgua(hoje());
     const agua = x ? textoNumero(t) + ' de ' + ml(x.e.alvo) + ' de água' : t ? ml(t) + ' de água hoje' : '';

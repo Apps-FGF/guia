@@ -24,7 +24,7 @@ metas: [{
 
 Opcionais: `faixa` (menor e maior alvo aceitos) e `sugerir` (campos a mais no cadastro que calculam o alvo). Exemplo real: `modulos/ginga.js`. Para quem tem cadastro próprio, como os suplementos (`modulos/ginga-nutricao.js`): `marcar(dia)` (a tarefa se marca com um toque), `detalhe()`, `criar()`, `editar()` e `oculta`.
 
-A meta conta no dia do módulo dela: use `metasQueContam(dia, id)` em `progresso` e `linhasMetasPendentes(id)` em `pendentes`. Na tela Tarefas do G•uia aparecem as metas de todos os módulos.
+A meta conta no dia do módulo dela: use `metasQueContam(dia, id)` em `progresso` e, para a parte já feita aparecer no anel do Início, em `parte(dia)`. Na tela Tarefas do G•uia aparecem as metas de todos os módulos.
 
 A meta de água é criada sozinha quando a pessoa informa o peso no Perfil e acompanha o peso, menos quando ela escolhe outro valor. Regra e estudos: [fontes.md](fontes.md). Outro módulo pode fazer o mesmo com `perfilMudou()`, em `MODULOS`.
 

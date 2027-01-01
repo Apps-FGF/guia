@@ -4,7 +4,7 @@ Mostra como a pessoa está indo, nesta semana (de segunda até hoje) ou em 4 sem
 
 | Tela | Responde |
 | --- | --- |
-| Início | O que falta fazer hoje? |
+| Início | Quanto do meu dia já foi? |
 | Painel | Como estou indo? |
 | Metas | Quais são as minhas metas? (criar, mudar, registrar) |
 | Evolução | De onde veio cada XP? (histórico, níveis e regras) |
