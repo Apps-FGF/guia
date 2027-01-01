@@ -24,6 +24,24 @@ const FONTES_METAS = [{
     ['Yamada e colegas. Variation in human water turnover. Science, 2022; 378:909-915.', 'Em 5.604 pessoas, o uso de água do corpo variou com tamanho, composição corporal, atividade física e clima. Um valor único não serve para todos.', 'https://doi.org/10.1126/science.abm8668'],
     ['Sawka e colegas (ACSM). Exercise and fluid replacement. Med Sci Sports Exerc, 2007; 39(2):377-390.', 'O suor varia muito de uma pessoa para outra, por isso a reposição no treino deve ser individual.', 'https://doi.org/10.1249/mss.0b013e31802ca597'],
   ],
+}, {
+  titulo: 'Sono',
+  regras: [
+    'De 18 a 64 anos: 7 a 9 horas por noite.',
+    'A partir de 65 anos: 7 a 8 horas.',
+    'De 14 a 17 anos: 8 a 10 horas. De 6 a 13: 9 a 11.',
+    'A meta é o começo da faixa da sua idade, que sai do nascimento no Perfil. Você pode trocar por outro valor.',
+  ],
+  explicacao: [
+    'As faixas são da National Sleep Foundation, dos Estados Unidos. Usar o começo da faixa como meta é uma escolha do app: assim, toda noite dentro da faixa cumpre a meta.',
+    'O app calcula as horas pelos horários em que você foi dormir e acordou. O tempo até pegar no sono e as vezes em que acordou não são descontados. Se o seu relógio mede o sono, digite o total dele.',
+    'A nota da noite, de muito ruim a muito boa, segue o Diário de Sono de Consenso. A nota do relógio muda de uma marca para outra e serve só para comparar as suas noites. Nenhuma das duas entra na meta.',
+  ],
+  estudos: [
+    ["Hirshkowitz e colegas. National Sleep Foundation's sleep time duration recommendations. Sleep Health, 2015; 1(1):40-43.", 'Indica de 7 a 9 horas para adultos, de 7 a 8 para idosos, de 8 a 10 para adolescentes e de 9 a 11 para crianças em idade escolar.', 'https://doi.org/10.1016/j.sleh.2014.12.010'],
+    ['Watson e colegas (AASM e Sleep Research Society). Recommended amount of sleep for a healthy adult. Sleep, 2015; 38(6):843-844.', 'Adultos devem dormir 7 horas ou mais por noite, com regularidade. Mais de 9 horas pode ser adequado para jovens, para quem recupera sono atrasado e para quem está doente.', 'https://doi.org/10.5665/sleep.4716'],
+    ['Carney e colegas. The Consensus Sleep Diary. Sleep, 2012; 35(2):287-302.', 'Padroniza o diário de sono: horários, vezes em que a pessoa acordou e qualidade da noite.', 'https://doi.org/10.5665/sleep.1642'],
+  ],
 }];
 
 function abrirFontes() {

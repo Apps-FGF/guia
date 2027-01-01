@@ -45,7 +45,6 @@ function registrarMeta(m, dia, marcar) {
   const f = fontesDeMeta()[m.fonte]; (marcar && f.marcar || f.abrir)(dia);
 }
 const linhasMetas = (dia) => metasDoDia(dia).map(({ m, e }) => linhaMeta(m, e, dia));
-
 // diárias de ontem (ainda dá tempo de marcar) e a semana que acabou de fechar sem chegar ao alvo
 function linhasMetasPerdidas() {
   const l = [];
@@ -61,7 +60,7 @@ function camposAlvo(box, m, valor) {
   if (m.tipo === 'tempo') {
     const duas = el('div', 'duas'); box.appendChild(duas); const a = { type: 'number', inputmode: 'numeric', min: 0, placeholder: '0' };
     const h = campo(duas, 'Horas', 'input', a, valor ? Math.floor(valor / 60) || '' : ''); const min = campo(duas, 'Minutos', 'input', a, valor ? valor % 60 || '' : '');
-    return { ler: () => Math.max(0, Math.round((Number(h.value) || 0) * 60 + (Number(min.value) || 0))), foco: h, campos: [h, min] };
+    return { ler: () => Math.max(0, Math.round((Number(h.value) || 0) * 60 + (Number(min.value) || 0))), foco: h, campos: [h, min], definir: (v) => { h.value = Math.floor(v / 60); min.value = v % 60; } };
   }
   const q = campo(box, 'Quantidade' + (m.unidade ? ' (' + m.unidade + ')' : ''), 'input', { inputmode: 'decimal', placeholder: '0', autocomplete: 'off' }, valor ? String(valor).replace('.', ',') : '');
   return { ler: () => lerNumero(q.value), foco: q, campos: [q], definir: (v) => { q.value = String(v).replace('.', ','); } };

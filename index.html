@@ -23,6 +23,7 @@
   <symbol id="i-genese" viewBox="0 0 154 100"><path d="M75.46 24.54A36 36 0 1 0 86 50H51.98" fill="none" stroke="var(--text, #fff)" stroke-width="10"/><circle cx="109" cy="55" r="10" fill="#A82C3C"/><circle cx="135" cy="55" r="10" fill="#3CCB7F"/><circle cx="109" cy="81" r="10" fill="#D4A537"/><circle cx="135" cy="81" r="10" fill="#4A7BF7"/></symbol>
   <symbol id="i-ginga" viewBox="0 0 160 100"><path d="M75.46 24.54A36 36 0 1 0 86 50H51.98" fill="none" stroke="var(--text, #fff)" stroke-width="10"/><g transform="translate(126 50) rotate(19)" fill="#3ccb7f"><rect x="-3" y="-46" width="6" height="92"/><rect x="-15" y="-31" width="30" height="9" rx="2"/><rect x="-11" y="-40" width="22" height="7" rx="2"/><rect x="-15" y="22" width="30" height="9" rx="2"/><rect x="-11" y="33" width="22" height="7" rx="2"/></g></symbol>
   <symbol id="i-agua" viewBox="0 0 24 24"><path d="M12 3.2s6.2 6.6 6.2 11.2a6.2 6.2 0 0 1-12.4 0C5.8 9.8 12 3.2 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.2 14.6a2.9 2.9 0 0 0 2.6 2.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-sono" viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M15.5 4.5h3l-3 3.5h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-suplemento" viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M7 7h10v12.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M7 11h10v5H7z" fill="currentColor" opacity=".35"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.8 12 3.8l8.5 7V20a1 1 0 0 1-1 1H15v-6.2H9V21H4.5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   <symbol id="i-perfil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 20.5c.6-3.9 3.7-6.3 7.5-6.3s6.9 2.4 7.5 6.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
@@ -238,6 +239,19 @@
     <div id="ag-lista"></div>
   </div>
 
+  <!-- ===== G/inga: sono (modulos/ginga-sono.js) ===== -->
+  <div data-secao="sono" class="escondido">
+    <div class="seletor-dia" data-dia-de="sono"></div>
+    <div class="anel-centro" id="sn-anel"></div>
+    <div class="sob-anel">
+      <div class="rotulo">Últimos 7 dias</div>
+      <section class="semana" id="sn-semana"></section>
+      <p class="muted pequeno centro-txt" id="sn-media"></p>
+    </div>
+    <div class="sn-meta" id="sn-meta"></div>
+    <div id="sn-noite"></div>
+  </div>
+
   <!-- ===== G/inga: nutrição, só suplementos por enquanto (modulos/ginga-nutricao.js) ===== -->
   <div data-secao="nutricao" class="escondido">
     <div class="seletor-dia" data-dia-de="nutricao"></div>
@@ -259,7 +273,7 @@
   <div data-secao="perfil" class="escondido">
     <div class="rotulo">Meus dados</div>
     <section class="card">
-      <p class="muted pequeno sem-margem" id="pf-vazio">Com o seu peso, o app calcula a meta de água. Cada mudança fica guardada com a data, para você acompanhar a evolução.</p>
+      <p class="muted pequeno sem-margem" id="pf-vazio">Com o seu peso e o seu nascimento, o app calcula as metas de água e de sono. Cada mudança fica guardada com a data, para você acompanhar a evolução.</p>
       <ul id="pf-dados"></ul>
       <button class="primario largo espaco-cima" type="button" id="pf-editar"></button>
     </section>
@@ -319,6 +333,7 @@
 <script src="modulos/guia.js"></script>
 <script src="modulos/guia-evolucao.js"></script>
 <script src="modulos/ginga-nutricao.js"></script>
+<script src="modulos/ginga-sono.js"></script>
 <script src="modulos/ginga.js"></script>
 <script src="nucleo/avisos.js"></script>
 <script src="app.js"></script>
