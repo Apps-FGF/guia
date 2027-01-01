@@ -22,10 +22,10 @@ metas: [{
 }]
 ```
 
-Opcionais: `faixa` (menor e maior alvo aceitos) e `sugerir` (campos a mais no cadastro que calculam o alvo). Exemplo real: `modulos/ginga.js`. `definitivo: true` diz que um registro fecha o dia: a noite de sono abaixo do alvo já aparece como não cumprida. Para quem tem cadastro próprio, como os suplementos (`modulos/ginga-nutricao.js`): `marcar(dia)` (a tarefa se marca com um toque), `detalhe()`, `criar()`, `editar()` e `oculta`.
+Opcionais: `faixa` (menor e maior alvo aceitos) e `sugerir` (campos a mais no cadastro que calculam o alvo). Exemplo real: `modulos/ginga.js`. `definitivo: true` diz que um registro fecha o dia: a noite de sono abaixo do alvo já aparece como não cumprida. Para quem tem cadastro próprio, como os suplementos (`modulos/gomo.js`): `marcar(dia)` (a tarefa se marca com um toque), `detalhe()`, `criar()`, `editar()` e `oculta`.
 
 A meta conta no dia do módulo dela: use `metasQueContam(dia, id)` em `progresso` e, para a parte já feita aparecer no anel do Início, em `parte(dia)`. Na tela Tarefas do G•uia aparecem as metas de todos os módulos.
 
 A meta de água é criada sozinha quando a pessoa informa o peso no Perfil e acompanha o peso, menos quando ela escolhe outro valor. A de sono, quando há data de nascimento. Regra e estudos: [fontes.md](fontes.md). Outro módulo pode fazer o mesmo com `perfilMudou()`, em `MODULOS`.
 
-`fonte` fica gravada na meta: não mude depois. `tipo` = `tempo` (minutos), `quantidade` (com `unidade`) ou `feito` (valor 1). O resto (cadastro, tarefas do dia, Início, XP) já funciona.
+`fonte` fica gravada na meta: não mude depois. É ela que diz de qual módulo a meta é (`moduloDaMeta`), não a coluna `modulo`, que só guarda o módulo de quando a meta foi criada. Para levar um assunto a outro módulo, mude quem declara a fonte; os dados gravados ficam como estão. Foi assim que os suplementos (`ginga.suplemento.<id>`) passaram para o G)omo. `tipo` = `tempo` (minutos), `quantidade` (com `unidade`) ou `feito` (valor 1). O resto (cadastro, tarefas do dia, Início, XP) já funciona.

@@ -2,6 +2,17 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.13.0 · 01/01/2027
+
+Módulo novo: **G)omo**, de nutrição.
+
+- **A suplementação saiu do G/inga e agora é do G)omo**, com tudo o que já estava registrado: suplementos, estoque, doses, metas e XP. A dieta entra depois.
+- **G/inga** fica com Hidratação e Sono.
+- **Início, Painel e Metas:** o G)omo tem a linha, a cor (laranja) e a porcentagem dele. A porcentagem do dia não muda.
+- **Símbolo do Gênese com cinco pontos**, com o laranja do G)omo no centro. Ícone instalado na tela de início pode continuar com o desenho antigo.
+- **Restaurar backup:** a lista de conferência mostra também as noites de sono.
+- Nada muda na planilha nem nos backups; os antigos continuam servindo.
+
 ## 1.12.0 · 01/01/2027
 
 - **IMC no Perfil**, com a faixa (ex.: sobrepeso). A partir de 60 anos valem os limites do Ministério da Saúde para essa idade.

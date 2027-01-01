@@ -1,19 +1,22 @@
-/* Nutrição, no módulo G/inga: por enquanto só a suplementação e o estoque dela.
+/* Módulo G)omo: nutrição. Por enquanto só a suplementação e o estoque dela; a dieta entra depois, como mais uma tela.
+ *
+ * Até a 1.12.0 a suplementação ficava no G/inga. Nada do que já estava gravado foi reescrito: as abas são as mesmas,
+ * e as metas continuam com a fonte 'ginga.suplemento.<id>'. Quem diz que elas são do Gomo é a fonte (moduloDaMeta).
  *
  * Cada suplemento tem uma meta diária própria (fonte 'ginga.suplemento.<id>'), criada junto com ele: é ela que gera a
  * tarefa do dia, guarda em quais dias tomar e vale XP. Parar de tomar = encerrar a meta; o histórico fica.
  * Estoque: não há saldo gravado. Ele é a soma do que a pessoa informou menos as doses marcadas depois (estoqueDe).
  * O app G/inga, que continua à parte, não é lido nem alterado.
  *
- * Carregado antes de modulos/ginga.js, que apresenta o módulo. Os arquivos dividem as mesmas variáveis.
+ * Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html.
  */
 'use strict';
 
-const FONTE_SUPLEMENTO = 'ginga.suplemento'; // começo da fonte gravada nas metas: não mudar
+const FONTE_SUPLEMENTO = 'ginga.suplemento'; // começo da fonte gravada nas metas: não mudar, mesmo com o módulo sendo o Gomo
 const UNIDADES_SUP = [['g', 'gramas (g)'], ['ml', 'mililitros (ml)'], ['cápsula', 'cápsulas'], ['comprimido', 'comprimidos'], ['gota', 'gotas'], ['dose', 'doses']];
 const AVISAR_DIAS = 7; // padrão de "avisar quando faltar para"
 const PREVISAO_MAX = 365; // até onde a conta de quanto dura o estoque olha
-diaTela.nutricao = hoje();
+diaTela.suplementacao = hoje();
 
 const qtdSup = (s, n) => textoNumero(n) + ' ' + s.unidade + (['g', 'ml'].includes(s.unidade) || n <= 1 ? '' : 's');
 const fonteDoSup = (s) => FONTE_SUPLEMENTO + '.' + s.id;
@@ -58,7 +61,7 @@ function situacaoEstoque(s) {
   if (resta > 0) r.texto += !r.ate ? ', menos de uma dose' : dias < PREVISAO_MAX ? ', até ' + diaCurto(r.ate) : ', para mais de um ano';
   return r;
 }
-// avisos do módulo no Início e no topo da Nutrição
+// avisos do módulo no Início e no topo da Suplementação
 const avisosDeEstoque = () => supsAtivos().map((s) => ({ s, e: situacaoEstoque(s) })).filter((x) => x.e && x.e.baixo)
   .map(({ s, e }) => ({ texto: s.nome + (e.resta > 0 ? ' está acabando: ' : ': ') + e.texto, acao: ['Repor', () => abrirEstoque(s)] }));
 
@@ -114,7 +117,7 @@ function marcarSuplemento(s, dia) {
 
 // ---------- Cadastro ----------
 const novaMetaDoSup = (s, dias_semana) => ({
-  id: novoId(), titulo: tituloDoSup(s.nome), modulo: 'ginga', fonte: fonteDoSup(s), tipo: 'feito', periodo: 'dia', alvo: 1, unidade: '',
+  id: novoId(), titulo: tituloDoSup(s.nome), modulo: 'gomo', fonte: fonteDoSup(s), tipo: 'feito', periodo: 'dia', alvo: 1, unidade: '',
   dias_semana, inicio: hoje(), fim: '', seguinte: '', registrado_em: new Date().toISOString(),
 });
 function abrirSuplemento(s) {
@@ -186,9 +189,9 @@ function retomarSuplemento(s, ultima) {
   emLoteDe(() => { if (ultima) substituirVarios('Metas', [Object.assign({}, ultima, { seguinte: nova.id, registrado_em: nova.registrado_em })]); registrar('Metas', nova); });
 }
 
-// ---------- Tela Nutrição ----------
+// ---------- Tela Suplementação ----------
 // suplementos que contam num dia: [{ s, feito }], pela meta que valia nele
-const supsDoDia = (dia) => metasDoDia(dia, 'ginga').map(({ m, e }) => ({ s: supDaFonte(m.fonte), feito: e.pronta })).filter((x) => x.s);
+const supsDoDia = (dia) => metasDoDia(dia, 'gomo').map(({ m, e }) => ({ s: supDaFonte(m.fonte), feito: e.pronta })).filter((x) => x.s);
 function linhaSuplemento(s, dia, feito) {
   const e = situacaoEstoque(s);
   const li = itemLinha({ titulo: s.nome, detalhe: qtdSup(s, s.dose) + (e ? ' · ' + e.texto : ''), feito, marcar: () => marcarSuplemento(s, dia), abrir: () => abrirSuplemento(s) });
@@ -197,9 +200,9 @@ function linhaSuplemento(s, dia, feito) {
   b.onclick = (ev) => { ev.stopPropagation(); abrirEstoque(s); }; li.appendChild(b);
   return li;
 }
-function desenharNutricao() {
-  const h = hoje(); if (diaTela.nutricao > h) diaTela.nutricao = h;
-  const dia = diaTela.nutricao; desenharSeletorDia('nutricao', h);
+function desenharSuplementacao() {
+  const h = hoje(); if (diaTela.suplementacao > h) diaTela.suplementacao = h;
+  const dia = diaTela.suplementacao; desenharSeletorDia('suplementacao', h);
   const doDia = supsDoDia(dia); anelDoDia('nu-anel', doDia.filter((x) => x.feito).length, doDia.length);
   $('nu-vazio').classList.toggle('escondido', !!estado.suplementos.length);
   desenharAvisos($('nu-avisos'), dia === h ? avisosDeEstoque() : []);
@@ -220,16 +223,30 @@ function desenharNutricao() {
     const d = somaDias(h, -i), l = supsDoDia(d), n = l.filter((x) => x.feito).length;
     const col = colunaDia('button', d, n, l.length, l.length ? n + ' de ' + l.length : 'nada para tomar');
     col.type = 'button'; col.setAttribute('aria-pressed', String(d === dia));
-    col.onclick = () => { diaTela.nutricao = d; desenhar(); }; sem.appendChild(col);
+    col.onclick = () => { diaTela.suplementacao = d; desenhar(); }; sem.appendChild(col);
   }
 }
 
 // metas para o cadastro: um item para criar suplemento e, escondida, a fonte de cada um que já existe
 const metasDeSuplemento = () => [{
-  fonte: FONTE_SUPLEMENTO, titulo: 'Tomar suplemento', tipo: 'feito', unidade: '', periodos: ['dia'], registros: () => [], abrir: () => irPara('nutricao'), criar: () => abrirSuplemento(),
+  fonte: FONTE_SUPLEMENTO, titulo: 'Tomar suplemento', tipo: 'feito', unidade: '', periodos: ['dia'], registros: () => [], abrir: () => irPara('suplementacao'), criar: () => abrirSuplemento(),
 }].concat(estado.suplementos.map((s) => ({
   fonte: fonteDoSup(s), titulo: tituloDoSup(s.nome), tipo: 'feito', unidade: '', periodos: ['dia'], oculta: true,
   registros: () => estado.suplementosDia.filter((x) => x.suplemento_id === s.id).map((x) => ({ dia: x.dia, valor: 1, registrado_em: x.registrado_em })),
   detalhe: () => qtdSup(s, s.dose), marcar: (dia) => marcarSuplemento(s, dia), editar: () => abrirSuplemento(s),
-  abrir: (dia) => { irPara('nutricao'); diaTela.nutricao = dia; desenhar(); },
+  abrir: (dia) => { irPara('suplementacao'); diaTela.suplementacao = dia; desenhar(); },
 })));
+
+// ---------- O G)omo no Gênese ----------
+MODULOS.push({
+  id: 'gomo', nome: 'G)omo', icone: 'gomo', tela: 'suplementacao',
+  marca: '<span class="wordmark">G<span class="simbolo barra">)</span>omo</span>',
+  progresso(dia) { const m = metasQueContam(dia, 'gomo'); return { feitos: m.filter((x) => x.e.pronta).length, total: m.length }; },
+  avisos: avisosDeEstoque,
+  resumo() {
+    const sups = supsDoDia(hoje()); const tomados = sups.filter((s) => s.feito).length;
+    return sups.length ? tomados + ' de ' + plural(sups.length, 'suplemento', 'suplementos') : supsAtivos().length ? 'Nenhum suplemento para hoje' : 'Suplementos e estoque';
+  },
+  get metas() { return metasDeSuplemento(); },
+  telas: [{ id: 'suplementacao', nome: 'Suplementação', icone: 'suplemento', criar: ['Novo suplemento', () => abrirSuplemento()] }],
+});

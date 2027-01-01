@@ -168,7 +168,7 @@ function desenharMetas() {
   $('m-vazio-txt').textContent = possiveis ? 'Crie uma meta por dia ou por semana. O app cria as tarefas do dia e refaz a conta conforme você avança.'
     : 'Cada módulo que entrar no Gênese traz as metas dele. Você escolhe a meta aqui, e o app cria as tarefas do dia e confere pelos registros do módulo.';
   MODULOS.forEach((mod) => {
-    const l = lista.filter((m) => temFonte(m) && m.modulo === mod.id); if (!l.length) return;
+    const l = lista.filter((m) => temFonte(m) && moduloDaMeta(m) === mod.id); if (!l.length) return;
     box.appendChild(el('div', 'rotulo', mod.nome)); l.forEach((m) => box.appendChild(cartaoMeta(m)));
   });
   const fim = estado.metas.filter((m) => m.fim && !m.seguinte).sort((a, b) => (a.fim < b.fim ? 1 : -1));

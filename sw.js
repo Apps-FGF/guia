@@ -2,8 +2,8 @@
 // A versão nova é baixada inteira por trás e entra quando a pessoa toca em "Atualizar" (ou na próxima abertura).
 // IMPORTANTE: troque o nome do CACHE a cada versão publicada; é isso que faz o aviso de "Nova versão" aparecer.
 // O prefixo "guia-" continua, para apagar as versões antigas deste app.
-const CACHE = 'guia-v1.12.0';
-const ARQUIVOS = ['./', 'index.html', 'styles.css', 'app.js', 'nucleo/backup.js', 'nucleo/dados.js', 'nucleo/drive.js', 'nucleo/telas.js', 'nucleo/evolucao.js', 'nucleo/metas.js', 'nucleo/metas-tela.js', 'nucleo/perfil.js', 'nucleo/fontes.js', 'nucleo/inicio.js', 'nucleo/painel.js', 'nucleo/avisos.js', 'modulos/guia.js', 'modulos/guia-evolucao.js', 'modulos/ginga-nutricao.js', 'modulos/ginga-sono.js', 'modulos/ginga.js', 'config.js', 'manifest.webmanifest', 'privacidade.html', 'termos.html', 'icons/genese.svg', 'icons/genese-favicon.svg', 'icons/genese-180.png', 'fonts/jost-latin.woff2', 'fonts/jost-latin-ext.woff2'];
+const CACHE = 'guia-v1.13.0';
+const ARQUIVOS = ['./', 'index.html', 'styles.css', 'app.js', 'nucleo/backup.js', 'nucleo/dados.js', 'nucleo/drive.js', 'nucleo/telas.js', 'nucleo/evolucao.js', 'nucleo/metas.js', 'nucleo/metas-tela.js', 'nucleo/perfil.js', 'nucleo/fontes.js', 'nucleo/inicio.js', 'nucleo/painel.js', 'nucleo/avisos.js', 'modulos/guia.js', 'modulos/guia-evolucao.js', 'modulos/ginga-sono.js', 'modulos/ginga.js', 'modulos/gomo.js', 'config.js', 'manifest.webmanifest', 'privacidade.html', 'termos.html', 'icons/genese.svg', 'icons/genese-favicon.svg', 'icons/genese-180.png', 'fonts/jost-latin.woff2', 'fonts/jost-latin-ext.woff2'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS.map((u) => new Request(u, { cache: 'reload' }))))); self.skipWaiting(); });
 // apaga só as versões antigas deste app: os outros apps da família guardam os arquivos deles no mesmo endereço
 self.addEventListener('activate', (e) => {

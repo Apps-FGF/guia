@@ -38,6 +38,9 @@ const diaEscolhido = (m, dia) => !m.dias_semana || String(m.dias_semana).split('
 function fontesDeMeta() {
   const f = {}; MODULOS.forEach((mod) => (mod.metas || []).forEach((x) => { f[x.fonte] = Object.assign({ modulo: mod }, x); })); return f;
 }
+// De qual módulo é a meta. Vale quem declara a fonte hoje, não o que foi gravado: assim um assunto muda de módulo
+// (os suplementos foram do G/inga para o G)omo) sem reescrever a planilha, e os backups antigos continuam servindo.
+const moduloDaMeta = (m) => { const f = fontesDeMeta()[m.fonte]; return f ? f.modulo.id : m.modulo; };
 // registros de cada fonte por dia; refaz só quando os dados mudam
 let indiceMetas = { versao: -1, mapa: {} };
 function registrosDaFonte(fonte) {
@@ -95,7 +98,7 @@ function metaNoDia(m, dia) {
 
 const metasAtuais = () => estado.metas.filter((m) => !m.fim).sort((a, b) => ordenarTitulo(a, b));
 // tarefas das metas num dia (de um módulo só, se vier o id dele): o que falta primeiro
-const metasDoDia = (dia, modulo) => estado.metas.filter((m) => !modulo || m.modulo === modulo).map((m) => ({ m, e: metaNoDia(m, dia) })).filter((x) => x.e)
+const metasDoDia = (dia, modulo) => estado.metas.filter((m) => !modulo || moduloDaMeta(m) === modulo).map((m) => ({ m, e: metaNoDia(m, dia) })).filter((x) => x.e)
   .sort((a, b) => (a.e.pronta - b.e.pronta) || ordenarTitulo(a.m, b.m));
 /* O que conta no anel e nas barras do Início. Na semanal, um dia passado que ficou abaixo não é falha,
  * porque o resto foi para os outros dias; só o último dia da semana mostra que ela não fechou. */

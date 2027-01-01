@@ -104,7 +104,7 @@ function desenharPainel() {
     const r = metaNoPeriodo(m, dias) || { parte: 0, texto: 'ainda sem dia desta meta no período' };
     const pct = Math.min(100, Math.floor(100 * r.parte));
     const l = linhaPainel(anel([{ valor: r.parte }], 1, 'selo', [pct + '%']), el('b', '', m.titulo), r.texto, () => irPara('metas'));
-    l.classList.add('cor-' + m.modulo, 'p-meta'); metas.appendChild(l);
+    l.classList.add('cor-' + moduloDaMeta(m), 'p-meta'); metas.appendChild(l);
   });
   if (!atuais.length) {
     metas.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhuma meta em andamento. Crie uma para acompanhar o resultado aqui.'));

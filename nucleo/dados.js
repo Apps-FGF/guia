@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.12.0';
+const VERSAO = '1.13.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -27,7 +27,7 @@ const TABELAS = {
   // tarefa feita num dia. id = tarefa_id@dia (o mesmo dia não conta duas vezes)
   Conclusoes: ['id', 'tarefa_id', 'dia', 'registrado_em'],
   // metas (nucleo/metas.js): tipo = tempo (minutos) | quantidade | feito; periodo = dia | semana; dias_semana vazio = todos;
-  // fonte = qual registro do módulo conta para ela; fim vazio = em andamento; seguinte = id da versão nova. Desde 1.3.0
+  // fonte = qual registro do módulo conta para ela, e é ela que diz de qual módulo a meta é (modulo é só o de quando foi criada); fim vazio = em andamento; seguinte = id da versão nova. Desde 1.3.0
   Metas: ['id', 'titulo', 'modulo', 'fonte', 'tipo', 'periodo', 'alvo', 'unidade', 'dias_semana', 'inicio', 'fim', 'seguinte', 'registrado_em'],
   // água bebida (modulos/ginga.js): uma linha por registro; o dia soma todas. Desde 1.6.0
   Agua: ['id', 'dia', 'quantidade_ml', 'registrado_em'],
@@ -36,7 +36,7 @@ const TABELAS = {
   // dados da pessoa (nucleo/perfil.js): uma foto completa por dia em que algo mudou; id = perfil@dia. Desde 1.8.0
   // massa_magra_kg não é mais pedida desde a 1.10.0: fica só com o que já foi registrado
   Perfil: ['id', 'dia', 'nome', 'apelido', 'sexo', 'nascimento', 'peso_kg', 'altura_cm', 'tempo_treino', 'condicionamento', 'massa_gorda_kg', 'massa_magra_kg', 'registrado_em', 'massa_muscular_kg'],
-  // suplementos (modulos/ginga-nutricao.js): dose = quanto por dia, na unidade; os dias e a tarefa ficam na meta dele. Desde 1.9.0
+  // suplementos (modulos/gomo.js): dose = quanto por dia, na unidade; os dias e a tarefa ficam na meta dele. Desde 1.9.0
   Suplementos: ['id', 'nome', 'dose', 'unidade', 'avisar_dias', 'registrado_em'],
   // suplemento tomado num dia. id = suplemento_id@dia; quantidade = a dose naquele dia
   SuplementosDia: ['id', 'suplemento_id', 'dia', 'quantidade', 'registrado_em'],
