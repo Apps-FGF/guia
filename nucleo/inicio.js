@@ -28,7 +28,7 @@ function anel(partes, total, cls, centro) {
   const vao = cheias.length > 1 ? 0.8 : 0; let antes = 0, arcos = '';
   cheias.forEach((p) => {
     const tam = 100 * Math.min(1, p.valor / total);
-    arcos += '<circle' + (p.id ? ' class="cor-' + p.id + '"' : '') + ' cx="50" cy="50" r="45" pathLength="100" stroke="var(--accent)" stroke-dasharray="' + Math.max(0.5, tam - vao).toFixed(2) + ' 200" stroke-dashoffset="' + (-antes).toFixed(2) + '"/>';
+    arcos += '<circle' + (p.id ? ' class="cor-' + p.id + '"' : '') + ' cx="50" cy="50" r="45" pathLength="100" stroke="var(--accent-2)" stroke-dasharray="' + Math.max(0.5, tam - vao).toFixed(2) + ' 200" stroke-dashoffset="' + (-antes).toFixed(2) + '"/>';
     antes += tam;
   });
   const box = el('div', 'anel ' + (cls || ''));

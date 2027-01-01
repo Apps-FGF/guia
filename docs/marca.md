@@ -1,32 +1,48 @@
 # Marca
 
-Fonte: kit "G. LAB — Branding" (arquivos do projeto). Resumo do que vale para o G•uia:
+Fonte: kit "G. LAB — Branding" (arquivos do projeto), com o símbolo e as cores dos módulos trocados em 01/01/2027 (desde a 1.14.0). Os apps separados G/inga e G+iro continuam com as cores do kit.
 
-## Cores
+## Símbolo do Gênese
+
+Hexágono em aro com o G no centro. O G e o nome são brancos no escuro e grafite `#1C1C1E` no claro: o Gênese não tem cor própria. Cada lado é de um módulo, em sentido horário a partir do alto à direita:
+
+| Módulo | Cor | Texto no escuro | No fundo claro | Texto sobre a cor |
+| --- | --- | --- | --- | --- |
+| G•uia | `#D6304A` | `#EE5A6F` | `#B01E38` | branco |
+| G)omo | `#F28A30` | `#F28A30` | `#C25A0A` | `#0B0B0C` |
+| G+iro | `#F7D548` | `#F7D548` | `#9A7400` | `#0B0B0C` |
+| G/inga | `#2FB573` | `#2FB573` | `#1B7F4C` | `#0B0B0C` |
+| G_rifo | `#3E74F0` | `#6A95F7` | `#2A58CC` | `#0B0B0C` |
+| Galera | `#B58AF7` | `#B58AF7` | `#7C48C9` | `#0B0B0C` |
+
+- G+iro, G_rifo e Galera já têm lado no símbolo, mas ainda não são módulos do app. O Galera ainda não tem símbolo próprio.
+- No fundo claro, laranja e amarelo só em elementos grandes ou gráficos.
+- No app: `#i-genese` (`index.html`) e `icons/genese*`. O `genese-favicon.svg` tem o desenho ampliado, para caber na aba do navegador.
+- Originais (logos, ícones e módulos): `genese/identidade/final-hexagono/`, nos arquivos do projeto.
+
+## Cores do app
 
 | Token | Valor | Uso no app |
 | --- | --- | --- |
-| `guia` | `#A82C3C` | Rubi cheio: botões principais (texto branco), ponto do ícone. Só em áreas de 24px ou mais |
-| `guia-text` | `#E0606C` | Rubi clareado: textos, links, ícones e a aba ativa no fundo escuro (contraste 4.5:1) |
+| `guia` | `#D6304A` | Rubi cheio: botões principais (texto branco), ponto do ícone e anéis. Só em áreas de 24px ou mais |
+| `guia-text` | `#EE5A6F` | Rubi clareado: textos, links, ícones e a aba ativa no fundo escuro (contraste 4.5:1) |
 | `bg` | `#0B0B0C` | Fundo |
 | `surface` / `surface-raised` | `#141416` / `#1C1C1E` | Cartões / grafite (fundo do ícone) |
 | `ink` | `#FFFFFF` | Texto e o G |
 | `muted` | `#8E8E93` | Texto secundário |
 
-No `styles.css`: `--accent` = `guia-text` e `--accent-2` = `guia`.
+No `styles.css`: `--accent` = `guia-text` e `--accent-2` = `guia`. Os anéis usam `--accent-2`, a mesma cor do lado do hexágono.
 
 Regras: a marca é neutra primeiro (o Rubi só nos acentos); tema escuro é o padrão; nunca misturar a cor de outro app na mesma tela.
 
-No módulo G/inga, `--accent` e `--accent-2` são o verde `#3CCB7F`, com texto preto em cima.
+No módulo G/inga, `--accent` e `--accent-2` são o verde `#2FB573`, com texto preto em cima.
 
-No módulo G)omo, são o laranja `#F27A2E` (claro: `#B8500F`), também com texto preto em cima. Nome: `G)omo`, e só o parêntese leva cor. Símbolo: G e uma fatia de laranja.
+No módulo G)omo, são o laranja `#F28A30`, também com texto preto em cima. Nome: `G)omo`, e só o parêntese leva cor. Símbolo: G e uma fatia de laranja.
 
-Símbolo do Gênese: G branco e cinco pontos, como no dado. Em cima, G•uia e Ginga; no centro, Gomo; embaixo, Giro `#D4A537` e Grifo `#4A7BF7`.
-
-## O G e o ícone
+## O G e o ícone do G•uia
 
 - O G é sempre branco no escuro (grafite no claro). **Nunca na cor do app.**
-- Ícone: fundo grafite, G branco e o ponto vira um círculo Rubi com um check grafite (a tarefa concluída). Arquivo-fonte em `icons/icon.svg`; os PNGs (180, 192, 512 e maskable) saem dele.
+- Ícone: fundo grafite, G branco e o ponto vira um círculo Rubi com um check grafite (a tarefa concluída). No app: `#i-logo` (`index.html`).
 
 ## Wordmark
 
