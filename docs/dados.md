@@ -31,6 +31,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `Programas` | id, nome, duracao, registrado_em | 1.19.0 |
 | `ProgramasTreinos` | id, programa_id, dia_n, ordem, treino_id, registrado_em | 1.19.0 |
 | `TreinosPlanejados` | id, dia, modelo_id, nome, programa_id, programa, registrado_em | 1.19.0 |
+| `Reunioes` | id, titulo, tipo, dia, hora, hora_fim, local, pessoas, obs, repete, repete_ate, pular, registrado_em | 1.22.0 |
 | `Evolucao` | id, tipo, modulo, ref, dia, motivo, xp, regra, situacao, registrado_em, nota | 1.2.0 |
 | `Preferencias` | id, chave, valor, registrado_em | 0.1.0 |
 
@@ -50,6 +51,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 - **Leituras:** uma linha por marcação. `pagina` = onde a pessoa parou; `tipo` = `leitura` ou `recomeco` (ler de novo, volta à página 0). As páginas lidas não são gravadas: são a diferença para a marcação anterior do mesmo livro. Apagar uma marcação do meio passa as páginas dela para a seguinte. Não tem ligação com a planilha do app G_rifo.
 - **Grifos, Fontes, Colecoes e Pastas:** as mesmas colunas do app G_rifo, explicadas em [repositorio.md](repositorio.md).
 - **Exercicios, MeusTreinos, Treinos, TreinosExercicios, Programas, ProgramasTreinos e TreinosPlanejados:** veja [treino.md](treino.md). Não têm ligação com a planilha do app G/inga.
+- **Reunioes:** `tipo` = texto livre. `repete` = vazio, `semanal`, `quinzenal`, `mensal` ou `anual`, contado a partir de `dia`; `repete_ate` vazio = sem fim; `pular` = dias cancelados, separados por vírgula. `hora_fim` antes de `hora` = termina no dia seguinte. Veja [agenda.md](agenda.md).
 - **Evolucao:** histórico de XP e níveis, uma linha por ação reconhecida. `id` = `tipo:ref`, montado a partir do registro de origem (a mesma ação não conta duas vezes). `situacao` = `vale` ou `desfeito` (só `vale` soma). `nota` explica quando o XP foi zero ou menor: `limite do dia`, `marcada com atraso`, `já pontuou`. As linhas `nivel.alcancado:N` guardam o dia em que o nível chegou e, em `ref`, o XP que ele exigia.
 
 `Preferencias` é chave/valor: vale a linha mais recente de cada chave. Hoje guarda `base_colecoes` (as coleções prontas do Repositório já foram criadas), `boas_vindas` (quando a pessoa passou pela tela de boas-vindas), `agua_meta` (`auto` = a meta de água segue a recomendada; `minha` = a pessoa escolheu o valor), `sono_meta` (igual, para a meta de sono), `treino_kcal` (`estimar` ou `relogio`, a última escolha ao registrar um treino), `treino_kcal_por` (`tempo`, `exercicios` ou `tempo+exercicios`, idem) e `peso_kg` (peso informado até a 1.6.0, usado só enquanto o Perfil não tem peso).

@@ -356,10 +356,10 @@ function anelDoDia(id, feitos, total) {
   if (total) box.appendChild(anel([{ valor: feitos }], total, 'grande', [feitos + ' de ' + total, feitos === 1 ? 'feito' : 'feitos']));
 }
 let perdidasAbertas = false; // a lista de não cumpridas fica fechada até a pessoa tocar
-function grupoPerdidas(box, linhas) {
+function grupoPerdidas(box, linhas, nomes) {
   if (!linhas.length) return;
   const det = el('details', 'perdidas'); det.open = perdidasAbertas;
-  const s = el('summary'); s.appendChild(el('b', '', String(linhas.length))); s.appendChild(el('span', '', linhas.length === 1 ? 'não cumprida nos últimos dias' : 'não cumpridas nos últimos dias'));
+  const s = el('summary'); s.appendChild(el('b', '', String(linhas.length))); s.appendChild(el('span', '', (nomes || ['não cumprida nos últimos dias', 'não cumpridas nos últimos dias'])[linhas.length === 1 ? 0 : 1]));
   s.insertAdjacentHTML('beforeend', '<svg class="ic-seta" aria-hidden="true"><use href="#i-seta"/></svg>');
   const ul = el('ul'); linhas.forEach((l) => ul.appendChild(l));
   det.appendChild(s); det.appendChild(ul); det.ontoggle = () => { perdidasAbertas = det.open; };
@@ -494,6 +494,7 @@ MODULOS.push({
   telas: [
     { id: 'tarefas', nome: 'Tarefas', icone: 'tarefa', criar: ['Nova tarefa', () => abrirTarefa()] },
     { id: 'lembretes', nome: 'Lembretes', icone: 'lembrete', criar: ['Novo lembrete', () => abrirLembrete()] },
+    { id: 'agenda', nome: 'Agenda', icone: 'calendario', criar: ['Adicionar na agenda', () => criarNaAgenda()] },
     { id: 'evolucao', nome: 'Evolução', icone: 'evolucao' },
   ],
 });

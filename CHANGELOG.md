@@ -2,6 +2,16 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.22.0 · 01/01/2027
+
+**Agenda**, no G•uia, e **Reuniões**, no G*alera.
+
+- **Agenda:** tarefas, metas, lembretes e reuniões do dia numa lista só, na ordem da hora. Calendário por semana ou por mês, filtros, atrasados e lembretes sem data. O + cria uma tarefa, um lembrete ou uma reunião no dia aberto.
+- **Reuniões:** encontros de qualquer tipo (date, happy hour, piquenique, aniversário, reunião religiosa ou o que você escrever), com dia, hora, lugar e pessoas.
+- **Podem se repetir** por semana, 15 dias, mês ou ano. Dá para cancelar só um dia.
+- Reunião não é tarefa: não entra na porcentagem do dia nem vale XP.
+- O G*alera abre em Reuniões, e a linha dele no Início mostra a próxima. Uma aba nova na planilha (`Reunioes`).
+
 ## 1.21.0 · 01/01/2027
 
 **Treino** mais parecido com o app G/inga.
