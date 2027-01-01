@@ -50,7 +50,7 @@ function metDoExercicio(g, nivel) {
   if (grupo === 'Aeróbico') return forte ? [11, '02214'] : [7, '02210'];
   if (cad.equipamento === 'Peso do corpo') return forte ? [6.5, '02057'] : [3, '02056'];
   if (forte) return [6, '02050'];
-  return /agach|terra|deadlift|stiff|good morning/.test(semAcento(nomeDoExercicio(g))) ? [5, '02052'] : [3.5, '02054'];
+  return /agach|terra|deadlift|stiff|good morning/.test(semAcento(nomeDoExercicio(g) + ' ' + (cad.variacao || ''))) ? [5, '02052'] : [3.5, '02054'];
 }
 // taxa metabólica basal (kcal por dia), ou 0 se faltar algum dado no Perfil
 function basalNoDia(dia) {
@@ -61,35 +61,41 @@ function basalNoDia(dia) {
 // treino de antes do primeiro peso informado: vale o peso de hoje
 const pesoDoTreino = (dia) => pesoNoDia(dia) || pesoNoDia(hoje());
 
-// o = { dia, atividade, minutos, esforco, distancia_km, itens }. Devolve { ativas, totais, met, como } ou { falta }
+/* o = { dia, atividade, minutos, esforco, distancia_km, itens, por }. Devolve { ativas, totais, met, como, basal } ou { falta }.
+ * por = de onde sai o tempo que conta:
+ *   tempo             a duração inteira, com o MET do tipo de treino;
+ *   exercicios        só o tempo das séries, com o MET de cada exercício;
+ *   tempo+exercicios  a duração inteira, uma vez só: o pedaço das séries com o MET dos exercícios e o resto com o do tipo.
+ * No último, sem exercícios ou sem duração, vale o que houver. */
+const porTempo = (por) => por !== 'exercicios', porExercicios = (por) => por !== 'tempo';
 function estimarCalorias(o) {
-  const peso = pesoDoTreino(o.dia);
-  if (!peso) return { falta: 'peso' };
-  if (!(o.minutos > 0)) return { falta: 'minutos' };
-  const nivel = nivelDoEsforco(Number(o.esforco)), horas = o.minutos / 60;
-  let [met, codigo] = atividadeDe(o.atividade).met[nivel]; let como = o.atividade + ', esforço ' + NIVEIS_ESFORCO[nivel];
-  const kmh = o.distancia_km > 0 ? o.distancia_km / horas : 0;
-  if (kmh && MET_VELOCIDADE[o.atividade]) {
-    [, met, codigo] = MET_VELOCIDADE[o.atividade].find((f) => kmh <= f[0]); como = o.atividade + ' a ' + textoNumero(Math.round(kmh * 10) / 10) + ' km/h';
-  } else if (o.atividade === 'Musculação' && o.itens && o.itens.length) {
+  const peso = pesoDoTreino(o.dia); if (!peso) return { falta: 'peso' };
+  const nivel = nivelDoEsforco(Number(o.esforco)), duracao = porTempo(o.por) ? Number(o.minutos) || 0 : 0; const itens = porExercicios(o.por) ? o.itens || [] : [];
+  const series = minutosPelasSeries(itens), minEx = duracao ? Math.min(series, duracao) : series, minTipo = duracao - (duracao ? minEx : 0); const minutos = minEx + minTipo;
+  if (!minutos) return { falta: porTempo(o.por) ? 'minutos' : 'exercicios' };
+  const partes = []; let metMin = 0;
+  if (minEx) {
     // média dos exercícios, pesada pelo número de séries; série de aquecimento conta metade
-    let soma = 0, series = 0;
-    o.itens.forEach((g) => g.linhas.forEach((l) => {
-      const aquece = l.tipo === 'aquecimento'; const n = (Number(l.series) || 1) * (aquece ? 0.5 : 1);
-      soma += n * (aquece ? 3.5 : metDoExercicio(g, nivel)[0]); series += n;
-    }));
-    if (series) { met = Math.round(10 * soma / series) / 10; codigo = ''; como = plural(o.itens.length, 'exercício', 'exercícios') + ', esforço ' + NIVEIS_ESFORCO[nivel]; }
+    let soma = 0, n = 0;
+    itens.forEach((g) => g.linhas.forEach((l) => { const aquece = l.tipo === 'aquecimento'; const q = (Number(l.series) || 1) * (aquece ? 0.5 : 1); soma += q * (aquece ? 3.5 : metDoExercicio(g, nivel)[0]); n += q; }));
+    metMin += minEx * Math.round(10 * soma / n) / 10; partes.push(textoTempo(minEx) + ' de exercícios');
   }
-  const basal = basalNoDia(o.dia); const parado = basal ? basal / 24 : peso;
-  return { met, codigo, como, basal: !!basal, totais: Math.round(met * parado * horas), ativas: Math.round(Math.max(0, met - 1) * parado * horas) };
+  if (minTipo) {
+    let met = atividadeDe(o.atividade).met[nivel][0], nome = o.atividade; const kmh = o.distancia_km > 0 ? o.distancia_km / (minTipo / 60) : 0;
+    if (kmh && MET_VELOCIDADE[o.atividade]) { met = MET_VELOCIDADE[o.atividade].find((f) => kmh <= f[0])[1]; nome += ' a ' + textoNumero(Math.round(kmh * 10) / 10) + ' km/h'; }
+    metMin += minTipo * met; partes.push(textoTempo(minTipo) + ' de ' + nome.charAt(0).toLowerCase() + nome.slice(1));
+  }
+  const basal = basalNoDia(o.dia); const porHora = basal ? basal / 24 : peso;
+  return { met: Math.round(10 * metMin / minutos) / 10, como: partes.join(' e ') + ', esforço ' + NIVEIS_ESFORCO[nivel], basal: !!basal, totais: Math.round(metMin * porHora / 60), ativas: Math.round(Math.max(0, metMin - minutos) * porHora / 60) };
 }
 // duração pelas séries: cada uma leva 3 s por repetição mais 90 s de descanso
 const minutosPelasSeries = (itens) => Math.round(itens.reduce((t, g) => t + g.linhas.reduce((s, l) => s + (Number(l.series) || 1) * ((Number(l.repeticoes) || 10) * 3 + 90), 0), 0) / 60);
 
-/* Água a mais pelos treinos registrados no dia (ml), pela tabela de Fernando, a mesma do app G/inga.
- * Com algum cárdio no dia, vale a tabela do cárdio para o total de minutos. */
-function aguaPelosTreinos(dia) {
-  const l = estado.treinos.filter((t) => t.dia === dia && Number(t.minutos) > 0); if (!l.length) return 0;
+/* Água a mais pelo volume de treino do dia (ml), em minutos somados, pela tabela de Fernando, a mesma do app G/inga.
+ * Treino registrado só pelos exercícios entra com o tempo das séries: mais séries, mais minutos, mais água. Com algum cárdio no dia, vale a tabela do cárdio para o total de minutos. */
+// lista = outros treinos a considerar, para mostrar o efeito de um que ainda não foi salvo
+function aguaPelosTreinos(dia, lista) {
+  const l = (lista || estado.treinos).filter((t) => t.dia === dia && Number(t.minutos) > 0); if (!l.length) return 0;
   const min = l.reduce((s, t) => s + Number(t.minutos), 0);
   return l.some((t) => atividadeDe(t.atividade).agua === 'cardio') ? (min <= 15 ? 100 : min <= 45 ? 200 : min <= 60 ? 350 : 500) : (min < 15 ? 0 : min <= 45 ? 100 : min <= 60 ? 250 : 400);
 }

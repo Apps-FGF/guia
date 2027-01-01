@@ -8,7 +8,7 @@ const FONTES_METAS = [{
   titulo: 'Água',
   regras: [
     'Mínima: peso × 30 ml por dia.',
-    'Recomendada: peso × 35 ml por dia, mais um adicional nos dias de treino.',
+    'Recomendada: peso × 35 ml por dia, mais um adicional nos dias de treino, que cresce com os minutos treinados.',
     'Só força, yoga ou alongamento no dia: 15 a 45 minutos, mais 100 ml; até 60, mais 250 ml; acima disso, mais 400 ml.',
     'Com corrida ou outro cárdio no dia: até 15 minutos, mais 100 ml; até 45, mais 200 ml; até 60, mais 350 ml; acima disso, mais 500 ml.',
     'O adicional só vale enquanto a meta é a recomendada, e não muda o XP da água.',
@@ -34,14 +34,15 @@ const FONTES_METAS = [{
     'Calorias totais = MET × gasto parado por hora × horas de treino.',
     'Calorias ativas = (MET − 1) × gasto parado por hora × horas: tira o que você gastaria sem treinar.',
     'MET é quantas vezes a atividade gasta mais do que ficar parado. Ele muda com o tipo de treino e com a nota de esforço: 1 a 3, leve; 4 a 6 ou sem nota, moderado; 7 e 8, vigoroso; 9 e 10, muito vigoroso.',
-    'Na corrida, na caminhada, no ciclismo e na natação com a distância, vale a velocidade. Na musculação com exercícios, a média deles pelo número de séries.',
+    'Na corrida, na caminhada, no ciclismo e na natação com a distância, vale a velocidade. Nos exercícios, a média deles pelo número de séries.',
+    'Sem relógio, você escolhe o que conta: a duração inteira, só o tempo das séries ou os dois. Com os dois, a duração conta uma vez só: o tempo das séries pelos exercícios e o resto pelo tipo de treino.',
     'Gasto parado, para homens: (10 × peso + 6,25 × altura em cm − 5 × idade + 5) ÷ 24. Para mulheres, − 161 no lugar de + 5. Sem esses dados no Perfil: 1 kcal por quilo por hora.',
     'Duração pelas séries: 3 segundos por repetição e 90 de descanso por série.',
   ],
   explicacao: [
     'A OMS conta atividade aeróbica, e cada minuto vigoroso vale por dois moderados. O app soma todos os minutos de treino do mesmo jeito, para a conta ficar simples.',
     'Os valores de MET são médias de grupos de pessoas. O resultado é uma estimativa, e não o gasto exato do seu treino. Se você tem relógio, pode digitar as calorias dele.',
-    'Ligar a nota de esforço aos níveis de MET, usar 3 segundos por repetição e os valores do tipo "Outro" são escolhas do app.',
+    'Ligar a nota de esforço aos níveis de MET, usar 3 segundos por repetição, separar o tempo das séries do resto e os valores do tipo "Outro" são escolhas do app.',
   ],
   estudos: [
     ['Organização Mundial da Saúde. 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med, 2020; 54(24):1451-1462.', 'Adultos: de 150 a 300 minutos por semana de atividade aeróbica moderada, ou de 75 a 150 de vigorosa, e fortalecimento muscular em 2 ou mais dias.', 'https://doi.org/10.1136/bjsports-2020-102955'],

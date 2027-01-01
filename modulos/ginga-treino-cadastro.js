@@ -8,8 +8,19 @@
  */
 'use strict';
 
-const GRUPOS_MUSCULARES = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Antebraço', 'Abdômen', 'Quadríceps', 'Posterior de coxa', 'Glúteos', 'Panturrilha', 'Corpo inteiro', 'Aeróbico', 'Mobilidade'];
-const EQUIPAMENTOS = ['Barra', 'Halteres', 'Máquina', 'Polia', 'Peso do corpo', 'Kettlebell', 'Elástico', 'Outro'];
+// as mesmas listas do app G/inga
+const GRUPOS_MUSCULARES = ['Peitoral', 'Dorsal', 'Ombro', 'Trapézio', 'Bíceps', 'Tríceps', 'Antebraço', 'Abdômen', 'Lombar', 'Quadríceps', 'Posteriores', 'Glúteos', 'Adutores', 'Abdutores', 'Panturrilhas', 'Corpo inteiro', 'Aeróbico', 'Mobilidade'];
+const EQUIPAMENTOS = ['Peso do corpo', 'Halteres', 'Barra Reta', 'Barra W', 'Barra H', 'Barra Fixa', 'Paralelas', 'Máquina', 'Máquina Articulada', 'Máquina Hack', 'Hammer', 'Smith', 'Peck Deck', 'Graviton', 'Polia / cabo', 'Cross Over',
+  'Cross Over + Puxador Simples', 'Cross Over + Barra Reta', 'Cross Over + Barra W', 'Cross Over + Barra V', 'Cross Over + Corda', 'Cross Over + Tornozeleira', 'Banco', 'Banco + Halteres', 'Banco + Barra Reta', 'Banco + Barra W', 'Banco Scott', 'Banco Romano',
+  'Anilha', 'Caneleira', 'Kettlebell', 'Elástico', 'TRX / suspensão', 'Bola', 'Bosu', 'Step', 'Solo', 'Outro'];
+const NIVEIS_EXERCICIO = ['Iniciante', 'Intermediário', 'Avançado'];
+const PEGADAS = ['Pronada', 'Supinada', 'Neutra'];
+// nomes usados até a 1.20.0: o que já foi cadastrado continua valendo e aparece com o nome novo
+const NOMES_ANTIGOS = { Peito: 'Peitoral', Costas: 'Dorsal', Ombros: 'Ombro', 'Posterior de coxa': 'Posteriores', Panturrilha: 'Panturrilhas', Polia: 'Polia / cabo' };
+const nomeAtual = (v) => NOMES_ANTIGOS[v] || v || '';
+const ehFavorito = (e) => e.favorito === 'sim';
+// "Peitoral · Alto · pegada neutra · Cross Over"
+const detalheDoExercicio = (e) => [nomeAtual(e.grupo), e.variacao, e.pegada ? 'pegada ' + e.pegada.toLowerCase() : '', nomeAtual(e.equipamento)].filter(Boolean).join(' · ');
 const DURACOES = { semana: { dias: 7, nome: 'Semanal', maximo: 12 }, mes: { dias: 28, nome: 'Mensal', maximo: 3 } }; // maximo = vezes seguidas
 const umaLinha = (i) => i.value.trim().replace(/\s+/g, ' ');
 const nomeRepetido = (lista, nome, id) => lista.some((x) => x.id !== id && semAcento(x.nome) === semAcento(nome));
@@ -19,20 +30,41 @@ function linhaCadastro(nome, detalhe, abrir) {
 }
 
 // ---------- Exercícios ----------
+// os campos de um exercício; só o nome é obrigatório. ler() devolve os valores, ou null depois de avisar o que falta
+function camposDoExercicio(f, v) {
+  const lista = (l, atual) => ({ opcoes: [['', '—']].concat(l, atual && !l.includes(atual) ? [atual] : []) });
+  const nome = campo(f, 'Nome do exercício', 'input', { maxlength: 80, autocomplete: 'off', placeholder: 'ex.: Supino reto' }, v.nome);
+  const par = () => { const d = el('div', 'duas'); f.appendChild(d); return d; }; const escolha = (onde, rotulo, l, valor) => campo(onde, rotulo, 'select', lista(l, nomeAtual(valor)), nomeAtual(valor));
+  const a = par(), b = par(), c = par();
+  const g = escolha(a, 'Grupo muscular', GRUPOS_MUSCULARES, v.grupo), equipamento = escolha(a, 'Equipamento', EQUIPAMENTOS, v.equipamento);
+  const variacao = campo(b, 'Variação / posição', 'input', { maxlength: 60, autocomplete: 'off', placeholder: 'ex.: Inclinado' }, v.variacao), nivel = escolha(b, 'Nível', NIVEIS_EXERCICIO, v.nivel);
+  const pegada = escolha(c, 'Pegada', PEGADAS, v.pegada);
+  const obs = campo(f, 'Observação', 'input', { maxlength: 200, autocomplete: 'off', placeholder: 'dicas de execução, ajuste da máquina…' }, v.obs);
+  const rot = el('label', 'linha-chave'); rot.appendChild(el('span', '', '★ Favorito')); const fav = el('input', 'chave'); fav.type = 'checkbox'; fav.checked = ehFavorito(v); rot.appendChild(fav); f.appendChild(rot);
+  f.appendChild(el('p', 'muted pequeno dica-campo', 'Só o nome é obrigatório.'));
+  return { ler() {
+    const n = umaLinha(nome);
+    if (!n) { avisar('Dê um nome ao exercício'); nome.focus(); return null; }
+    if (nomeRepetido(estado.exercicios, n, v.id)) { avisar('Já existe um exercício com esse nome'); nome.focus(); return null; }
+    return { nome: n, grupo: g.value, equipamento: equipamento.value, variacao: umaLinha(variacao), nivel: nivel.value, pegada: pegada.value, obs: obs.value.trim(), favorito: fav.checked ? 'sim' : '', registrado_em: new Date().toISOString() };
+  } };
+}
+// filtros: todos, favoritos e os grupos que têm exercício. Devolve o que vale (um grupo que esvaziou volta para todos)
+const FAVORITOS = '★ Favoritos';
+const exerciciosFiltrados = (filtro) => estado.exercicios.filter((e) => !filtro || (filtro === FAVORITOS ? ehFavorito(e) : nomeAtual(e.grupo) === filtro));
+function filtrosDeExercicio(box, filtro, aoMudar) {
+  box.innerHTML = ''; const l = (estado.exercicios.some(ehFavorito) ? [FAVORITOS] : []).concat(GRUPOS_MUSCULARES.filter((g) => estado.exercicios.some((e) => nomeAtual(e.grupo) === g)));
+  if (l.length < 2 && l[0] !== FAVORITOS) return '';
+  const atual = l.includes(filtro) ? filtro : '';
+  ['Todos'].concat(l).forEach((x) => { const v = x === 'Todos' ? '' : x; const b = el('button', '', x); b.type = 'button'; b.setAttribute('aria-pressed', String(v === atual)); b.onclick = () => aoMudar(v); box.appendChild(b); });
+  return atual;
+}
 function abrirExercicio(e) {
   abrirFolha(e ? 'Editar exercício' : 'Novo exercício', (c) => {
-    const f = el('form', 'formulario'); f.noValidate = true; const v = e || {}; const lista = (l, atual) => ({ opcoes: [['', '—']].concat(l, atual && !l.includes(atual) ? [atual] : []) });
-    const nome = campo(f, 'Exercício', 'input', { maxlength: 60, autocomplete: 'off', placeholder: 'ex.: Supino inclinado' }, v.nome);
-    const duas = el('div', 'duas'); f.appendChild(duas);
-    const grupoM = campo(duas, 'Grupo muscular', 'select', lista(GRUPOS_MUSCULARES, v.grupo), v.grupo || ''); const equip = campo(duas, 'Equipamento', 'select', lista(EQUIPAMENTOS, v.equipamento), v.equipamento || '');
-    f.appendChild(el('p', 'muted pequeno dica-campo', 'O grupo e o equipamento são opcionais e deixam a estimativa de calorias mais precisa.'));
-    const obs = campo(f, 'Observação (opcional)', 'input', { maxlength: 200, autocomplete: 'off', placeholder: 'ex.: banco a 30 graus' }, v.obs);
+    const f = el('form', 'formulario'); f.noValidate = true; const v = e || {}; const campos = camposDoExercicio(f, v);
     botoesForm(f, !!e, () => { if (!confirm('Apagar "' + e.nome + '" do cadastro? Ele continua nos treinos em que já está.')) return; remover('Exercicios', e.id); fecharFolha(); salvou('Exercício apagado'); });
     f.onsubmit = (ev) => {
-      ev.preventDefault(); const n = umaLinha(nome);
-      if (!n) { avisar('Dê um nome ao exercício'); nome.focus(); return; }
-      if (nomeRepetido(estado.exercicios, n, v.id)) { avisar('Já existe um exercício com esse nome'); nome.focus(); return; }
-      const novo = { id: v.id || novoId(), nome: n, grupo: grupoM.value, equipamento: equip.value, obs: obs.value.trim(), registrado_em: new Date().toISOString() };
+      ev.preventDefault(); const lido = campos.ler(); if (!lido) return; const novo = Object.assign({ id: v.id || novoId() }, lido);
       if (e) substituirVarios('Exercicios', [novo]); else registrar('Exercicios', novo);
       fecharFolha(); salvou(e ? 'Exercício salvo' : 'Exercício criado');
     };
@@ -40,29 +72,45 @@ function abrirExercicio(e) {
     if (e) grupo(c, 'Últimas vezes', vezesDoExercicio(e.id).slice(0, 8).map((x) => { const li = el('li'); li.appendChild(el('span', '', diaCurto(x.dia))); li.appendChild(el('span', 'pf-valor', textoLinhas(x.linhas) || '—')); return li; }));
   });
 }
+let filtroExercicios = '';
 function desenharExerciciosCad() {
-  const box = $('tr-c-exercicios'); box.innerHTML = ''; const l = estado.exercicios.slice().sort(porNome);
-  GRUPOS_MUSCULARES.concat(['']).forEach((g) => grupo(box, g || 'Sem grupo', l.filter((e) => (GRUPOS_MUSCULARES.includes(e.grupo) ? e.grupo : '') === g).map((e) => linhaCadastro(e.nome, [e.equipamento, e.obs].filter(Boolean).join(' · '), () => abrirExercicio(e)))));
+  const box = $('tr-c-exercicios'); box.innerHTML = ''; const chips = el('div', 'escolhas tr-filtros'); box.appendChild(chips);
+  filtroExercicios = filtrosDeExercicio(chips, filtroExercicios, (v) => { filtroExercicios = v; desenhar(); });
+  const l = exerciciosFiltrados(filtroExercicios).sort(porNome); const grupoDe = (e) => { const g = nomeAtual(e.grupo); return GRUPOS_MUSCULARES.includes(g) ? g : ''; };
+  const linha = (e) => {
+    const li = linhaCadastro(e.nome, [e.variacao, e.pegada ? 'pegada ' + e.pegada.toLowerCase() : '', nomeAtual(e.equipamento), e.nivel, e.obs].filter(Boolean).join(' · '), () => abrirExercicio(e));
+    const b = el('button', 'tr-estrela', ehFavorito(e) ? '★' : '☆'); b.type = 'button'; b.setAttribute('aria-pressed', String(ehFavorito(e))); b.setAttribute('aria-label', 'Favorito: ' + e.nome);
+    b.onclick = (ev) => { ev.stopPropagation(); substituirVarios('Exercicios', [Object.assign({}, e, { favorito: ehFavorito(e) ? '' : 'sim', registrado_em: new Date().toISOString() })]); salvou(ehFavorito(e) ? 'Tirado dos favoritos' : 'Nos favoritos'); };
+    li.lastChild.replaceWith(b); return li;
+  };
+  GRUPOS_MUSCULARES.concat(['']).forEach((g) => grupo(box, g || 'Sem grupo', l.filter((e) => grupoDe(e) === g).map(linha)));
   if (!l.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum exercício ainda. Você também pode criar um na hora, ao montar ou registrar um treino.'));
 }
 
 // ---------- Treinos salvos ----------
 function abrirModelo(m, aoSalvar) {
-  const v = m || {}; const itens = m ? exerciciosDe(m.id) : [];
+  const id = m ? m.id : ''; let d = estado.rascunhoModelo;
+  if (d && d.id !== id) {
+    if (!confirm('O treino "' + (d.nome || 'sem nome') + '" está aberto e ainda não foi salvo. Descartar e abrir este?')) return;
+    descartarRascunho('rascunhoModelo'); d = null;
+  }
+  const v = d || Object.assign({ id, nome: '', atividade: 'Musculação', minutos: '', obs: '' }, m, { itens: m ? exerciciosDe(m.id) : [] }); const itens = v.itens;
   abrirFolha(m ? 'Editar treino salvo' : 'Novo treino', (c) => {
-    const f = el('form', 'formulario'); f.noValidate = true;
-    const nome = campo(f, 'Treino', 'input', { maxlength: 60, autocomplete: 'off', placeholder: 'ex.: Superiores completo' }, v.nome);
+    const f = el('form', 'formulario'); f.noValidate = true; const descartar = botaoDescartar('rascunhoModelo', !!m);
+    const mudou = () => { guardarRascunho(v, 'rascunhoModelo'); descartar.classList.remove('escondido'); }; const ligar = (i, k) => { i.addEventListener('input', () => { v[k] = i.value; mudou(); }); return i; };
+    const nome = ligar(campo(f, 'Treino', 'input', { maxlength: 60, autocomplete: 'off', placeholder: 'ex.: Superiores completo' }, v.nome), 'nome');
     const duas = el('div', 'duas'); f.appendChild(duas);
-    const ativ = campo(duas, 'Tipo', 'select', { opcoes: Object.keys(ATIVIDADES) }, v.atividade || 'Musculação');
-    const min = campo(duas, 'Duração (min)', 'input', { inputmode: 'numeric', autocomplete: 'off', placeholder: 'opcional' }, v.minutos);
-    f.appendChild(el('span', 'rot-campo', 'Exercícios (opcional)')); const box = el('div', 'tr-editor'); f.appendChild(box); editorExercicios(box, itens, () => {});
-    const obs = campo(f, 'Observação (opcional)', 'input', { maxlength: 200, autocomplete: 'off' }, v.obs);
+    const ativ = ligar(campo(duas, 'Tipo', 'select', { opcoes: Object.keys(ATIVIDADES) }, v.atividade), 'atividade');
+    const min = ligar(campo(duas, 'Duração (min)', 'input', { inputmode: 'numeric', autocomplete: 'off', placeholder: 'opcional' }, v.minutos), 'minutos');
+    const obs = ligar(campo(f, 'Observação (opcional)', 'input', { maxlength: 200, autocomplete: 'off' }, v.obs), 'obs');
+    f.appendChild(el('span', 'rot-campo', 'Exercícios (opcional)')); const box = el('div', 'tr-editor'); f.appendChild(box); editorExercicios(box, itens, mudou);
     botoesForm(f, !!m, () => {
       const usos = new Set(estado.programasTreinos.filter((x) => x.treino_id === m.id).map((x) => x.programa_id)).size; const pend = planosPendentes(hoje()).filter((p) => p.modelo_id === m.id);
       if (!confirm('Apagar o treino "' + m.nome + '"?' + (usos || pend.length ? ' Ele também sai dos programas e dos próximos dias.' : '') + ' O que você já treinou continua.')) return;
       emLoteDe(() => { removerExerciciosDe(m.id); estado.programasTreinos.filter((x) => x.treino_id === m.id).forEach((x) => remover('ProgramasTreinos', x.id)); pend.forEach((p) => remover('TreinosPlanejados', p.id)); remover('MeusTreinos', m.id); });
-      fecharFolha(); salvou('Treino apagado');
+      descartarRascunho('rascunhoModelo'); fecharFolha(); salvou('Treino apagado');
     });
+    f.appendChild(descartar);
     f.onsubmit = (ev) => {
       ev.preventDefault(); const n = umaLinha(nome); const txt = min.value.trim(), minutos = Math.round(lerNumero(txt));
       if (!n) { avisar('Dê um nome ao treino'); nome.focus(); return; }
@@ -74,13 +122,15 @@ function abrirModelo(m, aoSalvar) {
         salvarExerciciosDe(novo.id, itens);
         if (m && m.nome !== n) substituirVarios('TreinosPlanejados', planosPendentes(hoje()).filter((p) => p.modelo_id === m.id).map((p) => Object.assign({}, p, { nome: n, registrado_em: agora })));
       });
-      fecharFolha(); salvou(m ? 'Treino salvo' : 'Treino criado'); if (aoSalvar) aoSalvar(novo);
+      descartarRascunho('rascunhoModelo'); fecharFolha(); salvou(m ? 'Treino salvo' : 'Treino criado'); if (aoSalvar) aoSalvar(novo);
     };
     c.appendChild(f);
-  });
+  }, aoSairDoRascunho);
 }
 function desenharModelosCad() {
-  const box = $('tr-c-modelos'); box.innerHTML = '';
+  const box = $('tr-c-modelos'); box.innerHTML = ''; const r = estado.rascunhoModelo, dele = r && r.id ? modeloPorId(r.id) : null;
+  if (r && r.id && !dele) descartarRascunho('rascunhoModelo'); // o treino foi apagado em outro aparelho
+  else if (r) { const av = el('div'); desenharAvisos(av, [{ texto: 'Em andamento: ' + (r.nome || 'treino sem nome'), acao: ['Continuar', () => abrirModelo(dele)] }]); box.appendChild(av); }
   grupo(box, 'Treinos salvos', estado.meusTreinos.slice().sort(porNome).map((m) => linhaCadastro(m.nome, [m.atividade, m.minutos ? textoTempo(m.minutos) : '', contarExercicios(m.id)].filter(Boolean).join(' · '), () => abrirModelo(m))));
   if (!estado.meusTreinos.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum treino ainda. Junte os exercícios que você faz no mesmo dia e dê um nome, como "Superiores completo".'));
 }
@@ -209,9 +259,9 @@ function desenharProgramasCad() {
 
 // ---------- Exemplo, só se a pessoa pedir. Os ids são fixos: pedir em dois aparelhos não cria dois ----------
 function criarExemplo() {
-  const agora = new Date().toISOString(); const ex = [['supino', 'Supino inclinado', 'Peito', 'Halteres', 12], ['remada', 'Remada curvada', 'Costas', 'Barra', 20], ['agachamento', 'Agachamento livre', 'Quadríceps', 'Barra', 30]];
+  const agora = new Date().toISOString(); const ex = [['supino', 'Supino inclinado', 'Peitoral', 'Halteres', 12], ['remada', 'Remada curvada', 'Dorsal', 'Barra Reta', 20], ['agachamento', 'Agachamento livre', 'Quadríceps', 'Barra Reta', 30]];
   emLoteDe(() => {
-    ex.forEach(([id, nome, g, equipamento]) => registrar('Exercicios', { id: 'exemplo-' + id, nome, grupo: g, equipamento, obs: '', registrado_em: agora }));
+    ex.forEach(([id, nome, g, equipamento]) => registrar('Exercicios', { id: 'exemplo-' + id, nome, grupo: g, equipamento, variacao: '', nivel: '', pegada: '', obs: '', favorito: '', registrado_em: agora }));
     registrar('MeusTreinos', { id: 'exemplo-treino', nome: 'Corpo inteiro (exemplo)', atividade: 'Musculação', minutos: 45, obs: '', registrado_em: agora });
     salvarExerciciosDe('exemplo-treino', ex.map(([id, nome, g, , carga_kg]) => ({ exercicio_id: 'exemplo-' + id, exercicio: nome, grupo: g, linhas: [{ tipo: 'trabalho', series: 3, repeticoes: 10, carga_kg }] })));
     registrar('Programas', { id: 'exemplo-programa', nome: 'Semana 1 (exemplo)', duracao: 'semana', registrado_em: agora });

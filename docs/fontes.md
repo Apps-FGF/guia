@@ -5,7 +5,7 @@ O mesmo conteúdo aparece no app, em Perfil › Configurações (`nucleo/fontes.
 ## Água
 
 - **Mínima:** peso × 30 ml por dia.
-- **Recomendada:** peso × 35 ml por dia, mais um adicional nos dias de treino. O adicional (tabela do app, a mesma do G/inga, sem estudo por trás) sai dos minutos do dia:
+- **Recomendada:** peso × 35 ml por dia, mais um adicional nos dias de treino. O adicional (tabela do app, a mesma do G/inga, sem estudo por trás) sai do volume de treino, em minutos somados no dia (treino só pelos exercícios entra com o tempo das séries):
 
   | Minutos no dia | Só força, yoga ou alongamento | Com algum cárdio |
   | --- | --- | --- |
@@ -31,7 +31,8 @@ A faixa de 30 a 35 ml por quilo vem da diretriz CG32 do NICE, feita para pacient
 
 - **Meta sugerida:** 150 minutos por semana. O app soma todos os minutos, sem dobrar os vigorosos nem separar o que é aeróbico (simplificação do app).
 - **Calorias totais** = MET × gasto parado por hora × horas. **Ativas** = (MET − 1) × gasto parado por hora × horas.
-- **MET:** tipo de treino e esforço (1 a 3, leve; 4 a 6 ou sem nota, moderado; 7 e 8, vigoroso; 9 e 10, muito vigoroso). Com distância, vale a velocidade. Musculação com exercícios: média pelas séries (aquecimento conta metade). Tabelas e códigos em `modulos/ginga-calorias.js`, conferidos no site do Compêndio.
+- **MET:** tipo de treino e esforço (1 a 3, leve; 4 a 6 ou sem nota, moderado; 7 e 8, vigoroso; 9 e 10, muito vigoroso). Com distância, vale a velocidade. Exercícios: média pelas séries (aquecimento conta metade). Tabelas e códigos em `modulos/ginga-calorias.js`, conferidos no site do Compêndio.
+- **Tempo que conta:** pelo tempo, a duração inteira; pelos exercícios, só o tempo das séries; pelos dois, a duração uma vez só, com o pedaço das séries pelos exercícios e o resto pelo tipo de treino. Essa divisão é escolha do app.
 - **Gasto parado por hora:** taxa basal de Mifflin-St Jeor ÷ 24. Sem sexo, idade ou altura, 1 kcal por kg.
 - **Duração pelas séries:** 3 s por repetição e 90 s de descanso.
 

@@ -45,7 +45,7 @@ function abrirAgua(dia) {
 
 // ---------- Meta: calculada pelo peso do Perfil (regra e estudos em nucleo/fontes.js) ----------
 // A meta gravada é peso × 35. O adicional dos treinos do dia é somado na hora, só enquanto ela segue a recomendada: valor escolhido pela pessoa não muda.
-const adicionalDeAgua = (dia, m) => (Number(m.alvo) === Math.round(pesoNoDia(dia) * ML_POR_KG) ? aguaPelosTreinos(dia) : 0); // ginga-calorias.js
+const adicionalDeAgua = (dia, m, treinos) => (Number(m.alvo) === Math.round(pesoNoDia(dia) * ML_POR_KG) ? aguaPelosTreinos(dia, treinos) : 0); // ginga-calorias.js
 const minimaDeAgua = (dia) => Math.round(pesoNoDia(dia) * ML_POR_KG_MINIMA); // 0 = sem peso
 const recomendadaDeAgua = () => Math.round(pesoNoDia(hoje()) * ML_POR_KG);
 const metaDeAguaAtual = () => metasAtuais().find((m) => m.fonte === FONTE_AGUA);
@@ -148,7 +148,7 @@ MODULOS.push({
   get metas() { return [{
     fonte: FONTE_AGUA, titulo: 'Beber água', tipo: 'quantidade', unidade: 'ml', periodos: ['dia'], faixa: [500, 10500],
     registros: () => estado.agua.map((r) => ({ dia: r.dia, valor: r.quantidade_ml, registrado_em: r.registrado_em })),
-    abrir: abrirAgua, sugerir: sugerirPeloPeso, adicional: adicionalDeAgua,
+    abrir: abrirAgua, sugerir: sugerirPeloPeso, adicional: (dia, m) => adicionalDeAgua(dia, m),
   }, metaPossivelDeSono(), metaPossivelDeTreino()]; },
   telas: [{ id: 'hidratacao', nome: 'Hidratação', icone: 'agua', criar: ['Registrar água', () => abrirAgua(diaTela.hidratacao)] },
     { id: 'sono', nome: 'Sono', icone: 'sono', criar: ['Registrar a noite', () => abrirSono(diaTela.sono)] },

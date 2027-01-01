@@ -2,6 +2,19 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.21.0 · 01/01/2027
+
+**Treino** mais parecido com o app G/inga.
+
+- **Exercício** com grupo, equipamento, variação, nível, pegada, observação e favorito. Só o nome é obrigatório, e dá para preencher tudo sem sair do treino. Filtro por favoritos e por grupo.
+- **Cada exercício na sua caixa**, com aquecimento e trabalho separados, ao montar e ao registrar um treino.
+- **Registrar** começa por "com relógio" ou "sem relógio", mostra os campos da escolha e termina nos exercícios.
+- **Calorias sem relógio** pelo tempo, pelos exercícios ou pelos dois, sem contar o mesmo tempo duas vezes.
+- **Sair no meio não perde nada:** o treino volta em "Continuar", também ao editar e ao montar um treino salvo. O botão de descartar fica abaixo do formulário.
+- **Água:** o formulário mostra quanto os treinos do dia somam à meta recomendada.
+- O importador do app G/inga traz também variação, nível, pegada e favorito.
+- O que já foi registrado continua. Colunas novas no fim das abas `Exercicios` e `Treinos`.
+
 ## 1.20.0 · 01/01/2027
 
 - **Importar de um backup**, no Perfil, agora vale para todos os dados, e não só para os grifos. Junta o arquivo ao que você já tem, sem repetir.

@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.20.0';
+const VERSAO = '1.21.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -57,10 +57,12 @@ const TABELAS = {
   Colecoes: ['id', 'nome', 'registrado_em', 'icone'],
   Pastas: ['id', 'nome', 'colecao_id', 'icone', 'registrado_em'], // um nível só, dentro de uma coleção
   // treino (modulos/ginga-treino.js e ginga-treino-cadastro.js). Desde 1.19.0
-  Exercicios: ['id', 'nome', 'grupo', 'equipamento', 'obs', 'registrado_em'],
+  // variacao, nivel, pegada e favorito (sim | vazio) desde 1.21.0; só o nome é obrigatório
+  Exercicios: ['id', 'nome', 'grupo', 'equipamento', 'obs', 'registrado_em', 'variacao', 'nivel', 'pegada', 'favorito'],
   MeusTreinos: ['id', 'nome', 'atividade', 'minutos', 'obs', 'registrado_em'], // treinos salvos
-  // o que foi feito num dia. nome = o do treino salvo, na época; plano_id = o planejado que ele cumpre; kcal_estimada = sim | nao
-  Treinos: ['id', 'dia', 'nome', 'atividade', 'minutos', 'esforco', 'kcal_ativas', 'kcal_totais', 'kcal_estimada', 'distancia_km', 'hora', 'local', 'fc_media', 'obs', 'modelo_id', 'plano_id', 'registrado_em'],
+  // o que foi feito num dia. nome = o do treino salvo, na época; plano_id = o planejado que ele cumpre; kcal_estimada = sim | nao;
+  // kcal_por = de onde saiu a estimativa: tempo | exercicios | tempo+exercicios (desde 1.21.0)
+  Treinos: ['id', 'dia', 'nome', 'atividade', 'minutos', 'esforco', 'kcal_ativas', 'kcal_totais', 'kcal_estimada', 'distancia_km', 'hora', 'local', 'fc_media', 'obs', 'modelo_id', 'plano_id', 'registrado_em', 'kcal_por'],
   // séries de um treino salvo ou feito (pai_id): uma linha por bloco de séries iguais; item = qual exercício do treino; tipo_serie = aquecimento | trabalho
   TreinosExercicios: ['id', 'pai_id', 'item', 'ordem', 'exercicio_id', 'exercicio', 'grupo', 'tipo_serie', 'series', 'repeticoes', 'carga_kg', 'registrado_em'],
   Programas: ['id', 'nome', 'duracao', 'registrado_em'], // duracao = semana (7 dias) | mes (28 dias)
@@ -75,7 +77,7 @@ const TABELAS = {
 // nome da lista no aparelho para cada aba
 const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Metas: 'metas', Agua: 'agua', Sono: 'sono', Perfil: 'perfil', Suplementos: 'suplementos', SuplementosDia: 'suplementosDia', EstoqueSuplementos: 'estoqueSup', Livros: 'livros', Leituras: 'leituras', Grifos: 'grifos', Fontes: 'fontes', Colecoes: 'colecoes', Pastas: 'pastas', Exercicios: 'exercicios', MeusTreinos: 'meusTreinos', Treinos: 'treinos', TreinosExercicios: 'treinosEx', Programas: 'programas', ProgramasTreinos: 'programasTreinos', TreinosPlanejados: 'planejados', Evolucao: 'evolucao', Preferencias: 'prefs' };
 const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'], Metas: ['alvo'], Agua: ['quantidade_ml'], Sono: ['minutos', 'nota', 'despertares', 'nota_relogio'], Perfil: ['peso_kg', 'altura_cm', 'massa_gorda_kg', 'massa_magra_kg', 'massa_muscular_kg'], Suplementos: ['dose', 'avisar_dias'], SuplementosDia: ['quantidade'], EstoqueSuplementos: ['quantidade'], Livros: ['paginas', 'pagina_inicial'], Leituras: ['pagina'], Grifos: ['favorito'], MeusTreinos: ['minutos'], Treinos: ['minutos', 'esforco', 'kcal_ativas', 'kcal_totais', 'distancia_km', 'fc_media'], TreinosExercicios: ['item', 'ordem', 'series', 'repeticoes', 'carga_kg'], ProgramasTreinos: ['dia_n', 'ordem'] }; // colunas que são número
-const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Agua: ['dia'], Sono: ['dia', 'deitou', 'acordou', 'obs'], Perfil: ['dia', 'nome', 'apelido', 'nascimento'], Suplementos: ['nome'], SuplementosDia: ['dia'], Livros: ['titulo', 'autor'], Leituras: ['dia'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim'], Grifos: ['titulo', 'texto', 'fonte', 'pagina', 'colecao', 'tags', 'pasta'], Fontes: ['titulo', 'autor'], Colecoes: ['nome'], Pastas: ['nome'], Exercicios: ['nome', 'obs'], MeusTreinos: ['nome', 'obs'], Treinos: ['dia', 'nome', 'hora', 'local', 'obs'], TreinosExercicios: ['exercicio'], Programas: ['nome'], TreinosPlanejados: ['dia', 'nome', 'programa'] }; // continuam texto
+const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Agua: ['dia'], Sono: ['dia', 'deitou', 'acordou', 'obs'], Perfil: ['dia', 'nome', 'apelido', 'nascimento'], Suplementos: ['nome'], SuplementosDia: ['dia'], Livros: ['titulo', 'autor'], Leituras: ['dia'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim'], Grifos: ['titulo', 'texto', 'fonte', 'pagina', 'colecao', 'tags', 'pasta'], Fontes: ['titulo', 'autor'], Colecoes: ['nome'], Pastas: ['nome'], Exercicios: ['nome', 'obs', 'variacao'], MeusTreinos: ['nome', 'obs'], Treinos: ['dia', 'nome', 'hora', 'local', 'obs'], TreinosExercicios: ['exercicio'], Programas: ['nome'], TreinosPlanejados: ['dia', 'nome', 'programa'] }; // continuam texto
 
 const cfg = window.GUIA_CONFIG || {};
 const temGoogle = !!cfg.googleClientId; // sem ID do Google, só existe a opção "sem conta"
