@@ -13,6 +13,8 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `nucleo/inicio.js` | Início do Gênese: junta o dia de todos os módulos, sem conhecer nenhum por dentro |
 | `nucleo/evolucao.js` | XP, níveis e histórico (veja [evolucao.md](evolucao.md)). Não mexe na tela |
 | `nucleo/metas.js`, `nucleo/metas-tela.js` | Metas: contas e telas (veja [metas.md](metas.md)) |
+| `nucleo/perfil.js` | Dados da pessoa, com histórico por data (aba `Perfil`), e a parte deles na tela Perfil |
+| `nucleo/fontes.js` | Como as metas são calculadas, com os estudos (veja [fontes.md](fontes.md)) |
 | `nucleo/avisos.js` | Avisos: permissão, inscrição do aparelho e a folha no Perfil (veja [avisos.md](avisos.md)) |
 | `servicos/avisos/` | Serviço de envio dos avisos, que roda no Google Apps Script (não faz parte do app) |
 | `modulos/guia.js` | Módulo G•uia: tarefas, lembretes e despertador |

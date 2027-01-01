@@ -2,6 +2,16 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.7.0 · 01/01/2027
+
+Perfil completo e meta de água calculada pelo peso.
+
+- **Perfil:** nome, apelido, sexo, nascimento (o app calcula a idade), peso, altura, tempo de treino, condicionamento, massa gorda e massa magra. Cada mudança fica no histórico, com a data e a diferença.
+- **Início:** a saudação usa o apelido.
+- **Água:** mínima de 30 ml por quilo e recomendada de 35 ml por quilo. Ao salvar o peso, a meta é criada sozinha com a recomendada e acompanha o peso. Quem escolhe outro valor fica com ele. O adicional por treino entra com o registro de treinos.
+- **Configurações, no Perfil:** como as metas são calculadas, com os estudos e links.
+- Aba nova na planilha: `Perfil`.
+
 ## 1.6.0 · 31/12/2026
 
 O G/inga entra no Gênese, começando só pela Hidratação.
