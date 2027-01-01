@@ -22,7 +22,7 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `modulos/guia-evolucao.js` | O que o G•uia conta para o XP, o nível no topo do Início e a tela Evolução |
 | `modulos/ginga.js` | Módulo G/inga: Hidratação e a apresentação do módulo |
 | `modulos/ginga-sono.js` | Sono, no G/inga: noites, nota e meta pela idade |
-| `modulos/ginga-nutricao.js` | Nutrição, no G/inga: suplementos e estoque |
+| `modulos/gomo.js` | Módulo G)omo: suplementos e estoque. Até a 1.12.0 era a Nutrição do G/inga |
 | `app.js` | Perfil, backup na tela, entrada sem conta, troca de acesso e início |
 | `nucleo/backup.js` | Monta, confere e compara o backup `.json` (sem tela e sem Google) |
 | `styles.css` | Tema escuro da família com o Rubi do G•uia |

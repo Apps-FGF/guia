@@ -475,6 +475,7 @@ body.neutro { --accent: #ffffff; --accent-2: #ffffff; --no-accent: #0b0b0c; --ac
 /* cor de cada módulo, para usar dentro das telas neutras */
 .cor-guia { --accent: #e0606c; --accent-2: #a82c3c; --no-accent: #ffffff; --accent-soft: #2a1519; }
 .cor-ginga { --accent: #3ccb7f; --accent-2: #3ccb7f; --no-accent: #0b0b0c; --accent-soft: #182620; }
+.cor-gomo { --accent: #f27a2e; --accent-2: #f27a2e; --no-accent: #0b0b0c; --accent-soft: #2a1b12; }
 
 /* ===== anel de progresso ===== */
 .anel { position: relative; flex: none; }

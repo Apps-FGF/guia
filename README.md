@@ -1,6 +1,6 @@
 # Gênese
 
-LifeHub pessoal da **G./LAB** (antes, G•uia). O primeiro módulo é o **G•uia**: tarefas e lembretes. Marca: G branco com quatro pontos nas cores dos apps, sem cor própria; dentro do G•uia, Rubi `#A82C3C`.
+LifeHub pessoal da **G./LAB** (antes, G•uia). O primeiro módulo é o **G•uia**: tarefas e lembretes. Marca: G branco com cinco pontos nas cores dos apps, sem cor própria; dentro do G•uia, Rubi `#A82C3C`.
 
 Endereço do app: **https://apps-fgf.github.io/guia/** (depois de ativar o GitHub Pages, veja [docs/publicacao.md](docs/publicacao.md)).
 

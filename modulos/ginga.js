@@ -1,5 +1,5 @@
-/* Módulo G/inga: saúde. Aqui, a Hidratação e a apresentação do módulo; o Sono está em modulos/ginga-sono.js
- * e a Nutrição em modulos/ginga-nutricao.js. Treino entra depois, como mais uma tela.
+/* Módulo G/inga: saúde. Aqui, a Hidratação e a apresentação do módulo; o Sono está em modulos/ginga-sono.js.
+ * Treino entra depois, como mais uma tela. A suplementação saiu daqui na 1.13.0: é do módulo G)omo (modulos/gomo.js).
  *
  * Os registros são do Gênese (aba Agua). O app G/inga, que continua à parte, não é lido nem alterado.
  * A meta de água é uma meta comum da aba Metas (fonte 'ginga.agua'): aqui só se registra e se mostra.
@@ -134,21 +134,18 @@ MODULOS.push({
   progresso(dia) { const m = metasQueContam(dia, 'ginga'); return { feitos: m.filter((x) => x.e.pronta).length, total: m.length }; },
   // média das metas do dia: a água conta pela parte já bebida
   parte(dia) { const l = metasQueContam(dia, 'ginga'); return l.length ? l.reduce((t, { e }) => t + (e.pronta ? 1 : Math.min(1, e.feito / e.alvo)), 0) / l.length : null; },
-  avisos: avisosDeEstoque,
   resumo() {
     const t = totalAgua(hoje()), x = metaDeAgua(hoje());
     const agua = x ? textoNumero(t) + ' de ' + ml(x.e.alvo) + ' de água' : t ? ml(t) + ' de água hoje' : '';
     const noite = noiteDoDia(hoje()); const sono = noite && noite.minutos ? textoTempo(noite.minutos) + ' de sono' : '';
-    const sups = supsDoDia(hoje()); const tomados = sups.filter((s) => s.feito).length;
-    return [agua, sono, sups.length ? tomados + ' de ' + sups.length + (sups.length === 1 ? ' suplemento' : ' suplementos') : ''].filter(Boolean).join(' · ') || 'Água, sono e suplementos do seu dia';
+    return [agua, sono].filter(Boolean).join(' · ') || 'Água e sono do seu dia';
   },
   get metas() { return [{
     fonte: FONTE_AGUA, titulo: 'Beber água', tipo: 'quantidade', unidade: 'ml', periodos: ['dia'], faixa: [500, 10500],
     registros: () => estado.agua.map((r) => ({ dia: r.dia, valor: r.quantidade_ml, registrado_em: r.registrado_em })),
     abrir: abrirAgua, sugerir: sugerirPeloPeso,
-  }, metaPossivelDeSono()].concat(metasDeSuplemento()); },
+  }, metaPossivelDeSono()]; },
   telas: [{ id: 'hidratacao', nome: 'Hidratação', icone: 'agua', criar: ['Registrar água', () => abrirAgua(diaTela.hidratacao)] },
-    { id: 'sono', nome: 'Sono', icone: 'sono', criar: ['Registrar a noite', () => abrirSono(diaTela.sono)] },
-    { id: 'nutricao', nome: 'Nutrição', icone: 'suplemento', criar: ['Novo suplemento', () => abrirSuplemento()] }],
+    { id: 'sono', nome: 'Sono', icone: 'sono', criar: ['Registrar a noite', () => abrirSono(diaTela.sono)] }],
   perfilMudou() { acertarMetaDeAgua(); acertarMetaDeSono(); },
 });

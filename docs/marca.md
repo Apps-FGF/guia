@@ -19,6 +19,10 @@ Regras: a marca é neutra primeiro (o Rubi só nos acentos); tema escuro é o pa
 
 No módulo G/inga, `--accent` e `--accent-2` são o verde `#3CCB7F`, com texto preto em cima.
 
+No módulo G)omo, são o laranja `#F27A2E` (claro: `#B8500F`), também com texto preto em cima. Nome: `G)omo`, e só o parêntese leva cor. Símbolo: G e uma fatia de laranja.
+
+Símbolo do Gênese: G branco e cinco pontos, como no dado. Em cima, G•uia e Ginga; no centro, Gomo; embaixo, Giro `#D4A537` e Grifo `#4A7BF7`.
+
 ## O G e o ícone
 
 - O G é sempre branco no escuro (grafite no claro). **Nunca na cor do app.**
