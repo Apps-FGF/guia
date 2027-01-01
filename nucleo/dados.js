@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.15.0';
+const VERSAO = '1.16.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -26,7 +26,7 @@ const TABELAS = {
   Tarefas: ['id', 'titulo', 'frequencia', 'dias_semana', 'dia_mes', 'hora', 'obs', 'inicio', 'ativa', 'registrado_em', 'prioridade', 'data'],
   // tarefa feita num dia. id = tarefa_id@dia (o mesmo dia não conta duas vezes)
   Conclusoes: ['id', 'tarefa_id', 'dia', 'registrado_em'],
-  // metas (nucleo/metas.js): tipo = tempo (minutos) | quantidade | feito; periodo = dia | semana; dias_semana vazio = todos;
+  // metas (nucleo/metas.js): tipo = tempo (minutos) | quantidade | feito; periodo = dia | semana | mes (desde 1.16.0); dias_semana vazio = todos;
   // fonte = qual registro do módulo conta para ela, e é ela que diz de qual módulo a meta é (modulo é só o de quando foi criada); fim vazio = em andamento; seguinte = id da versão nova. Desde 1.3.0
   Metas: ['id', 'titulo', 'modulo', 'fonte', 'tipo', 'periodo', 'alvo', 'unidade', 'dias_semana', 'inicio', 'fim', 'seguinte', 'registrado_em'],
   // água bebida (modulos/ginga.js): uma linha por registro; o dia soma todas. Desde 1.6.0
@@ -42,15 +42,20 @@ const TABELAS = {
   SuplementosDia: ['id', 'suplemento_id', 'dia', 'quantidade', 'registrado_em'],
   // estoque: tipo = definir (contei, tenho isto) | adicionar (comprei mais). O que resta é calculado, não gravado
   EstoqueSuplementos: ['id', 'suplemento_id', 'tipo', 'quantidade', 'registrado_em'],
+  // livros (modulos/grifo-biblioteca.js): pagina_inicial = onde a pessoa já estava ao cadastrar (não conta como leitura);
+  // situacao = quero | lendo | parado; lido = chegou à última página, é calculado. Desde 1.16.0
+  Livros: ['id', 'titulo', 'autor', 'paginas', 'pagina_inicial', 'situacao', 'registrado_em'],
+  // leitura marcada num dia: pagina = onde parou. tipo = leitura | recomeco (ler de novo). Quantas páginas leu é calculado
+  Leituras: ['id', 'livro_id', 'dia', 'tipo', 'pagina', 'registrado_em'],
   // histórico de XP e níveis, escrito só por nucleo/evolucao.js. id = tipo:ref; situacao = vale | desfeito. Desde 1.2.0
   Evolucao: ['id', 'tipo', 'modulo', 'ref', 'dia', 'motivo', 'xp', 'regra', 'situacao', 'registrado_em', 'nota'],
   // escolhas da pessoa (chave/valor; vale a linha mais recente de cada chave)
   Preferencias: ['id', 'chave', 'valor', 'registrado_em'],
 };
 // nome da lista no aparelho para cada aba
-const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Metas: 'metas', Agua: 'agua', Sono: 'sono', Perfil: 'perfil', Suplementos: 'suplementos', SuplementosDia: 'suplementosDia', EstoqueSuplementos: 'estoqueSup', Evolucao: 'evolucao', Preferencias: 'prefs' };
-const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'], Metas: ['alvo'], Agua: ['quantidade_ml'], Sono: ['minutos', 'nota', 'despertares', 'nota_relogio'], Perfil: ['peso_kg', 'altura_cm', 'massa_gorda_kg', 'massa_magra_kg', 'massa_muscular_kg'], Suplementos: ['dose', 'avisar_dias'], SuplementosDia: ['quantidade'], EstoqueSuplementos: ['quantidade'] }; // colunas que são número
-const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Agua: ['dia'], Sono: ['dia', 'deitou', 'acordou', 'obs'], Perfil: ['dia', 'nome', 'apelido', 'nascimento'], Suplementos: ['nome'], SuplementosDia: ['dia'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim'] }; // continuam texto
+const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Metas: 'metas', Agua: 'agua', Sono: 'sono', Perfil: 'perfil', Suplementos: 'suplementos', SuplementosDia: 'suplementosDia', EstoqueSuplementos: 'estoqueSup', Livros: 'livros', Leituras: 'leituras', Evolucao: 'evolucao', Preferencias: 'prefs' };
+const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'], Metas: ['alvo'], Agua: ['quantidade_ml'], Sono: ['minutos', 'nota', 'despertares', 'nota_relogio'], Perfil: ['peso_kg', 'altura_cm', 'massa_gorda_kg', 'massa_magra_kg', 'massa_muscular_kg'], Suplementos: ['dose', 'avisar_dias'], SuplementosDia: ['quantidade'], EstoqueSuplementos: ['quantidade'], Livros: ['paginas', 'pagina_inicial'], Leituras: ['pagina'] }; // colunas que são número
+const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Agua: ['dia'], Sono: ['dia', 'deitou', 'acordou', 'obs'], Perfil: ['dia', 'nome', 'apelido', 'nascimento'], Suplementos: ['nome'], SuplementosDia: ['dia'], Livros: ['titulo', 'autor'], Leituras: ['dia'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim'] }; // continuam texto
 
 const cfg = window.GUIA_CONFIG || {};
 const temGoogle = !!cfg.googleClientId; // sem ID do Google, só existe a opção "sem conta"

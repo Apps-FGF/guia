@@ -4,6 +4,7 @@
  *   Diária:  todo dia escolhido tem o alvo inteiro. Cumpre quem chega ao alvo no dia.
  *   Semanal: o que falta para o alvo é dividido pelos dias escolhidos que ainda restam, de segunda a domingo.
  *            Fez menos (ou nada) num dia? O resto vai para os seguintes. Só cumpre quem chega ao alvo na semana.
+ *   Mensal:  a mesma conta da semanal, do dia 1 ao último dia do mês.
  * O app não pede registro nenhum aqui: o progresso vem dos registros dos módulos. Cada módulo diz, em MODULOS,
  * quais metas são possíveis com o que ele já registra:
  *   metas: [{
@@ -11,7 +12,7 @@
  *     titulo: 'Treino',
  *     tipo: 'tempo',                 tempo (em minutos) | quantidade | feito (sim ou não)
  *     unidade: '',                   só para quantidade: 'g', 'grifos'
- *     periodos: ['semana', 'dia'],   o primeiro é o sugerido
+ *     periodos: ['semana', 'dia'],   dia | semana | mes; o primeiro é o sugerido
  *     registros: () => [{ dia, valor, registrado_em }],   o dia soma todos; em "feito", valor 1
  *     abrir: (dia) => {},            abre o registro do módulo naquele dia
  *     faixa: [500, 10000],           menor e maior alvo aceitos (opcional)
@@ -30,6 +31,15 @@
 'use strict';
 
 const segundaDe = (dia) => somaDias(dia, -((dataDe(dia).getDay() + 6) % 7));
+const fimDoMes = (dia) => { const d = dataDe(dia); return iso(new Date(d.getFullYear(), d.getMonth() + 1, 0)); };
+/* Períodos de uma meta. de/ate = primeiro e último dia do período em que um dia está.
+ * Semana e mês são "longos": o alvo é do período inteiro e vira uma parte por dia. Os textos são os das telas. */
+const PERIODOS = {
+  dia: { de: (d) => d, ate: (d) => d, botao: 'Dia', por: 'por dia' },
+  semana: { longo: true, de: segundaDe, ate: (d) => somaDias(segundaDe(d), 6), botao: 'Semana', por: 'por semana', nome: 'semana', neste: 'nesta semana', deste: 'desta semana', cumprido: 'semana cumprida', perdido: 'semana não cumprida', ultimo: 'até domingo' },
+  mes: { longo: true, de: (d) => d.slice(0, 8) + '01', ate: fimDoMes, botao: 'Mês', por: 'por mês', nome: 'mês', neste: 'neste mês', deste: 'deste mês', cumprido: 'mês cumprido', perdido: 'mês não cumprido', ultimo: 'até o fim do mês' },
+};
+const periodoDe = (m) => PERIODOS[m.periodo] || PERIODOS.dia;
 const arred = (n) => Math.round(n * 100) / 100;
 const metaAtiva = (m, dia) => m.inicio <= dia && (!m.fim || dia <= m.fim);
 const diaEscolhido = (m, dia) => !m.dias_semana || String(m.dias_semana).split(',').includes(String(dataDe(dia).getDay()));
@@ -61,55 +71,60 @@ function somaEntre(m, de, ate) { let s = 0; for (let d = de; d <= ate; d = somaD
 const dividir = (m, total, dias) => (total <= 0 || !dias ? 0 : m.tipo === 'tempo' ? Math.max(1, Math.round(total / dias))
   : Number.isInteger(Number(m.alvo)) ? Math.ceil(arred(total / dias)) : Math.max(0.1, Math.round(10 * total / dias) / 10));
 const diasEscolhidosEntre = (m, de, ate) => { let n = 0; for (let d = de; d <= ate; d = somaDias(d, 1)) if (diaEscolhido(m, d)) n++; return n; };
-// parte da semana que a meta pegou: criada na quinta, a primeira semana é proporcional aos dias que restavam
-function parteDaSemana(m, seg) {
-  if (m.inicio <= seg) return 1;
-  const dom = somaDias(seg, 6); const n = diasEscolhidosEntre(m, m.inicio, dom);
-  return n ? n / diasEscolhidosEntre(m, seg, dom) : 1; // só sobrou dia não escolhido: vale o alvo cheio
+// parte do período que a meta pegou: criada na quinta, a primeira semana é proporcional aos dias que restavam (no mês, igual)
+function parteDoPeriodo(m, de) {
+  if (m.inicio <= de) return 1;
+  const ate = periodoDe(m).ate(de); const n = diasEscolhidosEntre(m, m.inicio, ate);
+  return n ? n / diasEscolhidosEntre(m, de, ate) : 1; // só sobrou dia não escolhido: vale o alvo cheio
 }
-const alvoDaSemana = (m, seg) => { const p = parteDaSemana(m, seg); return p === 1 ? Number(m.alvo) : dividir(m, Number(m.alvo) * p, 1); };
+const alvoDoPeriodo = (m, de) => { const p = parteDoPeriodo(m, de); return p === 1 ? Number(m.alvo) : dividir(m, Number(m.alvo) * p, 1); };
 
 /* A meta num dia, ou null se ela não cai nele.
- * { alvo, feito, pronta, falhou } do dia; na semanal também { semana: { alvo, feito, cumprida, seg } }
+ * { alvo, feito, pronta, falhou } do dia; na semanal e na mensal também { periodo: { alvo, feito, cumprido, de } }
  *   pronta = a parte do dia está feita. falhou = passou e não dá mais para compensar em outro dia. */
 function metaNoDia(m, dia) {
   if (!metaAtiva(m, dia) || !temFonte(m)) return null;
-  const h = hoje(); const feito = somaRegistros(m, dia);
-  if (!diaEscolhido(m, dia) && (!feito || m.periodo !== 'semana')) return null; // na semanal, o que foi feito em outro dia também conta
-  if (m.periodo !== 'semana') {
+  const h = hoje(); const feito = somaRegistros(m, dia); const per = periodoDe(m);
+  if (!diaEscolhido(m, dia) && (!feito || !per.longo)) return null; // na semana e no mês, o que foi feito em outro dia também conta
+  if (!per.longo) {
     const alvo = Number(m.alvo); const pronta = feito >= alvo;
     return { alvo, feito, pronta, falhou: !pronta && (dia < h || (feito > 0 && !!fontesDeMeta()[m.fonte].definitivo)) };
   }
-  const seg = segundaDe(dia); const dom = somaDias(seg, 6); const total = alvoDaSemana(m, seg);
-  const semana = { alvo: total, feito: somaEntre(m, seg, dom), seg };
-  semana.cumprida = semana.feito >= total;
+  const de = per.de(dia), ate = per.ate(dia); const total = alvoDoPeriodo(m, de);
+  const periodo = { alvo: total, feito: somaEntre(m, de, ate), de };
+  periodo.cumprido = periodo.feito >= total;
   let falta, dias;
-  if (dia > h && seg <= h) {
-    // previsão para um dia adiante nesta semana: conta com a parte de hoje feita
-    const de = somaDias(h, 1); const a = metaNoDia(m, h);
-    falta = total - Math.max(semana.feito, a ? arred(semana.feito - a.feito + Math.max(a.feito, a.alvo)) : 0);
-    dias = diasEscolhidosEntre(m, de, dom);
-  } else { falta = total - (dia > seg ? somaEntre(m, seg, somaDias(dia, -1)) : 0); dias = diasEscolhidosEntre(m, dia, dom); }
+  if (dia > h && de <= h) {
+    // previsão para um dia adiante neste período: conta com a parte de hoje feita
+    const a = metaNoDia(m, h);
+    falta = total - Math.max(periodo.feito, a ? arred(periodo.feito - a.feito + Math.max(a.feito, a.alvo)) : 0);
+    dias = diasEscolhidosEntre(m, somaDias(h, 1), ate);
+  } else { falta = total - (dia > de ? somaEntre(m, de, somaDias(dia, -1)) : 0); dias = diasEscolhidosEntre(m, dia, ate); }
   const alvo = diaEscolhido(m, dia) ? dividir(m, arred(falta), dias) : 0;
   const ultimo = dias <= 1 && diaEscolhido(m, dia);
-  const pronta = semana.cumprida || (feito >= alvo && !ultimo);
-  return { alvo, feito, pronta, semana, ultimo, falhou: dia < h && ultimo && !semana.cumprida };
+  const pronta = periodo.cumprido || (feito >= alvo && !ultimo);
+  return { alvo, feito, pronta, periodo, ultimo, falhou: dia < h && ultimo && !periodo.cumprido };
 }
 
 const metasAtuais = () => estado.metas.filter((m) => !m.fim).sort((a, b) => ordenarTitulo(a, b));
 // tarefas das metas num dia (de um módulo só, se vier o id dele): o que falta primeiro
 const metasDoDia = (dia, modulo) => estado.metas.filter((m) => !modulo || moduloDaMeta(m) === modulo).map((m) => ({ m, e: metaNoDia(m, dia) })).filter((x) => x.e)
   .sort((a, b) => (a.e.pronta - b.e.pronta) || ordenarTitulo(a.m, b.m));
-/* O que conta no anel e nas barras do Início. Na semanal, um dia passado que ficou abaixo não é falha,
- * porque o resto foi para os outros dias; só o último dia da semana mostra que ela não fechou. */
-const metasQueContam = (dia, modulo) => metasDoDia(dia, modulo).filter(({ m, e }) => (m.periodo !== 'semana' ? true
-  : e.semana.cumprida ? e.feito > 0 : dia >= hoje() || e.pronta || e.falhou));
+/* O que conta no anel e nas barras do Início. Na semanal e na mensal, um dia passado que ficou abaixo não é falha,
+ * porque o resto foi para os outros dias; só o último dia do período mostra que ela não fechou. */
+const metasQueContam = (dia, modulo) => metasDoDia(dia, modulo).filter(({ m, e }) => (!periodoDe(m).longo ? true
+  : e.periodo.cumprido ? e.feito > 0 : dia >= hoje() || e.pronta || e.falhou));
+
+// quanto do dia de um módulo já foi, contando o que está pela metade: a média das metas (para o campo parte de MODULOS)
+function parteDasMetas(dia, modulo) {
+  const l = metasQueContam(dia, modulo); return l.length ? l.reduce((t, { e }) => t + (e.pronta ? 1 : Math.min(1, e.feito / e.alvo)), 0) / l.length : null;
+}
 
 // grava a meta; se o alvo ou os dias mudaram e já há período anterior, começa uma nova versão neste período
 function salvarMeta(nova, antiga) {
   if (!antiga) { registrar('Metas', nova); return; }
   const mudou = Number(nova.alvo) !== Number(antiga.alvo) || String(nova.dias_semana) !== String(antiga.dias_semana);
-  const corte = antiga.periodo === 'semana' ? segundaDe(hoje()) : hoje();
+  const corte = periodoDe(antiga).de(hoje());
   if (!mudou || antiga.inicio >= corte) { substituirVarios('Metas', [nova]); return; }
   const id = novoId();
   emLoteDe(() => {
@@ -118,7 +133,7 @@ function salvarMeta(nova, antiga) {
   });
 }
 function encerrarMeta(m) {
-  const e = metaNoDia(m, hoje()); const fechou = e && (m.periodo === 'semana' ? e.semana.cumprida : e.pronta);
+  const e = metaNoDia(m, hoje()); const fechou = e && (e.periodo ? e.periodo.cumprido : e.pronta);
   substituirVarios('Metas', [Object.assign({}, m, { fim: fechou ? hoje() : somaDias(hoje(), -1), registrado_em: new Date().toISOString() })]);
 }
 
@@ -127,20 +142,20 @@ evolucao.modulo('metas', {
   fatos() {
     const lista = []; const diaLocal = (t) => iso(new Date(t));
     estado.metas.filter(temFonte).forEach((m) => {
-      const porDia = registrosDaFonte(m.fonte); const periodos = {};
+      const porDia = registrosDaFonte(m.fonte); const periodos = {}; const per = periodoDe(m);
       Object.keys(porDia).forEach((d) => {
-        if (!metaAtiva(m, d) || (m.periodo !== 'semana' && !diaEscolhido(m, d))) return;
-        const p = m.periodo === 'semana' ? segundaDe(d) : d; (periodos[p] || (periodos[p] = [])).push(...porDia[d]);
+        if (!metaAtiva(m, d) || (!per.longo && !diaEscolhido(m, d))) return;
+        const p = per.de(d); (periodos[p] || (periodos[p] = [])).push(...porDia[d]);
       });
       Object.keys(periodos).forEach((p) => {
-        const semana = m.periodo === 'semana'; const alvo = semana ? alvoDaSemana(m, p) : Number(m.alvo);
+        const alvo = per.longo ? alvoDoPeriodo(m, p) : Number(m.alvo);
         let soma = 0; // o registro que completou o alvo diz quando a meta foi cumprida
         const fechou = periodos[p].sort((a, b) => (String(a.registrado_em) < String(b.registrado_em) ? -1 : 1)).find((r) => { soma = arred(soma + Number(r.valor)); return soma >= alvo; });
         if (!fechou) return;
         lista.push({
-          tipo: semana ? 'meta.semana' : 'meta.dia', ref: m.id + '@' + p, dia: fechou.dia, marcado: fechou.registrado_em, motivo: m.titulo,
-          atrasada: diaLocal(fechou.registrado_em) > somaDias(semana ? somaDias(p, 6) : p, 1),
-          fator: semana ? parteDaSemana(m, p) : 1,
+          tipo: per.longo ? 'meta.' + m.periodo : 'meta.dia', ref: m.id + '@' + p, dia: fechou.dia, marcado: fechou.registrado_em, motivo: m.titulo,
+          atrasada: diaLocal(fechou.registrado_em) > somaDias(per.ate(p), 1),
+          fator: per.longo ? parteDoPeriodo(m, p) : 1,
         });
       });
     });

@@ -15,7 +15,7 @@ Hexágono em aro com o G no centro. O G e o nome são brancos no escuro e grafit
 | G_rifo | `#3E74F0` | `#6A95F7` | `#2A58CC` | `#0B0B0C` |
 | G*alera | `#B58AF7` | `#B58AF7` | `#7C48C9` | `#0B0B0C` |
 
-- G+iro e G_rifo já têm lado no símbolo, mas ainda não são módulos do app. O símbolo do G*alera é uma roda de cinco pessoas (`#i-galera`).
+- G+iro já tem lado no símbolo, mas ainda não é módulo do app. No G_rifo, o símbolo sem o G tem a caneta maior e a linha mais curta que no ícone completo. O símbolo do G*alera é uma roda de cinco pessoas (`#i-galera`).
 - Nas linhas do Início vai só o símbolo de cada módulo, sem o G (`#i-so-<id>`, 36px, desde a 1.15.0). Nos outros lugares, o ícone completo.
 - No fundo claro, laranja e amarelo só em elementos grandes ou gráficos.
 - No app: `#i-genese` (`index.html`) e `icons/genese*`. O `genese-favicon.svg` tem o desenho ampliado, para caber na aba do navegador.
@@ -39,6 +39,8 @@ Regras: a marca é neutra primeiro (o Rubi só nos acentos); tema escuro é o pa
 No módulo G/inga, `--accent` e `--accent-2` são o verde `#2FB573`, com texto preto em cima.
 
 No módulo G)omo, são o laranja `#F28A30`, também com texto preto em cima. Nome: `G)omo`, e só o parêntese leva cor. Símbolo: G e uma fatia de laranja.
+
+No módulo G_rifo, `--accent` é o azul clareado `#6A95F7` (textos e ícones) e `--accent-2`, o cheio `#3E74F0`, com texto preto em cima. Nome: `G_rifo`, e só o sublinhado leva cor.
 
 No módulo G*alera, são o lilás `#B58AF7`, também com texto preto em cima. Nome: `G*alera`, e só o asterisco leva cor.
 

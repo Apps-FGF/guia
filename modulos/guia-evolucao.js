@@ -48,7 +48,7 @@ function desenharSeloNivel() {
 }
 
 // ---------- Tela Evolução ----------
-const TIPOS_XP = { 'tarefa.concluida': 'Tarefa', 'lembrete.concluido': 'Lembrete', 'meta.dia': 'Meta do dia', 'meta.semana': 'Meta da semana' };
+const TIPOS_XP = { 'tarefa.concluida': 'Tarefa', 'lembrete.concluido': 'Lembrete', 'meta.dia': 'Meta do dia', 'meta.semana': 'Meta da semana', 'meta.mes': 'Meta do mês' };
 const DIAS_HISTORICO = 14; // quantos dias com registro aparecem de cada vez
 let diasHistorico = DIAS_HISTORICO;
 
