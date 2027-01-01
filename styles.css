@@ -521,9 +521,6 @@ button.largo { border-radius: 99px; }
 .perdidas ul { border-top: 1px solid var(--linha); padding-bottom: 6px; }
 
 /* ===== Início do Gênese ===== */
-.proximas { background: var(--card-2); padding: 5px 18px; margin-bottom: 10px; }
-.proximas .ver-mais { display: block; margin: 0 auto; padding: 10px 12px; font-size: 15px; }
-.proximas ul + ul { border-top: 1px solid var(--linha); }
 button.area { width: 100%; min-height: 62px; padding: 9px 0; border-radius: 0; background: none; color: var(--text); text-align: left; font-weight: 400; display: flex; align-items: center; gap: 12px; }
 button.area + button.area { border-top: 1px solid var(--linha); }
 .area .logo { flex: none; width: 44px; height: 29px; }
@@ -531,6 +528,7 @@ button.area + button.area { border-top: 1px solid var(--linha); }
 .area .item-txt b { font-size: 19px; line-height: 1.2; }
 .area-pct { color: var(--accent); font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .semana { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 8px; }
+.sob-anel { margin-bottom: 20px; } /* os 7 dias, logo abaixo do anel grande */
 .sem-dia { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); }
 .sem-dia.livre circle { stroke-dasharray: 3 4; }
 .sem-dia.hoje { color: var(--text); font-weight: 500; }
@@ -584,7 +582,7 @@ button.meta-topo { width: 100%; display: flex; align-items: center; gap: 12px; p
 .previa-meta { margin: 4px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--card-2); color: #c7c7cc; font-size: 14px; }
 
 /* ===== G/inga: hidratação ===== */
-.ag-meta { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: -6px 0 18px; }
+.ag-meta { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 18px; }
 .ag-meta:empty { display: none; }
 button.sem-dia { background: none; padding: 4px 0; font-weight: 400; }
 button.sem-dia[aria-pressed="true"] { color: var(--accent); font-weight: 500; }
@@ -595,7 +593,7 @@ button.quadradinho:disabled { opacity: .35; cursor: default; }
 #ag-anel .anel b { font-size: 28px; } /* cabe "10.000 ml" */
 
 /* ===== G/inga: sono ===== */
-.sn-meta { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 18px 0; text-align: center; }
+.sn-meta { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 18px; text-align: center; }
 .centro-txt { text-align: center; margin: 10px 0 0; }
 .centro-txt:empty { display: none; }
 

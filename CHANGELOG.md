@@ -8,10 +8,20 @@ O Sono entra no G/inga, entre a Hidratação e a Nutrição.
 
 - **Registrar a noite:** a que horas foi dormir e acordou, e o app calcula quanto dormiu. Quem tem relógio pode digitar o total dele. Se quiser, diga como foi a noite (de muito ruim a muito boa), quantas vezes acordou, a nota do relógio e uma observação.
 - **Meta pela idade:** 7 a 9 horas de 18 a 64 anos e 7 a 8 a partir dos 65. A meta é o começo da faixa e aceita outro valor. Ela é criada sozinha ao salvar o Perfil ou a primeira noite, se o Perfil tiver a data de nascimento, e vale XP como as outras.
-- **Noite curta:** sai das pendências do dia, porque não dá mais para completar, e conta como meta não cumprida.
+- **Noite curta:** a meta aparece logo como não cumprida, porque não dá mais para completar, e o anel mostra a parte dormida.
 - **Últimos 7 dias** logo abaixo do anel, com a média de horas e da nota.
 - **Estudos:** a regra do sono entra em Perfil › Configurações.
 - Aba nova na planilha: `Sono`. O app G/inga e a planilha dele não são lidos nem alterados.
+
+## 1.10.0 · 01/01/2027
+
+Início mais limpo e massa muscular no Perfil.
+
+- **Anel do Início:** o que está pela metade já aparece, na cor do módulo. Antes, a água só entrava no anel com a meta do dia cumprida. A porcentagem e os últimos 7 dias seguem a mesma conta.
+- **Últimos 7 dias** logo abaixo do anel grande, no Início, na Hidratação e na Nutrição.
+- **Início** sem a lista do que falta fazer: ficam os gráficos, os avisos de estoque e a linha de cada app. As tarefas continuam dentro de cada app.
+- **Perfil:** massa muscular esquelética no lugar da massa magra. É um valor digitado, sem conta pela diferença do peso. A massa magra já registrada continua no histórico.
+- Coluna nova na aba `Perfil` da planilha: `massa_muscular_kg`, no fim.
 
 ## 1.9.0 · 01/01/2027
 

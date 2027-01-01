@@ -137,12 +137,11 @@
   <div data-secao="inicio" class="escondido inicio">
     <div id="inicio-avisos"></div>
     <div class="anel-centro" id="inicio-anel"></div>
-    <section class="card proximas escondido" id="inicio-dia"></section>
-    <div id="inicio-areas"></div>
-    <div>
+    <div class="sob-anel">
       <div class="rotulo">Seus últimos 7 dias</div>
       <section class="semana" id="inicio-semana"></section>
     </div>
+    <div id="inicio-areas"></div>
   </div>
 
   <!-- ===== Painel: resultados e metas no período (nucleo/painel.js) ===== -->
@@ -231,20 +230,24 @@
   <div data-secao="hidratacao" class="escondido">
     <div class="seletor-dia" data-dia-de="hidratacao"></div>
     <div class="anel-centro" id="ag-anel"></div>
+    <div class="sob-anel">
+      <div class="rotulo">Últimos 7 dias</div>
+      <section class="semana" id="ag-semana"></section>
+    </div>
     <div class="ag-meta" id="ag-meta"></div>
     <div id="ag-botoes"></div>
     <div id="ag-lista"></div>
-    <div class="rotulo">Últimos 7 dias</div>
-    <section class="semana" id="ag-semana"></section>
   </div>
 
   <!-- ===== G/inga: sono (modulos/ginga-sono.js) ===== -->
   <div data-secao="sono" class="escondido">
     <div class="seletor-dia" data-dia-de="sono"></div>
     <div class="anel-centro" id="sn-anel"></div>
-    <div class="rotulo">Últimos 7 dias</div>
-    <section class="semana" id="sn-semana"></section>
-    <p class="muted pequeno centro-txt" id="sn-media"></p>
+    <div class="sob-anel">
+      <div class="rotulo">Últimos 7 dias</div>
+      <section class="semana" id="sn-semana"></section>
+      <p class="muted pequeno centro-txt" id="sn-media"></p>
+    </div>
     <div class="sn-meta" id="sn-meta"></div>
     <div id="sn-noite"></div>
   </div>
@@ -254,16 +257,16 @@
     <div class="seletor-dia" data-dia-de="nutricao"></div>
     <div id="nu-avisos"></div>
     <div class="anel-centro" id="nu-anel"></div>
+    <div class="sob-anel" id="nu-7">
+      <div class="rotulo">Últimos 7 dias</div>
+      <section class="semana" id="nu-semana"></section>
+    </div>
     <div id="nu-lista"></div>
     <section class="card vazio escondido" id="nu-vazio">
       <svg class="ic-grande"><use href="#i-suplemento"/></svg>
       <b>Nenhum suplemento ainda</b>
       <p class="muted pequeno">Cadastre o que você toma e quanto tem em casa. O app cria a tarefa do dia, desconta do estoque e avisa quando estiver acabando. Toque no + para começar.</p>
     </section>
-    <div id="nu-7">
-      <div class="rotulo">Últimos 7 dias</div>
-      <section class="semana" id="nu-semana"></section>
-    </div>
   </div>
 
   <!-- ===== Perfil ===== -->
