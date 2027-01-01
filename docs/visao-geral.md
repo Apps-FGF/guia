@@ -21,6 +21,7 @@ Irmãos: G/inga (corpo: treino e dieta), G+iro (finanças) e G_rifo (conheciment
 | Perfil com histórico por data; apelido na saudação | |
 | G/inga: Hidratação, com metas mínima e recomendada pelo peso | G+iro, G_rifo e Galera como módulos |
 | XP, níveis e histórico, na tela Evolução | |
+| Painel: resultados, metas e XP da semana ou de 4 semanas | |
 | Entrar com Google ou sem conta, trocar a forma de acesso | Avisos no horário |
 | Tarefas (uma vez, diária, semanal, mensal) com prioridade, em tela própria | Listas ou etiquetas |
 | Seletor de dia em Tarefas e Lembretes (passado e futuro; dá para adiantar) | |

@@ -494,8 +494,4 @@ MODULOS.push({
     { id: 'lembretes', nome: 'Lembretes', icone: 'lembrete', criar: ['Novo lembrete', () => abrirLembrete()] },
     { id: 'evolucao', nome: 'Evolução', icone: 'evolucao' },
   ],
-  acoes: [
-    ['Tarefa', () => { diaTela.tarefas = hoje(); abrirTarefa(); }],
-    ['Lembrete', () => { diaTela.lembretes = hoje(); abrirLembrete(); }],
-  ],
 });

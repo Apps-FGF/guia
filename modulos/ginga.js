@@ -144,5 +144,4 @@ MODULOS.push({
   }],
   telas: [{ id: 'hidratacao', nome: 'Hidratação', icone: 'agua', criar: ['Registrar água', () => abrirAgua(diaTela.hidratacao)] }],
   perfilMudou: acertarMetaDeAgua,
-  acoes: [['Água', () => abrirAgua(hoje())]],
 });

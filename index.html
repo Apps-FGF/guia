@@ -34,6 +34,7 @@
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-alarme" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 9.2V13l2.6 1.8M4 5.5 6.8 3M20 5.5 17.2 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-evolucao" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-painel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3.8" y="3.8" width="7" height="9.2" rx="1.6"/><rect x="13.2" y="3.8" width="7" height="5.4" rx="1.6"/><rect x="3.8" y="15.4" width="7" height="4.8" rx="1.6"/><rect x="13.2" y="11.6" width="7" height="8.6" rx="1.6"/></g></symbol>
   <symbol id="i-seta" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
   <symbol id="i-celular" viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M10.5 17.8h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
@@ -112,10 +113,10 @@
     <button class="menu-volta fora" type="button" data-ir="inicio" aria-label="Voltar ao Início do Gênese"><svg class="logo"><use href="#i-genese"/></svg></button>
     <div class="menu-grupo" data-menu="casa">
       <button type="button" data-ir="inicio"><svg><use href="#i-home"/></svg><span>Início</span></button>
+      <button type="button" data-ir="painel"><svg><use href="#i-painel"/></svg><span>Painel</span></button>
       <button type="button" data-ir="metas"><svg><use href="#i-meta"/></svg><span>Metas</span></button>
       <button type="button" data-ir="perfil"><svg><use href="#i-perfil"/></svg><span>Perfil</span></button>
     </div>
-    <button class="menu-criar" id="menu-criar" type="button" aria-label="Criar"><svg><use href="#i-mais"/></svg><span>Criar</span></button>
     <div class="menu-status" id="menu-status" role="status" aria-live="polite"></div>
   </nav>
 
@@ -139,6 +140,18 @@
       <div class="rotulo">Seus últimos 7 dias</div>
       <section class="semana" id="inicio-semana"></section>
     </div>
+  </div>
+
+  <!-- ===== Painel: resultados e metas no período (nucleo/painel.js) ===== -->
+  <div data-secao="painel" class="escondido">
+    <div id="p-periodo"></div>
+    <div class="anel-centro" id="p-anel"></div>
+    <div class="nv-nums" id="p-nums"></div>
+    <div id="p-areas"></div>
+    <div class="rotulo">Metas</div>
+    <div id="p-metas"></div>
+    <div class="rotulo">Nível e XP</div>
+    <div id="p-nivel"></div>
   </div>
 
   <!-- ===== Metas (nucleo/metas-tela.js) ===== -->
@@ -282,6 +295,7 @@
 <script src="nucleo/perfil.js"></script>
 <script src="nucleo/fontes.js"></script>
 <script src="nucleo/inicio.js"></script>
+<script src="nucleo/painel.js"></script>
 <script src="modulos/guia.js"></script>
 <script src="modulos/guia-evolucao.js"></script>
 <script src="modulos/ginga.js"></script>

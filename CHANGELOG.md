@@ -12,6 +12,12 @@ Perfil completo e meta de água calculada pelo peso.
 - **Configurações, no Perfil:** como as metas são calculadas, com os estudos e links.
 - Aba nova na planilha: `Perfil`.
 
+## 1.7.0 · 01/01/2027
+
+- **Painel:** tela nova no menu, no lugar do botão + do Início. Mostra, nesta semana ou em 4 semanas, quanto do planejado foi feito (no total e por módulo), os dias com tudo feito, o resultado de cada meta, o nível e o XP. Cada linha abre a tela do assunto.
+- **Criar:** o + sai só das telas da casa. Tarefa, lembrete e água continuam no + do topo de cada tela, dentro do módulo, e as metas no botão Nova meta.
+- Nada muda nos dados, na planilha nem nos backups.
+
 ## 1.6.0 · 31/12/2026
 
 O G/inga entra no Gênese, começando só pela Hidratação.

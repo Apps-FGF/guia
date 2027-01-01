@@ -11,6 +11,7 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `nucleo/drive.js` | Login, planilha e sincronização. Único arquivo que conversa com o Google |
 | `nucleo/telas.js` | Status, menu, troca de tela (`SECOES`) e a folha |
 | `nucleo/inicio.js` | Início do Gênese: junta o dia de todos os módulos, sem conhecer nenhum por dentro |
+| `nucleo/painel.js` | Painel: resultados, metas e XP no período (veja [painel.md](painel.md)). Só lê |
 | `nucleo/evolucao.js` | XP, níveis e histórico (veja [evolucao.md](evolucao.md)). Não mexe na tela |
 | `nucleo/metas.js`, `nucleo/metas-tela.js` | Metas: contas e telas (veja [metas.md](metas.md)) |
 | `nucleo/perfil.js` | Dados da pessoa, com histórico por data (aba `Perfil`), e a parte deles na tela Perfil |

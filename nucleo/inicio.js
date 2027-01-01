@@ -9,7 +9,6 @@
  *   resumo()       -> texto curto para a linha do módulo
  *   metas          -> metas possíveis com os registros do módulo (opcional; veja nucleo/metas.js)
  *   perfilMudou()  -> roda quando os dados do Perfil mudam (opcional)
- *   acoes          -> [[texto, função]]   o que o + do menu cria
  *   telas          -> [{ id, nome, icone, criar: [texto, função] }]   menu do módulo (até 4); criar = o + do topo (opcional)
  * A cor do módulo vem da classe "cor-<id>" no styles.css.
  *
