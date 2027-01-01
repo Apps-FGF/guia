@@ -2,6 +2,17 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.16.0 · 01/01/2027
+
+Módulo novo: **G_rifo**, de conhecimento, com a **Biblioteca**.
+
+- **Livros:** nome, autor e páginas, como "Quero ler", "Lendo" ou "Já li". Dá para parar, voltar e ler de novo.
+- **Marcar a leitura:** diga em que página parou, e o app conta as páginas do dia. Vale também para dias que passaram.
+- **Metas de páginas** por dia, semana ou mês. Elas criam a tarefa "Ler", somam todos os livros e valem XP.
+- **Metas por mês**, novas no app: o que falta é dividido pelos dias que restam, como na semana. A meta do mês cumprida vale 200 XP.
+- **Cadastro de metas:** "1.000" agora é lido como mil.
+- Abas novas na planilha: `Livros` e `Leituras`. O app G_rifo e a planilha dele não são lidos nem alterados.
+
 ## 1.15.0 · 01/01/2027
 
 Ícones mais limpos no Início e lugar para o que vem a seguir.

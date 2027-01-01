@@ -23,16 +23,18 @@ function versoesDaMeta(m) {
   return l;
 }
 /* { parte, texto } de uma meta no período, ou null se ela ainda não caiu em nenhum dia dele.
- * Por dia: em quantos dias foi cumprida. Por semana: quanto já foi, nesta semana, ou em quantas semanas foi cumprida. */
+ * Por dia: em quantos dias foi cumprida. Por semana: quanto já foi, nesta semana, ou em quantas semanas foi cumprida.
+ * Por mês: sempre quanto já foi neste mês, porque 4 semanas não fecham um mês. */
 function metaNoPeriodo(m, dias) {
   const versoes = versoesDaMeta(m);
   const noDia = (d) => { for (const v of versoes) { const e = metaNoDia(v, d); if (e) return e; } return null; };
-  if (m.periodo === 'semana') {
-    if (periodoPainel === 'semana') {
-      const seg = segundaDe(hoje()); const alvo = alvoDaSemana(m, seg); const feito = somaEntre(m, seg, somaDias(seg, 6));
-      return { parte: feito / alvo, texto: deQuanto(m, feito, alvo) + (feito >= alvo ? ' · cumprida' : ' nesta semana') };
+  const per = periodoDe(m);
+  if (per.longo) {
+    if (periodoPainel === 'semana' || m.periodo === 'mes') {
+      const de = per.de(hoje()); const alvo = alvoDoPeriodo(m, de); const feito = somaEntre(m, de, per.ate(de));
+      return { parte: feito / alvo, texto: deQuanto(m, feito, alvo) + ' ' + per.neste + (feito >= alvo ? ' · cumprida' : '') };
     }
-    const semanas = {}; dias.forEach((d) => { const e = noDia(d); if (e) semanas[e.semana.seg] = e.semana.cumprida; });
+    const semanas = {}; dias.forEach((d) => { const e = noDia(d); if (e) semanas[e.periodo.de] = e.periodo.cumprido; });
     const l = Object.values(semanas); const ok = l.filter(Boolean).length;
     return l.length ? { parte: ok / l.length, texto: 'cumprida em ' + ok + ' de ' + plural(l.length, 'semana', 'semanas') } : null;
   }

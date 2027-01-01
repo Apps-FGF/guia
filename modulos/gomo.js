@@ -22,8 +22,7 @@ const qtdSup = (s, n) => textoNumero(n) + ' ' + s.unidade + (['g', 'ml'].include
 const fonteDoSup = (s) => FONTE_SUPLEMENTO + '.' + s.id;
 const supDaFonte = (fonte) => estado.suplementos.find((s) => fonteDoSup(s) === fonte);
 const metaDoSup = (s) => estado.metas.find((m) => m.fonte === fonteDoSup(s) && !m.fim); // sem meta em andamento = parou de tomar
-// "1.000" = mil, como se escreve aqui
-const lerQtd = (s) => lerNumero(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s.trim()) ? s.replace(/\./g, '') : s);
+const lerQtd = (s) => lerNumero(semMilhar(s));
 const porNome = (a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR');
 const supsAtivos = () => estado.suplementos.filter(metaDoSup).sort(porNome);
 const doseDoDia = (s, dia) => estado.suplementosDia.find((x) => x.suplemento_id === s.id && x.dia === dia);

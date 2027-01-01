@@ -79,6 +79,7 @@ const SECOES = {
   treino: ['Treino', '', 'ginga'],
   suplementacao: ['Suplementação', '', 'gomo'],
   nutricao: ['Nutrição', '', 'gomo'],
+  biblioteca: ['Biblioteca', '', 'grifo'],
   jogos: ['Jogos', '', 'galera'],
   perfil: ['Perfil'],
 };

@@ -23,6 +23,8 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `modulos/ginga.js` | Módulo G/inga: Hidratação e a apresentação do módulo |
 | `modulos/ginga-sono.js` | Sono, no G/inga: noites, nota e meta pela idade |
 | `modulos/gomo.js` | Módulo G)omo: suplementos e estoque. Até a 1.12.0 era a Nutrição do G/inga |
+| `modulos/grifo.js` | Apresentação do módulo G_rifo: junta os submódulos (`SUBMODULOS_GRIFO`) |
+| `modulos/grifo-biblioteca.js` | Biblioteca, no G_rifo: livros, leitura e metas de páginas |
 | `modulos/galera.js` | Módulo G*alera: só a apresentação, com a tela Jogos ainda vazia |
 | `app.js` | Perfil, backup na tela, entrada sem conta, troca de acesso e início |
 | `nucleo/backup.js` | Monta, confere e compara o backup `.json` (sem tela e sem Google) |

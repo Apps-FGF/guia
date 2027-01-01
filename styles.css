@@ -476,6 +476,7 @@ body.neutro { --accent: #ffffff; --accent-2: #ffffff; --no-accent: #0b0b0c; --ac
 .cor-guia { --accent: #ee5a6f; --accent-2: #d6304a; --no-accent: #ffffff; --accent-soft: #2f181d; }
 .cor-ginga { --accent: #2fb573; --accent-2: #2fb573; --no-accent: #0b0b0c; --accent-soft: #17241f; }
 .cor-gomo { --accent: #f28a30; --accent-2: #f28a30; --no-accent: #0b0b0c; --accent-soft: #2c2119; }
+.cor-grifo { --accent: #6a95f7; --accent-2: #3e74f0; --no-accent: #0b0b0c; --accent-soft: #182034; }
 .cor-galera { --accent: #b58af7; --accent-2: #b58af7; --no-accent: #0b0b0c; --accent-soft: #251f2f; }
 
 /* ===== anel de progresso ===== */
@@ -599,6 +600,12 @@ button.quadradinho:disabled { opacity: .35; cursor: default; }
 .sn-meta { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 18px; text-align: center; }
 .centro-txt { text-align: center; margin: 10px 0 0; }
 .centro-txt:empty { display: none; }
+
+/* ===== G_rifo: biblioteca ===== */
+.bi-linha .item-txt { flex: 1; }
+.bi-linha .ml, .bi-titulo { overflow-wrap: anywhere; }
+.bi-linha .nv-barra { height: 5px; margin-top: 6px; }
+.bi-livro .nv-barra { margin: 8px 0 4px; }
 
 /* ===== Perfil ===== */
 #pf-dados li { align-items: center; }

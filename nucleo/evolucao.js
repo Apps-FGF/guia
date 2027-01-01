@@ -23,6 +23,7 @@ const evolucao = (function () {
     'lembrete.concluido': { xp: 5, teto: true },
     'meta.dia': { xp: 10, teto: true },
     'meta.semana': { xp: 50 },
+    'meta.mes': { xp: 200 },
   };
   const NIVEIS = [[0, 'Iniciante'], [200, 'Explorador'], [800, 'Constante'], [2000, 'Evoluindo'],
     [4500, 'Estrategista'], [9000, 'Especialista'], [17000, 'Mestre'], [30000, 'Lenda']];
@@ -72,7 +73,7 @@ const evolucao = (function () {
         if (f.dia < INICIO || f.dia > h) return; // antes do início, ou adiantada: espera o dia chegar
         const regra = REGRAS[f.tipo];
         let xp = typeof regra.xp === 'number' ? regra.xp : regra.xp[f.variante] || 0;
-        if (f.fator) xp = Math.round(xp * f.fator); // semana incompleta: parte do XP
+        if (f.fator) xp = Math.round(xp * f.fator); // semana ou mês incompleto: parte do XP
         let nota = '';
         if (f.jaPontuou) { xp = 0; nota = 'já pontuou'; } else if (f.atrasada) { xp = 0; nota = 'marcada com atraso'; } else if (regra.teto) {
           const cabe = Math.max(0, TETO_DIA - (usado[f.dia] || 0));
