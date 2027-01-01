@@ -24,6 +24,12 @@ const tarefasDoGiro = (dia) => contasAPagarDoDia(dia).map((l) => {
   return { titulo: 'Pagar fatura ' + nomeCartao(c), detalhe: reais(paga ? f.valor_pago : f.valor_fechado), feito: paga, marcar: abrir, abrir };
 }));
 
+// para a Agenda: o que tem data e não é tarefa, como o dinheiro que vai entrar e a fatura aberta que vence no dia
+const agendaDoGiro = (dia) => estado.lancamentos.filter((l) => l.dia === dia && !ehCartao(l) && l.tipo === 'receita' && previsto(l)).map((l) => ({ titulo: 'Receber ' + nomeLancamento(l), hora: '', detalhe: reais(l.valor), abrir: () => abrirConfirmar(l) }))
+  .concat(estado.cartoes.filter((c) => { const ab = faturaAberta(c); return vencimentoFatura(c, ab) === dia && itensFatura(c.id, ab).length; }).map((c) => {
+    const ab = faturaAberta(c), t = totalFatura(c.id, ab); return { titulo: 'Conferir fatura ' + nomeCartao(c), hora: '', detalhe: reais(t.confirmado + t.previsto), abrir: () => abrirFatura(c, ab) };
+  }));
+
 // ---------- XP: conta paga e fatura paga, uma vez cada, até o dia seguinte ao vencimento ----------
 evolucao.modulo('giro', {
   fatos() {
@@ -224,6 +230,7 @@ MODULOS.push({
   },
   resumo: resumoDoGiro,
   tarefas: tarefasDoGiro,
+  agenda: { nome: 'Finanças', itens: agendaDoGiro },
   metas: [META_INVESTIR],
   telas: [
     { id: 'financas', nome: 'Resumo', icone: 'painel', criar: ['Novo lançamento', abrirNovoLancamento] },

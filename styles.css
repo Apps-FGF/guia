@@ -802,6 +802,29 @@ li.rp-grifo mark, .corpo-rico mark { background: color-mix(in srgb, var(--accent
 .corpo-rico hr { border: 0; border-top: 1px solid var(--borda-forte); margin: 12px 0; }
 .rp-leitura blockquote.rp-corpo blockquote { border-left-color: var(--borda-forte); }
 
+/* ===== Agenda (G•uia) e Reuniões (G*alera), desde a 1.22.0 ===== */
+button.item-txt { background: none; padding: 0; border-radius: 0; color: var(--text); text-align: left; align-items: flex-start; font-weight: 400; }
+li.compromisso.passou { opacity: .55; }
+#agd-dia-lista li.item .quando { order: -1; width: 46px; color: var(--text); font-weight: 500; }
+#agd-dia-lista .perdidas li.item .quando { order: 0; width: auto; }
+.agd-filtros { margin: 4px 0 18px; }
+.agd-semana { margin-top: 14px; }
+.agd-semana .sem-dia, #re-semana .sem-dia { background: none; padding: 4px 0; border-radius: 14px; font-weight: 400; }
+.agd-semana .sem-dia[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); }
+.agd-pontos { display: flex; justify-content: center; gap: 3px; height: 6px; }
+.agd-pontos i { width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--accent); }
+.agd-pontos i.cheio { background: var(--accent); }
+.agd-mes { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 12px; text-align: center; }
+.agd-mes small { color: var(--muted); font-size: 13px; padding-bottom: 4px; }
+button.agd-dia { min-height: 44px; padding: 5px 0 4px; background: none; border-radius: 14px; color: var(--text); font-size: 16px; font-weight: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-variant-numeric: tabular-nums; }
+button.agd-dia.hoje { color: var(--accent); font-weight: 600; }
+button.agd-dia.fora-do-mes { opacity: .35; }
+button.agd-dia[aria-pressed="true"] { background: var(--accent-2); color: var(--no-accent); opacity: 1; }
+button.agd-dia[aria-pressed="true"] i { border-color: currentColor; }
+button.agd-dia[aria-pressed="true"] i.cheio { background: currentColor; }
+.agd-pe { display: flex; justify-content: flex-end; gap: 20px; margin: 8px 0 12px; }
+.agd-pe button { font-size: 14px; min-height: 32px; }
+
 /* ===== G+iro (modulos/giro*.js) ===== */
 .anel.grande.valor-longo b { font-size: 21px; } /* cabe "R$ 123.456,78" */
 #gi-anel .anel small { max-width: 116px; line-height: 1.2; }

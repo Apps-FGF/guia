@@ -21,6 +21,7 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `servicos/avisos/` | Serviço de envio dos avisos, que roda no Google Apps Script (não faz parte do app) |
 | `modulos/guia.js` | Módulo G•uia: tarefas, lembretes e despertador |
 | `modulos/guia-evolucao.js` | O que o G•uia conta para o XP, o nível no topo do Início e a tela Evolução |
+| `modulos/guia-agenda.js` | Agenda, no G•uia: junta tudo o que tem data (veja [agenda.md](agenda.md)). Só lê |
 | `modulos/ginga.js` | Módulo G/inga: Hidratação e a apresentação do módulo |
 | `modulos/ginga-sono.js` | Sono, no G/inga: noites, nota e meta pela idade |
 | `modulos/ginga-treino.js` | Treino, no G/inga: registrar e validar o treino do dia (veja [treino.md](treino.md)) |
@@ -36,7 +37,8 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `modulos/grifo-repositorio.js` | Repositório, no G_rifo: o que era o app G_rifo (veja [repositorio.md](repositorio.md)) |
 | `modulos/grifo-texto.js` | Editor de texto dos grifos e conversão Markdown ↔ HTML, igual ao do app G_rifo |
 | `modulos/grifo-biblioteca.js` | Biblioteca, no G_rifo: livros, leitura e metas de páginas |
-| `modulos/galera.js` | Módulo G*alera: só a apresentação, com a tela Jogos ainda vazia |
+| `modulos/galera.js` | Apresentação do módulo G*alera: Reuniões e a tela Jogos, ainda vazia |
+| `modulos/galera-reunioes.js` | Reuniões, no G*alera (veja [agenda.md](agenda.md)) |
 | `app.js` | Perfil, backup na tela, entrada sem conta, troca de acesso e início |
 | `nucleo/backup.js` | Monta, confere e compara o backup `.json` (sem tela e sem Google) |
 | `styles.css` | Tema escuro da família com o Rubi do G•uia |
@@ -72,4 +74,5 @@ Os arquivos dividem as mesmas variáveis e são carregados na ordem do `index.ht
 3. Registre a tela em `SECOES` e chame o desenho dela em `desenhar()`.
 4. Apresente o módulo ao Início com `MODULOS.push({...})` (campos no topo de `nucleo/inicio.js`) e crie a classe `cor-<id>` no `styles.css`. No `index.html`, crie os ícones `#i-<icone>` (completo) e `#i-so-<id>` (só o símbolo, para o Início).
 5. Declare as metas possíveis do módulo no campo `metas` (veja [metas.md](metas.md)) e o que vale XP (veja [evolucao.md](evolucao.md)).
-6. Documente a aba em [dados.md](dados.md) e a versão no [CHANGELOG](../CHANGELOG.md).
+6. Se o módulo tem compromissos com data, entregue-os à Agenda no campo `agenda` (veja [agenda.md](agenda.md)).
+7. Documente a aba em [dados.md](dados.md) e a versão no [CHANGELOG](../CHANGELOG.md).

@@ -228,6 +228,13 @@
     <button class="link centro-bloco" type="button" data-ir="concluidos">Ver lembretes concluídos</button>
   </div>
 
+  <!-- ===== G•uia: agenda, com tudo o que tem data (modulos/guia-agenda.js) ===== -->
+  <div data-secao="agenda" class="escondido">
+    <div id="agd-cal"></div>
+    <div class="escolhas agd-filtros" id="agd-filtros"></div>
+    <div id="agd-dia-lista"></div>
+  </div>
+
   <!-- ===== Evolução: XP, níveis e histórico (modulos/guia-evolucao.js) ===== -->
   <div data-secao="evolucao" class="escondido">
     <section class="card nv-card">
@@ -504,6 +511,21 @@
     </section>
   </div>
 
+  <!-- ===== G*alera: reuniões (modulos/galera-reunioes.js) ===== -->
+  <div data-secao="reunioes" class="escondido">
+    <div class="anel-centro" id="re-anel"></div>
+    <div class="sob-anel" id="re-7">
+      <div class="rotulo">Próximos 7 dias</div>
+      <section class="semana" id="re-semana"></section>
+    </div>
+    <div id="re-listas"></div>
+    <section class="card vazio escondido" id="re-vazio">
+      <svg class="ic-grande"><use href="#i-calendario"/></svg>
+      <b>Nenhuma reunião ainda</b>
+      <p class="muted pequeno">Marque encontros de qualquer tipo: date, happy hour, piquenique, aniversário, reunião religiosa. Eles aparecem também na Agenda do G•uia. Toque no + para começar.</p>
+    </section>
+  </div>
+
   <!-- ===== G*alera: jogos: ainda sem conteúdo ===== -->
   <div data-secao="jogos" class="escondido">
     <section class="card vazio">
@@ -578,6 +600,7 @@
 <script src="nucleo/painel.js"></script>
 <script src="modulos/guia.js"></script>
 <script src="modulos/guia-evolucao.js"></script>
+<script src="modulos/guia-agenda.js"></script>
 <script src="modulos/ginga-sono.js"></script>
 <script src="modulos/ginga-calorias.js"></script>
 <script src="modulos/ginga-treino.js"></script>
@@ -593,6 +616,7 @@
 <script src="modulos/grifo-texto.js"></script>
 <script src="modulos/grifo-repositorio.js"></script>
 <script src="modulos/grifo.js"></script>
+<script src="modulos/galera-reunioes.js"></script>
 <script src="modulos/galera.js"></script>
 <script src="nucleo/avisos.js"></script>
 <script src="app.js"></script>

@@ -4,7 +4,7 @@
 
 O **G•uia** (falado "Guia") é o app de lembretes pessoais da família G./LAB. O símbolo `•` é o marcador de lista: o Guia é o que conduz o dia.
 
-Irmãos: G/inga (corpo: treino, hidratação e sono), G)omo (nutrição: dieta e suplementação), G+iro (finanças), G_rifo (conhecimento) e G*alera (jogos).
+Irmãos: G/inga (corpo: treino, hidratação e sono), G)omo (nutrição: dieta e suplementação), G+iro (finanças), G_rifo (conhecimento) e G*alera (reuniões e jogos).
 
 ## Princípios
 
@@ -23,6 +23,7 @@ Irmãos: G/inga (corpo: treino, hidratação e sono), G)omo (nutrição: dieta e
 | G+iro: contas, cartões, lançamentos, faturas, investimentos e empréstimos ([giro.md](giro.md)) | |
 | G_rifo: Repositório, com os grifos, as coleções e a busca do app G_rifo, e Biblioteca, com livros, leitura e metas de páginas por dia, semana ou mês | |
 | XP, níveis e histórico, na tela Evolução | |
+| Agenda, no G•uia, com tarefas, metas, lembretes e reuniões; Reuniões, no G*alera | |
 | Painel: resultados, metas e XP da semana ou de 4 semanas | |
 | Entrar com Google ou sem conta, trocar a forma de acesso | Avisos no horário |
 | Tarefas (uma vez, diária, semanal, mensal) com prioridade, em tela própria | Listas ou etiquetas |

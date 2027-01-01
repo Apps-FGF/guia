@@ -67,6 +67,7 @@ Escolhido por Fernando em 31/12/2026. Vale para o Início e para todos os módul
 
 - Fundo preto; a cor do módulo só em anéis, textos curtos e botões. No Início, neutro, as cores dos módulos convivem no anel.
 - Toda tela principal de módulo abre com `anel(partes, total, 'grande', [número, legenda])`, de `nucleo/inicio.js`.
+- Exceção: a Agenda abre pelo calendário, e cada dia da semana tem o seu anel pequeno (desde a 1.22.0).
 - O gráfico dos últimos 7 dias fica logo abaixo do anel grande (`.sob-anel`), antes de qualquer lista ou botão (desde a 1.10.0).
 - O Início cabe na tela sem rolar (desde a 1.23.0): o anel vai de 236 a 124px e as linhas, de 62 a 44px, conforme a altura. Só rola quando nem no mínimo cabe. Módulo novo muda a conta sozinho (`--modulos`).
 - O Início mostra só os gráficos, os avisos e a linha de cada módulo, sem lista de tarefas (desde a 1.10.0).
