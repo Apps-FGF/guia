@@ -6,7 +6,7 @@
 
 const textoTempo = (min) => { const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? h + 'h' + (m ? dd(m) : '') : m + ' min'; };
 const textoNumero = (n) => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-const valorMeta = (m, v) => (m.tipo === 'tempo' ? textoTempo(v) : textoNumero(v) + (m.unidade ? ' ' + (Number(v) === 1 ? m.unidade.replace(/s$/, '') : m.unidade) : ''));
+const valorMeta = (m, v) => (m.tipo === 'tempo' ? textoTempo(v) : m.unidade === 'R$' ? 'R$ ' + textoNumero(v) : textoNumero(v) + (m.unidade ? ' ' + (Number(v) === 1 ? m.unidade.replace(/s$/, '') : m.unidade) : ''));
 const deQuanto = (m, feito, alvo) => (m.tipo === 'tempo' ? textoTempo(feito) : textoNumero(feito)) + ' de ' + valorMeta(m, alvo);
 // "1.000" = mil, como se escreve aqui
 const semMilhar = (s) => (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(String(s).trim()) ? String(s).replace(/\./g, '') : s);

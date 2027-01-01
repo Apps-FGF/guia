@@ -31,6 +31,12 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `Programas` | id, nome, duracao, registrado_em | 1.19.0 |
 | `ProgramasTreinos` | id, programa_id, dia_n, ordem, treino_id, registrado_em | 1.19.0 |
 | `TreinosPlanejados` | id, dia, modelo_id, nome, programa_id, programa, registrado_em | 1.19.0 |
+| `Contas` | id, apelido, banco, agencia, conta, registrado_em, saldo_inicial, saldo_desde, tipo | 1.23.0 |
+| `Cartoes` | id, apelido, bandeira, final, vencimento, registrado_em, conta_id | 1.23.0 |
+| `Categorias` | id, nome, tipo, registrado_em | 1.23.0 |
+| `Lancamentos` | id, dia, tipo, descricao, valor, categoria_id, categoria, meio, conta_id, cartao_id, meio_nome, obs, registrado_em, status, pago_em, valor_previsto, fatura, compra_id, parcela, parcelas, serie_id, natureza, destino_id, financiamento_id, tags, descricao_banco, juros | 1.23.0 |
+| `Faturas` | id, cartao_id, mes, status, valor_fechado, valor_banco, fechada_em, valor_pago, conta_id, pago_em, registrado_em, restante, modo_restante | 1.23.0 |
+| `Financiamentos` | id, nome, tipo, credor, saldo_inicial, saldo_desde, parcela_inicial, parcelas, valor_parcela, vencimento, conta_id, registrado_em | 1.23.0 |
 | `Evolucao` | id, tipo, modulo, ref, dia, motivo, xp, regra, situacao, registrado_em, nota | 1.2.0 |
 | `Preferencias` | id, chave, valor, registrado_em | 0.1.0 |
 
@@ -50,9 +56,10 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 - **Leituras:** uma linha por marcação. `pagina` = onde a pessoa parou; `tipo` = `leitura` ou `recomeco` (ler de novo, volta à página 0). As páginas lidas não são gravadas: são a diferença para a marcação anterior do mesmo livro. Apagar uma marcação do meio passa as páginas dela para a seguinte. Não tem ligação com a planilha do app G_rifo.
 - **Grifos, Fontes, Colecoes e Pastas:** as mesmas colunas do app G_rifo, explicadas em [repositorio.md](repositorio.md).
 - **Exercicios, MeusTreinos, Treinos, TreinosExercicios, Programas, ProgramasTreinos e TreinosPlanejados:** veja [treino.md](treino.md). Não têm ligação com a planilha do app G/inga.
+- **Contas, Cartoes, Categorias, Lancamentos, Faturas e Financiamentos:** as mesmas colunas do app G+iro, explicadas em [giro.md](giro.md). Não têm ligação com a planilha dele.
 - **Evolucao:** histórico de XP e níveis, uma linha por ação reconhecida. `id` = `tipo:ref`, montado a partir do registro de origem (a mesma ação não conta duas vezes). `situacao` = `vale` ou `desfeito` (só `vale` soma). `nota` explica quando o XP foi zero ou menor: `limite do dia`, `marcada com atraso`, `já pontuou`. As linhas `nivel.alcancado:N` guardam o dia em que o nível chegou e, em `ref`, o XP que ele exigia.
 
-`Preferencias` é chave/valor: vale a linha mais recente de cada chave. Hoje guarda `base_colecoes` (as coleções prontas do Repositório já foram criadas), `boas_vindas` (quando a pessoa passou pela tela de boas-vindas), `agua_meta` (`auto` = a meta de água segue a recomendada; `minha` = a pessoa escolheu o valor), `sono_meta` (igual, para a meta de sono), `treino_kcal` (`estimar` ou `relogio`, a última escolha ao registrar um treino), `treino_kcal_por` (`tempo`, `exercicios` ou `tempo+exercicios`, idem) e `peso_kg` (peso informado até a 1.6.0, usado só enquanto o Perfil não tem peso).
+`Preferencias` é chave/valor: vale a linha mais recente de cada chave. Hoje guarda `giro_base_categorias` (as categorias prontas do G+iro já foram criadas), `giro_ultima_conta`, `giro_ultimo_cartao` e `giro_ultimo_invest` (sugestões dos formulários), `base_colecoes` (as coleções prontas do Repositório já foram criadas), `boas_vindas` (quando a pessoa passou pela tela de boas-vindas), `agua_meta` (`auto` = a meta de água segue a recomendada; `minha` = a pessoa escolheu o valor), `sono_meta` (igual, para a meta de sono), `treino_kcal` (`estimar` ou `relogio`, a última escolha ao registrar um treino), `treino_kcal_por` (`tempo`, `exercicios` ou `tempo+exercicios`, idem) e `peso_kg` (peso informado até a 1.6.0, usado só enquanto o Perfil não tem peso).
 
 ## Chaves no aparelho (localStorage)
 
@@ -76,7 +83,7 @@ Os apps da família moram no mesmo endereço (`apps-fgf.github.io`) e dividem o 
 
 ## Importar de um backup
 
-Perfil › Backup. Junta o arquivo aos dados de agora (`nucleo/importar.js`); "Restaurar backup" troca tudo. Aceita o backup do Gênese (`.json` ou `.csv`), o do app G/inga (`.json`, ou o `.csv` de quem usa com Google) e o do app G_rifo (`.json` ou `.csv`).
+Perfil › Backup. Junta o arquivo aos dados de agora (`nucleo/importar.js`); "Restaurar backup" troca tudo. Aceita o backup do Gênese (`.json` ou `.csv`), o do app G/inga e o do app G+iro (`.json`, ou o `.csv` de quem usa com Google) e o do app G_rifo (`.json` ou `.csv`).
 
 - Compara por `id`: entra o que falta e, no que existe nos dois, vale o `registrado_em` mais recente. Importar de novo não repete.
 - O que foi apagado depois do backup volta. Nada que só existe aqui é apagado.

@@ -8,7 +8,7 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | --- | --- |
 | `index.html` | Telas (entrar, boas-vindas, Tarefas do dia, Lembretes, Todas as tarefas, Concluídos, Perfil), folha que sobe de baixo e os ícones em `<symbol>` |
 | `nucleo/dados.js` | Abas da planilha (`TABELAS`), utilidades, sessão, cópia no aparelho e fila |
-| `nucleo/importar.js` | Importar de um backup: lê o arquivo, converte o do app G/inga, compara e junta |
+| `nucleo/importar.js` | Importar de um backup: lê o arquivo, converte os dos outros apps, compara e junta |
 | `nucleo/drive.js` | Login, planilha e sincronização. Único arquivo que conversa com o Google |
 | `nucleo/telas.js` | Status, menu, troca de tela (`SECOES`) e a folha |
 | `nucleo/inicio.js` | Início do Gênese: junta o dia de todos os módulos, sem conhecer nenhum por dentro |
@@ -26,6 +26,11 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `modulos/ginga-treino.js` | Treino, no G/inga: registrar e validar o treino do dia (veja [treino.md](treino.md)) |
 | `modulos/ginga-treino-cadastro.js` | Exercícios, treinos salvos e programas |
 | `modulos/ginga-calorias.js` | Estimativa de calorias e adicional de água dos treinos |
+| `modulos/giro.js` | Módulo G+iro: apresentação, Resumo e Lançamentos (veja [giro.md](giro.md)) |
+| `modulos/giro-cadastro.js` | Contas, cartões, categorias, tags e as contas de saldo e fatura |
+| `modulos/giro-lancar.js` | Formulários: despesa, receita, cartão, investimento, empréstimos e o atalho do iPhone |
+| `modulos/giro-faturas.js`, `modulos/giro-importar.js` | Faturas do cartão e a leitura do PDF |
+| `vendor/pdfjs/` | pdf.js, da Mozilla, sem alterações. Só baixa quando a pessoa importa um PDF, e aí fica guardado |
 | `modulos/gomo.js` | Módulo G)omo: suplementos e estoque. Até a 1.12.0 era a Nutrição do G/inga |
 | `modulos/grifo.js` | Apresentação do módulo G_rifo: junta os submódulos (`SUBMODULOS_GRIFO`) |
 | `modulos/grifo-repositorio.js` | Repositório, no G_rifo: o que era o app G_rifo (veja [repositorio.md](repositorio.md)) |

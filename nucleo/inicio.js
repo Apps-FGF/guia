@@ -77,7 +77,7 @@ function desenharSemana() {
 
 // uma linha por módulo: marca, resumo e quanto do dia dele já foi
 function desenharAreas() {
-  const box = $('inicio-areas'); box.innerHTML = '';
+  const box = $('inicio-areas'); box.innerHTML = ''; box.style.setProperty('--modulos', MODULOS.length); // a altura mínima depende de quantos são
   MODULOS.forEach((m) => {
     const b = el('button', 'area cor-' + m.id); b.type = 'button';
     b.innerHTML = '<svg class="logo" aria-hidden="true"><use href="#i-so-' + m.id + '"/></svg><span class="item-txt"><b>' + m.marca + '</b></span>';

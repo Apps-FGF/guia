@@ -64,7 +64,7 @@ $('btn-sair').onclick = () => {
 
 // módulos do Gênese: cada arquivo em modulos/ se apresenta aqui (o que ele precisa ter está em nucleo/inicio.js)
 const MODULOS = [];
-// nome: [título, tela pai (para o botão voltar), módulo]
+// nome: [título, tela pai (para o botão voltar), módulo, bloco do index.html (se não for o do mesmo nome)]
 const SECOES = {
   inicio: ['Início'],
   painel: ['Painel'],
@@ -80,6 +80,13 @@ const SECOES = {
   'tr-programas': ['Programas', 'treino', 'ginga'],
   'tr-modelos': ['Treinos salvos', 'treino', 'ginga'],
   'tr-exercicios': ['Exercícios', 'treino', 'ginga'],
+  financas: ['Resumo', '', 'giro'],
+  lancamentos: ['Lançamentos', '', 'giro'],
+  faturas: ['Faturas', '', 'giro'],
+  'giro-importar': ['Importar fatura', 'faturas', 'giro'],
+  'cad-conta': ['Contas', 'financas', 'giro', 'giro-cadastro'],
+  'cad-cartao': ['Cartões', 'financas', 'giro', 'giro-cadastro'],
+  'cad-categoria': ['Categorias', 'financas', 'giro', 'giro-cadastro'],
   suplementacao: ['Suplementação', '', 'gomo'],
   nutricao: ['Nutrição', '', 'gomo'],
   repositorio: ['Repositório', '', 'grifo'],
@@ -105,9 +112,9 @@ function irPara(nome) {
   secao = SECOES[nome] ? nome : 'inicio';
   try { sessionStorage.setItem('guia-secao', secao); } catch (e) { /* sem armazenamento */ }
   corDaTela(secao);
-  const [titulo, pai, idModulo] = SECOES[secao];
+  const [titulo, pai, idModulo, bloco] = SECOES[secao];
   const modulo = MODULOS.find((m) => m.id === idModulo);
-  document.querySelectorAll('[data-secao]').forEach((s) => s.classList.toggle('escondido', s.dataset.secao !== secao));
+  document.querySelectorAll('[data-secao]').forEach((s) => s.classList.toggle('escondido', s.dataset.secao !== (bloco || secao)));
   document.querySelectorAll('nav [data-ir]').forEach((b) => {
     const ativo = b.dataset.ir === telaDoMenu(secao);
     b.classList.toggle('ativo', ativo);

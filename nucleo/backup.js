@@ -28,7 +28,7 @@
   // devolve { listas, nome, criado_em } ou { erro }
   async function ler(txt, tabelas) {
     let o; try { o = JSON.parse(txt); } catch (e) { return { erro: 'Esse arquivo não é um backup do Gênese, ou está incompleto.' }; }
-    if (o && ['Grifo', 'Ginga', 'ShapeUp'].includes(o.app)) return { erro: 'Esse é um backup de outro app. Para trazer os dados, entre no Gênese e use "Importar de um backup", no Perfil.' };
+    if (o && ['Grifo', 'Giro', 'Ginga', 'ShapeUp'].includes(o.app)) return { erro: 'Esse é um backup de outro app. Para trazer os dados, entre no Gênese e use "Importar de um backup", no Perfil.' };
     if (!o || o.app !== APP || !o.dados || typeof o.dados !== 'object') return { erro: 'Esse arquivo não é um backup do Gênese.' };
     const formato = Number(o.formato) || 1;
     if (formato > FORMATO) return { erro: 'Esse backup é de uma versão mais nova do app. Atualize o app e tente de novo.' };

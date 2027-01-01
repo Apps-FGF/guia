@@ -475,6 +475,7 @@ body.neutro { --accent: #ffffff; --accent-2: #ffffff; --no-accent: #0b0b0c; --ac
 /* cor de cada módulo, para usar dentro das telas neutras */
 .cor-guia { --accent: #ee5a6f; --accent-2: #d6304a; --no-accent: #ffffff; --accent-soft: #2f181d; }
 .cor-ginga { --accent: #2fb573; --accent-2: #2fb573; --no-accent: #0b0b0c; --accent-soft: #17241f; }
+.cor-giro { --accent: #f7d548; --accent-2: #f7d548; --no-accent: #0b0b0c; --accent-soft: #2b2714; }
 .cor-gomo { --accent: #f28a30; --accent-2: #f28a30; --no-accent: #0b0b0c; --accent-soft: #2c2119; }
 .cor-grifo { --accent: #6a95f7; --accent-2: #3e74f0; --no-accent: #0b0b0c; --accent-soft: #182034; }
 .cor-galera { --accent: #b58af7; --accent-2: #b58af7; --no-accent: #0b0b0c; --accent-soft: #251f2f; }
@@ -528,6 +529,26 @@ button.area { width: 100%; min-height: 62px; padding: 9px 0; border-radius: 0; b
 button.area + button.area { border-top: 1px solid var(--linha); }
 .area .logo { flex: none; width: 44px; height: 29px; }
 #inicio-areas .logo { width: 36px; height: 36px; } /* só o símbolo, sem o G */
+/* O Início cabe na tela: com os seis módulos, o anel e as linhas encolhem juntos em telas mais baixas.
+   Quando nem no tamanho mínimo cabe (aviso no alto em tela pequena, celular deitado), ele rola. */
+.pagina:has(> .inicio:not(.escondido)) { height: 100%; display: flex; flex-direction: column; padding-bottom: 10px; }
+.pagina:has(> .inicio:not(.escondido)) > * { flex: none; }
+.pagina:has(> .inicio:not(.escondido)) > .topo { margin: 0 0 10px; }
+.pagina > .inicio:not(.escondido) { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.inicio > * { flex: none; }
+.inicio > #inicio-anel { flex: 0 1 236px; min-height: 124px; margin: 0 0 12px; container-type: size; }
+.inicio .anel.enorme { width: min(100cqh, 236px); height: min(100cqh, 236px); }
+.inicio .anel.enorme b { font-size: min(24cqh, 56px); }
+.inicio .anel.enorme small { font-size: clamp(12px, 7cqh, 16px); max-width: 64%; margin-top: 0; }
+.inicio > .sob-anel { margin-bottom: 8px; }
+.inicio .sob-anel .rotulo { margin-top: 0; font-size: 15px; }
+.inicio .semana { margin-top: 4px; }
+.inicio .sem-dia { gap: 3px; }
+.inicio > #inicio-areas { flex: 0 1 auto; flex-basis: calc(62px * var(--modulos, 6)); min-height: calc(44px * var(--modulos, 6)); display: flex; flex-direction: column; }
+#inicio-areas .area { flex: 1 1 0; min-height: 44px; padding: 0; }
+#inicio-areas .item-txt { gap: 0; }
+#inicio-areas .item-txt b { font-size: 18px; line-height: 22px; }
+#inicio-areas .item-txt small { line-height: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .area .item-txt { flex: 1; }
 .area .item-txt b { font-size: 19px; line-height: 1.2; }
 .area-pct { color: var(--accent); font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -780,3 +801,63 @@ li.rp-grifo mark, .corpo-rico mark { background: color-mix(in srgb, var(--accent
 .corpo-rico blockquote { margin: 8px 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--accent); color: #c7c7cc; font-style: italic; }
 .corpo-rico hr { border: 0; border-top: 1px solid var(--borda-forte); margin: 12px 0; }
 .rp-leitura blockquote.rp-corpo blockquote { border-left-color: var(--borda-forte); }
+
+/* ===== G+iro (modulos/giro*.js) ===== */
+.anel.grande.valor-longo b { font-size: 21px; } /* cabe "R$ 123.456,78" */
+#gi-anel .anel small { max-width: 116px; line-height: 1.2; }
+.gastos .xp-area { height: 96px; }
+.gastos .xp-area i { background: var(--borda-forte); }
+.gastos .xp-col.atual i { background: var(--accent-2); }
+.resumo-mes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.resumo-mes .rm:last-child { grid-column: 1 / -1; order: -1; }
+.resumo-mes .rm:last-child b { font-size: 24px; }
+.rm { background: var(--card-2); border-radius: 12px; padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: center; }
+.rm small { color: var(--muted); font-size: 13px; }
+.rm b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rm.receita b { color: var(--accent); }
+.rm.negativo b, .valor.negativo { color: var(--danger); }
+.rm.investido { grid-column: 1 / -1; }
+li .valor { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+li .valor.receita { color: var(--accent); }
+li .valor.prev { color: var(--muted); }
+li.atrasado > .item-txt small { color: var(--danger); }
+li.total-linha .ml { color: var(--muted); font-weight: 500; }
+li .parcela { color: var(--muted); font-weight: 500; font-size: 13px; }
+li > button.pequeno-btn { flex: none; padding: 8px 12px; font-size: 14px; margin-left: 4px; }
+.rotulo .rot-extra { color: var(--muted); font-size: 13px; font-weight: 400; }
+.cat-linha { padding: 9px 0; }
+.cat-linha + .cat-linha { border-top: 1px solid var(--linha); }
+.cat-topo { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; margin-bottom: 6px; }
+.cat-topo b { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fatura-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.fatura-status .tag { margin-left: 0; }
+.tag.aberta { color: var(--accent); }
+.tag.paga, .tag.imp-pular, .tag.imp-pagamento { color: var(--muted); border-color: var(--borda-forte); }
+.tag.imp-confirmar { color: #3ccb7f; border-color: #3ccb7f66; }
+.fatura-topo .form-botoes { margin-bottom: 0 !important; }
+.fatura-total { display: flex; flex-direction: column; gap: 2px; margin: 10px 0 4px; }
+.fatura-total b { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.alerta-dif { color: var(--c-min); }
+.escolha-despesa { padding: 0; }
+.escolha-despesa button.modulo { width: 100%; background: none; text-align: left; color: var(--text); padding: 14px 0; border-radius: 0; font-weight: 400; }
+label.marcar { flex-direction: row !important; align-items: center; gap: 10px !important; cursor: pointer; }
+label.marcar input { width: 22px; height: 22px; flex: none; accent-color: var(--accent-2); padding: 0; }
+.tags-campo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--campo); border: 1px solid var(--borda); border-radius: 12px; padding: 6px 8px; min-height: 46px; cursor: text; }
+.tags-campo:focus-within { border-color: var(--accent); }
+.formulario .tags-campo input { flex: 1; min-width: 110px; border: 0; background: transparent; padding: 6px 2px; box-shadow: none; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent); font-size: 14px; padding: 4px 10px; border-radius: 99px; }
+.chip.leve { background: none; border-color: var(--borda); color: var(--muted); font-weight: 500; }
+.tags-sug { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
+.tags-sug:empty { display: none; }
+.tags-item { display: flex; flex-wrap: wrap; gap: 6px; }
+li .tag-item { color: var(--accent); }
+.obs-antiga, .imp-match { font-style: italic; }
+li.imp-item { display: block; padding: 0; }
+#gi-i-corpo .card .formulario { margin-top: 10px; }
+.imp-linha { display: flex; align-items: center; gap: 10px; padding: 10px 0; cursor: pointer; }
+.imp-linha .item-txt { flex: 1; }
+input.imp-check { width: 22px; height: 22px; flex: none; accent-color: var(--accent); margin: 0; }
+.imp-fora .item-txt, .imp-fora .valor { opacity: .5; }
+.imp-editor { padding: 4px 0 14px; }
+.barra-import { position: sticky; bottom: 0; z-index: 2; background: var(--bg); padding: 8px 0; }
+.pagamento-parcial .segmentado { margin: 8px 0; }
