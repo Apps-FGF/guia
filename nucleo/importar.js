@@ -70,8 +70,6 @@ async function lerParaImportar(txt) {
 }
 
 // ---------- Backup do app G/inga: outras abas e outras colunas ----------
-const GRUPOS_GINGA = { Peitoral: 'Peito', Dorsal: 'Costas', 'Trapézio': 'Costas', Lombar: 'Costas', Ombro: 'Ombros', Posteriores: 'Posterior de coxa', Adutores: 'Glúteos', Abdutores: 'Glúteos', Panturrilhas: 'Panturrilha' };
-const EQUIPAMENTOS_GINGA = { 'Polia / cabo': 'Polia', Smith: 'Máquina', Banco: 'Outro', Bola: 'Outro', 'TRX / suspensão': 'Outro' };
 function deGinga(d) {
   const lista = (t) => (Array.isArray(d[t]) ? d[t] : []).filter((x) => x && typeof x === 'object' && x.id);
   const comDia = (t) => lista(t).filter((x) => ehDia(String(x.dia))); const n = valorNumero; const fora = [];
@@ -96,13 +94,13 @@ function deGinga(d) {
   if (treinosFora) fora.push(plural(treinosFora, 'treino', 'treinos') + ' de dias que já têm essa atividade aqui');
   s.MeusTreinos = lista('Meus Treinos').map((x) => Object.assign({}, x, { atividade: atividade(x) }));
 
-  const grupoDe = (g) => GRUPOS_GINGA[g] || g || ''; const series = {};
+  const series = {};
   lista('Treino Exercicios').forEach((x) => { (series[x.treino_id] = series[x.treino_id] || []).push(x); });
   Object.values(series).forEach((l) => {
     let item = 0, antes = null; // linhas seguidas do mesmo exercício são um exercício só
     l.sort((a, b) => n(a.ordem) - n(b.ordem)).forEach((x) => {
       const chave = (x.exercicio_id || '') + '|' + x.exercicio; if (chave !== antes) { item++; antes = chave; }
-      s.TreinosExercicios.push(Object.assign({}, x, { pai_id: x.treino_id, item, grupo: grupoDe(x.grupo), tipo_serie: x.tipo_serie === 'aquecimento' ? 'aquecimento' : 'trabalho' }));
+      s.TreinosExercicios.push(Object.assign({}, x, { pai_id: x.treino_id, item, grupo: x.grupo || '', tipo_serie: x.tipo_serie === 'aquecimento' ? 'aquecimento' : 'trabalho' }));
     });
   });
   // o G/inga já vem com centenas de exercícios e vários suplementos prontos (id "base-"): desses, só os que a pessoa usou ou marcou
@@ -110,9 +108,11 @@ function deGinga(d) {
   const meu = (x, uso) => !/^base-/.test(x.id) || uso[x.id] || x.favorito === 'sim';
   const nomes = {};
   s.Exercicios = lista('Cad Exercicios').filter((x) => meu(x, usados)).map((x) => {
-    let nome = [x.nome, x.variacao].filter(Boolean).join(', '); if (nomes[semAcento(nome)] && x.equipamento) nome += ' (' + String(x.equipamento).toLowerCase() + ')';
-    nomes[semAcento(nome)] = 1;
-    return Object.assign({}, x, { nome, grupo: grupoDe(x.grupo), equipamento: EQUIPAMENTOS_GINGA[x.equipamento] || x.equipamento, obs: [x.pegada ? 'Pegada ' + String(x.pegada).toLowerCase() : '', x.obs].filter(Boolean).join('. ') });
+    // lá o nome pode se repetir, com outra variação, equipamento ou pegada; aqui, não
+    let nome = x.nome; const repetido = () => nomes[semAcento(nome)];
+    if (repetido() && x.variacao && !semAcento(nome).includes(semAcento(x.variacao))) nome += ', ' + x.variacao;
+    [x.equipamento, x.pegada && 'pegada ' + x.pegada].forEach((d) => { if (d && repetido()) nome += ' (' + String(d).toLowerCase() + ')'; });
+    nomes[semAcento(nome)] = 1; return Object.assign({}, x, { nome });
   });
 
   // suplementos: lá a dose é em unidades de tantos mg; aqui, direto em gramas, cápsulas, comprimidos ou doses

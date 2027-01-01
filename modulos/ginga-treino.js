@@ -5,7 +5,8 @@
  *   O que a pessoa fez fica em Treinos. Com plano_id, ele cumpre aquele planejado; apagar o treino devolve a tarefa.
  *   TreinosExercicios guarda as séries dos dois: pai_id = treino salvo ou treino feito. Cada linha é um bloco de séries iguais.
  * Três jeitos de registrar, no mesmo formulário: só o básico, com exercícios, ou validando o que já estava previsto.
- * O formulário aberto fica em estado.rascunhoTreino (só neste aparelho), para dar para validar durante o treino sem perder nada.
+ * Ordem do formulário: se usou relógio, os campos daquela escolha e, por último, os exercícios.
+ * O que está sendo preenchido fica num rascunho, só neste aparelho, até salvar ou descartar (ver "Rascunhos").
  *
  * O app G/inga, que continua à parte, não é lido nem alterado. Os arquivos dividem as mesmas variáveis.
  */
@@ -52,7 +53,7 @@ function salvarExerciciosDe(paiId, itens) {
 }
 const contarExercicios = (paiId) => { const n = paiId ? exerciciosDe(paiId).length : 0; return n ? plural(n, 'exercício', 'exercícios') : ''; };
 const copiaLinhas = (linhas) => linhas.map((l) => Object.assign({}, l));
-const linhaNova = (base) => (base ? Object.assign({}, base, { tipo: 'trabalho' }) : { tipo: 'trabalho', series: 3, repeticoes: 10, carga_kg: '' });
+const linhaNova = (tipo, base) => Object.assign(tipo === 'aquecimento' ? { series: 1, repeticoes: 15, carga_kg: '' } : { series: 3, repeticoes: 10, carga_kg: '' }, base, { tipo });
 // "aquecimento 1×15 (20 kg) + 3×10 (40 kg)"
 const textoLinhas = (linhas) => linhas.map((l) => [l.tipo === 'aquecimento' ? 'aquecimento' : '',
   l.series && l.repeticoes ? l.series + '×' + l.repeticoes : l.series ? plural(l.series, 'série', 'séries') : l.repeticoes ? l.repeticoes + ' rep.' : '',
@@ -80,7 +81,9 @@ function editorExercicios(box, itens, mudou, menos) {
       const b = el('button', 'marcar'); b.type = 'button'; b.setAttribute('aria-pressed', String(!!g.ok)); b.setAttribute('aria-label', 'Fiz ' + nome);
       b.innerHTML = '<svg><use href="#i-ok"/></svg>'; b.onclick = () => { g.ok = !g.ok; g.aberto = false; refazer(); }; topo.appendChild(b);
     }
+    else topo.appendChild(el('span', 'tr-ex-num', String(k + 1)));
     const t = el('div', 'item-txt'); t.appendChild(el('span', 'ml', nome));
+    const sobre = detalheDoExercicio(exercicioPorId(g.exercicio_id) || g); if (sobre) t.appendChild(el('small', '', sobre));
     if (g.previsto) t.appendChild(el('small', '', 'Previsto: ' + (textoLinhas(g.previsto) || 'sem séries definidas')));
     if (g.previsto && g.ok && !g.aberto) t.appendChild(el('small', 'tr-feito', igual(g) ? 'Feito como previsto' : 'Feito: ' + (textoLinhas(g.linhas) || 'sem séries')));
     const u = g.exercicio_id && !g.ok && vezesDoExercicio(g.exercicio_id, menos)[0];
@@ -94,15 +97,20 @@ function editorExercicios(box, itens, mudou, menos) {
     }
     topo.appendChild(ac); li.appendChild(topo);
     if (!g.previsto || g.aberto) {
+      // cada bloco de séries na própria caixa: aquecimento ou trabalho
       g.linhas.forEach((l, j) => {
-        if (l.tipo === 'aquecimento') li.appendChild(el('small', 'muted', 'Aquecimento'));
+        const caixa = el('div', 'tr-bloco ' + l.tipo); const cab = el('div', 'tr-bloco-topo'); const tipos = el('div', 'tr-tipo'); cab.appendChild(tipos);
+        [['aquecimento', 'Aquecimento'], ['trabalho', 'Trabalho']].forEach(([v, txt]) => {
+          const b = el('button', '', txt); b.type = 'button'; b.setAttribute('aria-pressed', String(l.tipo === v)); b.onclick = () => { l.tipo = v; refazer(); }; tipos.appendChild(b);
+        });
+        if (g.linhas.length > 1) { const x = el('button', 'link', 'Tirar'); x.type = 'button'; x.setAttribute('aria-label', 'Tirar estas séries'); x.onclick = () => { g.linhas.splice(j, 1); refazer(); }; cab.appendChild(x); }
         const n = el('div', 'tr-nums'); num(n, l, 'series', 'Séries', 50); num(n, l, 'repeticoes', 'Repetições', 1000); num(n, l, 'carga_kg', 'Carga (kg)', 2000);
-        if (g.linhas.length > 1) { const x = el('button', '', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Tirar estas séries'); x.onclick = () => { g.linhas.splice(j, 1); refazer(); }; n.appendChild(x); }
-        li.appendChild(n);
+        caixa.appendChild(cab); caixa.appendChild(n); li.appendChild(caixa);
       });
       const mais = el('div', 'tr-mais');
-      mais.appendChild(link('+ Séries diferentes', () => { g.linhas.push(linhaNova(g.linhas[g.linhas.length - 1])); refazer(); }));
-      if (!g.linhas.some((l) => l.tipo === 'aquecimento')) mais.appendChild(link('+ Aquecimento', () => { g.linhas.unshift({ tipo: 'aquecimento', series: 1, repeticoes: 15, carga_kg: '' }); refazer(); }));
+      // o aquecimento novo entra depois dos outros aquecimentos, antes do trabalho
+      mais.appendChild(link('+ Aquecimento', () => { let q = 0; while (q < g.linhas.length && g.linhas[q].tipo === 'aquecimento') q++; g.linhas.splice(q, 0, linhaNova('aquecimento')); refazer(); }));
+      mais.appendChild(link('+ Trabalho', () => { g.linhas.push(linhaNova('trabalho', g.linhas.filter((l) => l.tipo === 'trabalho').pop())); refazer(); }));
       li.appendChild(mais);
     }
     return li;
@@ -110,47 +118,67 @@ function editorExercicios(box, itens, mudou, menos) {
   box.innerHTML = '';
   const tudo = el('button', 'cinza largo', 'Fiz tudo como previsto'); tudo.type = 'button'; box.appendChild(tudo);
   tudo.onclick = () => { itens.forEach((g) => { if (g.previsto && !g.ok) g.ok = true; g.aberto = false; }); mudou(); desenharEditor(); };
-  const ul = el('ul'); box.appendChild(ul);
+  const ul = el('ul', 'tr-caixas'); box.appendChild(ul);
   const atualizar = () => tudo.classList.toggle('escondido', !itens.some((g) => g.previsto && !g.ok));
-  function desenharEditor() { ul.innerHTML = ''; itens.forEach((g, k) => ul.appendChild(cartao(g, k))); atualizar(); }
+  function desenharEditor() { ul.innerHTML = ''; itens.forEach((g, k) => ul.appendChild(cartao(g, k))); ul.classList.toggle('escondido', !itens.length); chamada.textContent = itens.length ? 'Adicionar mais exercícios' : 'Adicionar exercício'; atualizar(); }
 
-  // adicionar: busca no cadastro e, se não achar, cria com o nome digitado
-  const det = el('details', 'tr-adicionar'); det.appendChild(el('summary', '', 'Adicionar exercício')); box.appendChild(det);
-  const busca = el('input'); busca.placeholder = 'Buscar ou escrever um novo'; busca.maxLength = 60; busca.autocomplete = 'off'; busca.setAttribute('aria-label', 'Buscar exercício'); det.appendChild(busca);
+  // adicionar: busca no cadastro, com filtro de favoritos e de grupo. Se não achar, cria ali mesmo
+  const det = el('details', 'tr-adicionar'); const chamada = el('summary'); det.appendChild(chamada); box.appendChild(det);
+  const busca = el('input'); busca.placeholder = 'Buscar ou escrever um novo'; busca.maxLength = 80; busca.autocomplete = 'off'; busca.setAttribute('aria-label', 'Buscar exercício'); det.appendChild(busca);
+  const chips = el('div', 'escolhas tr-filtros'); det.appendChild(chips); let filtro = '';
   const achados = el('ul'); det.appendChild(achados);
   const incluir = (e) => {
     const u = vezesDoExercicio(e.id, menos)[0];
-    itens.push({ exercicio_id: e.id, exercicio: e.nome, grupo: e.grupo, linhas: u ? copiaLinhas(u.linhas) : [linhaNova()] });
-    busca.value = ''; det.open = false; mudou(); desenharEditor();
+    itens.push({ exercicio_id: e.id, exercicio: e.nome, grupo: e.grupo, linhas: u ? copiaLinhas(u.linhas) : [linhaNova('trabalho')] });
+    busca.value = ''; filtro = ''; det.open = false; mudou(); desenharEditor();
   };
+  // as mesmas opções do cadastro, todas opcionais, sem sair do treino
+  function criarAqui(nome) {
+    det.classList.add('criando'); achados.innerHTML = ''; chips.innerHTML = ''; const li = el('li', 'tr-criar formulario'); achados.appendChild(li); const c = camposDoExercicio(li, { nome });
+    const ok = el('button', 'primario largo', 'Criar e adicionar'); ok.type = 'button'; li.appendChild(ok);
+    ok.onclick = () => { const v = c.ler(); if (!v) return; const e = Object.assign({ id: novoId() }, v); registrar('Exercicios', e); incluir(e); };
+    li.appendChild(link('Voltar à lista', procurar));
+  }
   function procurar() {
-    achados.innerHTML = ''; const q = semAcento(busca.value.trim().replace(/\s+/g, ' '));
-    const l = estado.exercicios.filter((e) => semAcento(e.nome + ' ' + e.grupo).includes(q)).sort(porNome);
+    det.classList.remove('criando'); achados.innerHTML = ''; const q = semAcento(umaLinha(busca));
+    filtro = filtrosDeExercicio(chips, filtro, (v) => { filtro = v; procurar(); });
+    const l = exerciciosFiltrados(filtro).filter((e) => q.split(' ').every((x) => semAcento(e.nome + ' ' + detalheDoExercicio(e)).includes(x))).sort(porNome);
     const linha = (txt, det2, fn) => { const li = el('li', 'item-clica'); const t = el('div', 'item-txt'); t.appendChild(el('span', 'ml', txt)); if (det2) t.appendChild(el('small', '', det2)); li.appendChild(t); li.appendChild(el('span', 'marca-escolha', '+')); li.onclick = fn; achados.appendChild(li); };
-    if (q && !l.some((e) => semAcento(e.nome) === q)) {
-      const nome = busca.value.trim().replace(/\s+/g, ' ');
-      linha('Criar "' + nome + '"', 'entra no seu cadastro de exercícios', () => { const e = { id: novoId(), nome, grupo: '', equipamento: '', obs: '', registrado_em: new Date().toISOString() }; registrar('Exercicios', e); incluir(e); });
-    }
-    l.slice(0, 30).forEach((e) => linha(e.nome, [e.grupo, e.equipamento].filter(Boolean).join(' · '), () => incluir(e)));
-    if (!achados.children.length) achados.appendChild(el('li', 'vazio', 'Nenhum exercício cadastrado. Escreva o nome para criar.'));
+    if (q && !estado.exercicios.some((e) => semAcento(e.nome) === q)) { const nome = umaLinha(busca); linha('Criar "' + nome + '"', 'entra no seu cadastro de exercícios', () => criarAqui(nome)); }
+    l.slice(0, 30).forEach((e) => linha((ehFavorito(e) ? '★ ' : '') + e.nome, detalheDoExercicio(e), () => incluir(e)));
+    if (!achados.children.length) achados.appendChild(el('li', 'vazio', estado.exercicios.length ? 'Nada encontrado.' : 'Nenhum exercício cadastrado. Escreva o nome para criar.'));
   }
   busca.oninput = procurar; det.ontoggle = () => { if (det.open) { procurar(); busca.focus(); } };
-  busca.onkeydown = (ev) => { if (ev.key === 'Enter') ev.preventDefault(); };
+  det.onkeydown = (ev) => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') ev.preventDefault(); }; // não envia o treino
   desenharEditor();
 }
 
-// ---------- Rascunho: o treino aberto e ainda não salvo ----------
+/* ---------- Rascunhos: o que está aberto e ainda não foi salvo ----------
+ * rascunhoTreino = treino novo; rascunhoEdicao = mudança num treino já feito; rascunhoModelo = treino salvo (ginga-treino-cadastro.js).
+ * Sair da tela, fechar a folha ou fechar o app não apaga: só salvar ou descartar. */
 let rascunhoTimer = null;
-function guardarRascunho(d) { estado.rascunhoTreino = d; clearTimeout(rascunhoTimer); rascunhoTimer = setTimeout(firmarRascunho, 400); }
-function firmarRascunho() { if (!rascunhoTimer) return; clearTimeout(rascunhoTimer); rascunhoTimer = null; if (estado.rascunhoTreino) salvarEstado(); }
-function descartarRascunho() { clearTimeout(rascunhoTimer); rascunhoTimer = null; if (estado.rascunhoTreino) { delete estado.rascunhoTreino; salvarEstado(); } }
+function guardarRascunho(d, chave) { estado[chave] = d; clearTimeout(rascunhoTimer); rascunhoTimer = setTimeout(firmarRascunho, 400); }
+function firmarRascunho() { if (!rascunhoTimer) return; clearTimeout(rascunhoTimer); rascunhoTimer = null; salvarEstado(); }
+function descartarRascunho(chave) { firmarRascunho(); if (estado[chave]) { delete estado[chave]; salvarEstado(); } }
+function aoSairDoRascunho() { firmarRascunho(); desenhar(); } // mostra o "Continuar" na tela
 document.addEventListener('visibilitychange', () => { if (document.hidden) firmarRascunho(); });
 window.addEventListener('pagehide', firmarRascunho);
+// o botão que fica abaixo do formulário; aparece quando há algo para descartar
+function botaoDescartar(chave, editando) {
+  const b = el('button', 'link perigo centro-bloco' + (estado[chave] ? '' : ' escondido'), editando ? 'Descartar alterações' : 'Descartar este treino'); b.type = 'button';
+  b.onclick = () => { if (!confirm(editando ? 'Descartar o que você mudou neste treino?' : 'Descartar o que você já preencheu neste treino?')) return; descartarRascunho(chave); fecharFolha(); desenhar(); };
+  return b;
+}
 function continuarRascunho() {
   const d = estado.rascunhoTreino; const plano = d.plano_id && estado.planejados.find((p) => p.id === d.plano_id);
   // o planejado saiu do dia, ou já foi feito em outro aparelho: o que foi digitado continua, como treino avulso
   if (d.plano_id && (!plano || treinoDoPlano(plano))) d.plano_id = '';
-  formularioTreino(d, { plano: d.plano_id ? plano : null, rascunho: true });
+  formularioTreino(d, { plano: d.plano_id ? plano : null });
+}
+// o treino com mudanças não salvas; se ele foi apagado em outro aparelho, não há o que continuar
+function edicaoEmAndamento() {
+  const r = estado.rascunhoEdicao; if (!r) return null;
+  const t = estado.treinos.find((x) => x.id === r.treino_id); if (!t) descartarRascunho('rascunhoEdicao'); return t || null;
 }
 
 // ---------- Registrar ----------
@@ -160,15 +188,17 @@ const doModelo = (m) => ({
 });
 /* o = { treino } para editar | { plano } para validar um planejado | { dia } para um novo */
 function abrirTreino(o) {
-  const r = estado.rascunhoTreino; const planoId = o.plano ? o.plano.id : '';
-  if (r && !o.treino) {
-    if (r.plano_id === planoId) { continuarRascunho(); return; }
+  const planoId = o.plano ? o.plano.id : '', r = o.treino ? edicaoEmAndamento() && estado.rascunhoEdicao : estado.rascunhoTreino;
+  if (r) {
+    if (o.treino && r.treino_id === o.treino.id) { formularioTreino(r, o); return; }
+    if (!o.treino && r.plano_id === planoId) { continuarRascunho(); return; }
     if (!confirm('O treino "' + (r.nome || r.atividade) + '" está aberto e ainda não foi salvo. Descartar e abrir este?')) return;
-    descartarRascunho();
+    descartarRascunho(o.treino ? 'rascunhoEdicao' : 'rascunhoTreino');
   }
-  const d = { dia: o.dia || hoje(), nome: '', atividade: 'Musculação', minutos: '', esforco: '', distancia_km: '', hora: '', local: '', fc_media: '', obs: '', kcal: pref('treino_kcal', 'estimar'), kcal_ativas: '', kcal_totais: '', modelo_id: '', plano_id: planoId, itens: [] };
+  // kcal = relogio | estimar (sem relógio) | vazio, até a pessoa responder pela primeira vez
+  const d = { dia: o.dia || hoje(), nome: '', atividade: 'Musculação', minutos: '', esforco: '', distancia_km: '', hora: '', local: '', fc_media: '', obs: '', kcal: pref('treino_kcal', ''), kcal_por: pref('treino_kcal_por', 'tempo+exercicios'), kcal_ativas: '', kcal_totais: '', modelo_id: '', plano_id: planoId, itens: [] };
   if (o.treino) {
-    Object.keys(d).forEach((k) => { if (TABELAS.Treinos.includes(k)) d[k] = o.treino[k]; });
+    Object.keys(d).forEach((k) => { if (TABELAS.Treinos.includes(k)) d[k] = o.treino[k] === undefined ? '' : o.treino[k]; }); d.treino_id = o.treino.id;
     d.kcal = o.treino.kcal_estimada === 'sim' ? 'estimar' : 'relogio'; d.itens = exerciciosDe(o.treino.id);
   } else if (o.plano) {
     const m = modeloPorId(o.plano.modelo_id); Object.assign(d, m ? doModelo(m) : {}, { nome: o.plano.nome, dia: o.plano.dia > hoje() ? hoje() : o.plano.dia });
@@ -176,81 +206,106 @@ function abrirTreino(o) {
   formularioTreino(d, o);
 }
 function formularioTreino(d, o) {
-  const t = o.treino || null, p = o.plano || null; let pronto = false;
+  const t = o.treino || null, p = o.plano || null, chave = t ? 'rascunhoEdicao' : 'rascunhoTreino'; let pronto = false;
+  d.kcal_por = d.kcal_por || 'tempo+exercicios'; // treino ou rascunho de antes da 1.21.0
   abrirFolha(t ? 'Editar treino' : p ? p.nome : 'Registrar treino', (c) => {
-    const f = el('form', 'formulario'); f.noValidate = true; c.appendChild(f);
-    const mudou = () => { if (!pronto) return; if (!t) guardarRascunho(d); recalcular(); };
+    const f = el('form', 'formulario'); f.noValidate = true; c.appendChild(f); const descartar = botaoDescartar(chave, !!t);
+    const marcarMudanca = () => { guardarRascunho(d, chave); descartar.classList.remove('escondido'); };
+    const mudou = () => { if (!pronto) return; marcarMudanca(); recalcular(); };
     const ligar = (i, k, numero) => { i.addEventListener('input', () => { d[k] = numero ? lerNumero(semMilhar(i.value)) || '' : i.value; mudou(); }); return i; };
-    const redesenhar = () => { const topo = c.scrollTop; formularioTreino(d, o); c.scrollTop = topo; };
+    const redesenhar = () => { const topo = c.scrollTop; marcarMudanca(); formularioTreino(d, o); c.scrollTop = topo; };
     const mostra = (v) => (v ? String(v).replace('.', ',') : '');
-    if (o.rascunho) {
-      const b = el('button', 'link', 'Descartar e começar de novo'); b.type = 'button';
-      b.onclick = () => { if (!confirm('Descartar o que você já preencheu neste treino?')) return; descartarRascunho(); abrirTreino(p ? { plano: p } : { dia: diaTela.treino > hoje() ? hoje() : diaTela.treino }); }; f.appendChild(b);
-    }
+    const relogio = d.kcal === 'relogio';
 
-    // 1. o que foi feito
+    // 1. com ou sem relógio: é o que decide os campos
+    f.appendChild(el('span', 'rot-campo', 'Você usou relógio neste treino?'));
+    f.appendChild(segmentado([['relogio', 'Com relógio'], ['estimar', 'Sem relógio']], d.kcal, (v) => { if (v === d.kcal) return; d.kcal = v; redesenhar(); }));
+    if (!d.kcal) { f.appendChild(el('p', 'muted pequeno dica-campo', 'Com relógio, você copia os números dele. Sem relógio, o app calcula as calorias.')); if (p) acoesDoPlano(c, p); return; }
+
+    // 2. os campos da escolha
     if (!t && !p && estado.meusTreinos.length) {
       const s = campo(f, 'Usar um treino salvo (opcional)', 'select', { opcoes: [['', 'Não, vou preencher']].concat(estado.meusTreinos.slice().sort(porNome).map((m) => [m.id, m.nome])) }, d.modelo_id);
       s.onchange = () => {
         if (d.itens.length && !confirm('Trocar os exercícios que já estão neste treino?')) { s.value = d.modelo_id; return; }
-        const m = modeloPorId(s.value); Object.assign(d, m ? doModelo(m) : { nome: '', modelo_id: '', itens: [] }); guardarRascunho(d); redesenhar();
+        const m = modeloPorId(s.value); Object.assign(d, m ? doModelo(m) : { nome: '', modelo_id: '', itens: [] }); redesenhar();
       };
     }
     if (!p) {
       const a = campo(f, 'Tipo de treino', 'select', { opcoes: Object.keys(ATIVIDADES) }, d.atividade);
-      a.onchange = () => { d.atividade = a.value; if (!atividadeDe(d.atividade).distancia) d.distancia_km = ''; if (!t) guardarRascunho(d); redesenhar(); };
+      a.onchange = () => { d.atividade = a.value; if (!atividadeDe(d.atividade).distancia) d.distancia_km = ''; redesenhar(); };
     }
-    const boxEx = el('div', 'tr-editor');
-    const comExercicios = () => { f.insertBefore(el('span', 'rot-campo', d.itens.some((g) => g.previsto) ? 'Confira cada exercício' : 'Exercícios (opcional)'), boxEx); };
-    if (p) { f.appendChild(boxEx); comExercicios(); }
     const duas = el('div', 'duas'); f.appendChild(duas);
-    const min = ligar(campo(duas, 'Duração (min)', 'input', { inputmode: 'numeric', autocomplete: 'off', placeholder: 'ex.: 60' }, d.minutos), 'minutos', true);
+    const min = ligar(campo(duas, 'Duração (min)', 'input', { inputmode: 'numeric', autocomplete: 'off' }, d.minutos), 'minutos', true);
     const dia = ligar(campo(duas, 'Dia', 'input', { type: 'date', max: hoje() }, d.dia), 'dia');
     const peloTempo = el('button', 'link dica-campo'); peloTempo.type = 'button'; peloTempo.onclick = () => { d.minutos = minutosPelasSeries(feitos()); min.value = d.minutos; mudou(); }; f.appendChild(peloTempo);
-    let km = null;
-    if (atividadeDe(d.atividade).distancia) km = ligar(campo(f, 'Distância em km (opcional)', 'input', { inputmode: 'decimal', autocomplete: 'off', placeholder: 'ex.: 5,2' }, mostra(d.distancia_km)), 'distancia_km', true);
+
+    let ativas = null, totais = null, fc = null, km = null;
+    const nums = el('div', 'duas'); f.appendChild(nums); const numero = (rotulo, k, ex, modo) => ligar(campo(nums, rotulo, 'input', { inputmode: modo || 'numeric', autocomplete: 'off', placeholder: ex }, mostra(d[k])), k, true);
+    if (relogio) { ativas = numero('Calorias ativas', 'kcal_ativas', 'opcional'); totais = numero('Calorias totais', 'kcal_totais', 'opcional'); }
+    if (relogio || d.fc_media) fc = numero('Batimento médio', 'fc_media', 'opcional');
+    if (atividadeDe(d.atividade).distancia) km = numero('Distância (km)', 'distancia_km', 'ex.: 5,2', 'decimal');
+    if (!nums.children.length) nums.remove();
 
     const rotEsforco = el('span', 'rot-campo'); f.appendChild(rotEsforco); const esc = el('div', 'tr-esforco');
     const pintar = () => { rotEsforco.textContent = 'Esforço: ' + (d.esforco ? d.esforco + ', ' + nomeDoEsforco(d.esforco).toLowerCase() : 'de 1 a 10 (opcional)'); esc.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 <= d.esforco))); };
     for (let i = 1; i <= 10; i++) { const b = el('button', '', String(i)); b.type = 'button'; b.setAttribute('aria-label', 'Esforço ' + i + ', ' + nomeDoEsforco(i).toLowerCase()); b.onclick = () => { d.esforco = d.esforco === i ? '' : i; pintar(); mudou(); }; esc.appendChild(b); }
     f.appendChild(esc); pintar();
-    if (!p) { f.appendChild(boxEx); comExercicios(); }
 
-    // 2. calorias: do relógio ou pela conta do app
-    f.appendChild(el('span', 'rot-campo', 'Calorias'));
-    const boxRel = el('div', 'duas'), boxEst = el('div', 'previa-meta');
-    f.appendChild(segmentado([['estimar', 'Não uso relógio'], ['relogio', 'Tenho do relógio']], d.kcal, (v) => { d.kcal = v; mudou(); recalcular(); }));
-    const ativas = ligar(campo(boxRel, 'Ativas (kcal)', 'input', { inputmode: 'numeric', autocomplete: 'off', placeholder: 'opcional' }, d.kcal_ativas), 'kcal_ativas', true);
-    const totais = ligar(campo(boxRel, 'Totais (kcal)', 'input', { inputmode: 'numeric', autocomplete: 'off', placeholder: 'opcional' }, d.kcal_totais), 'kcal_totais', true);
-    f.appendChild(boxRel); f.appendChild(boxEst);
+    const dicaPor = el('p', 'muted pequeno dica-campo');
+    if (!relogio) {
+      f.appendChild(el('span', 'rot-campo', 'Calcular as calorias por'));
+      const por = el('div', 'segmentado tr-por'); f.appendChild(por); f.appendChild(dicaPor); const usa = { tempo: porTempo(d.kcal_por), exercicios: porExercicios(d.kcal_por) };
+      [['tempo', 'Tempo'], ['exercicios', 'Exercícios']].forEach(([v, txt]) => {
+        const b = el('button'); b.type = 'button'; const ver = () => { b.textContent = (usa[v] ? '✓ ' : '') + txt; b.setAttribute('aria-pressed', String(usa[v])); }; ver();
+        b.onclick = () => {
+          if (usa[v] && !usa[v === 'tempo' ? 'exercicios' : 'tempo']) { avisar('Deixe pelo menos um marcado'); return; }
+          usa[v] = !usa[v]; d.kcal_por = ['tempo', 'exercicios'].filter((x) => usa[x]).join('+'); ver(); mudou();
+        };
+        por.appendChild(b);
+      });
+    }
 
-    // 3. o resto, fechado
-    const mais = el('details', 'registros'); mais.appendChild(el('summary', '', 'Mais detalhes')); mais.open = !!(d.hora || d.local || d.fc_media || d.obs);
+    const mais = el('details', 'registros'); mais.appendChild(el('summary', '', 'Hora, local e observação')); mais.open = !!(d.hora || d.local || d.obs);
     const dentro = el('div', 'formulario espaco-cima'); mais.appendChild(dentro); f.appendChild(mais); const d2 = el('div', 'duas'); dentro.appendChild(d2);
     ligar(campo(d2, 'Hora', 'input', { type: 'time' }, d.hora), 'hora');
-    const fc = ligar(campo(d2, 'Batimento médio', 'input', { inputmode: 'numeric', autocomplete: 'off', placeholder: 'ex.: 130' }, d.fc_media), 'fc_media', true);
-    ligar(campo(dentro, 'Local', 'input', { maxlength: 60, autocomplete: 'off', placeholder: 'ex.: academia' }, d.local), 'local');
+    ligar(campo(d2, 'Local', 'input', { maxlength: 60, autocomplete: 'off', placeholder: 'ex.: academia' }, d.local), 'local');
     ligar(campo(dentro, 'Observação', 'input', { maxlength: 200, autocomplete: 'off' }, d.obs), 'obs');
+
+    // 3. por último, os exercícios
+    f.appendChild(el('span', 'rot-campo', d.itens.some((g) => g.previsto) ? 'Confira cada exercício' : 'Exercícios (opcional)'));
+    const boxEx = el('div', 'tr-editor'); f.appendChild(boxEx);
 
     // guardar o que foi feito como treino salvo, ou atualizar o que já existe
     const modelo = modeloPorId(d.modelo_id); const rotGuardar = el('label', 'linha-chave'); const txtGuardar = el('span', '', modelo ? 'Usar estes valores em "' + modelo.nome + '" daqui para a frente' : 'Salvar este treino para repetir'); rotGuardar.appendChild(txtGuardar);
     const guardarModelo = el('input', 'chave'); guardarModelo.type = 'checkbox'; rotGuardar.appendChild(guardarModelo); f.appendChild(rotGuardar);
     const boxNome = el('div', 'formulario escondido'); const nomeModelo = campo(boxNome, 'Nome do treino', 'input', { maxlength: 60, autocomplete: 'off', placeholder: 'ex.: Superiores completo' }); f.appendChild(boxNome);
     guardarModelo.onchange = () => boxNome.classList.toggle('escondido', !guardarModelo.checked || !!modelo);
+    const resumo = el('div', 'previa-meta'); resumo.setAttribute('role', 'status'); f.appendChild(resumo);
 
     const feitos = () => d.itens.filter((g) => !g.previsto || g.ok);
     const linhasIguais = (a, b) => JSON.stringify(a.map((g) => [g.exercicio_id, g.linhas])) === JSON.stringify(b.map((g) => [g.exercicio_id, g.linhas]));
+    // só pelos exercícios, a duração pode ficar em branco: vale o tempo das séries
+    const soExercicios = () => !relogio && !porTempo(d.kcal_por); const duracao = () => Math.round(Number(d.minutos)) || (soExercicios() ? minutosPelasSeries(feitos()) : 0);
     function recalcular() {
       const l = feitos(); const pelasSeries = !d.minutos && l.length ? minutosPelasSeries(l) : 0;
-      peloTempo.classList.toggle('escondido', !pelasSeries); peloTempo.textContent = 'Usar ' + pelasSeries + ' min, estimados pelas séries';
-      boxRel.classList.toggle('escondido', d.kcal !== 'relogio'); boxEst.classList.toggle('escondido', d.kcal === 'relogio'); boxEst.innerHTML = '';
-      const e = estimarCalorias(Object.assign({}, d, { itens: l }));
-      if (e.falta === 'peso') boxEst.textContent = 'Com o seu peso no Perfil, o app estima as calorias.';
-      else if (e.falta) boxEst.textContent = 'Coloque a duração e o app estima as calorias.';
-      else {
-        boxEst.appendChild(el('b', '', 'Cerca de ' + textoNumero(e.ativas) + ' kcal ativas'));
-        boxEst.appendChild(el('div', 'muted pequeno', textoNumero(e.totais) + ' no total, contando o que você gastaria parado. ' + e.como + ' (' + textoNumero(e.met) + ' MET).' + (e.basal ? '' : ' Com sexo, nascimento e altura no Perfil, a conta fica mais precisa.')));
+      min.placeholder = soExercicios() ? (pelasSeries ? pelasSeries + ', pelas séries' : 'opcional') : 'ex.: 60';
+      peloTempo.classList.toggle('escondido', !pelasSeries || soExercicios()); peloTempo.textContent = 'Usar ' + pelasSeries + ' min, estimados pelas séries';
+      dicaPor.textContent = soExercicios() ? 'Conta só o tempo das séries: 3 segundos por repetição e 90 de descanso.'
+        : porExercicios(d.kcal_por) ? 'Conta a duração uma vez só: o tempo das séries pelos exercícios e o resto pelo tipo de treino.' : 'Conta a duração inteira pelo tipo de treino e pelo esforço.';
+      resumo.innerHTML = '';
+      if (!relogio) {
+        const e = estimarCalorias(Object.assign({}, d, { itens: l, por: d.kcal_por }));
+        if (e.falta) resumo.appendChild(el('div', '', { peso: 'Com o seu peso no Perfil, o app calcula as calorias.', minutos: 'Coloque a duração e o app calcula as calorias.', exercicios: 'Adicione os exercícios e o app calcula as calorias.' }[e.falta]));
+        else {
+          resumo.appendChild(el('b', '', 'Cerca de ' + textoNumero(e.ativas) + ' kcal ativas'));
+          resumo.appendChild(el('div', 'muted pequeno', textoNumero(e.totais) + ' no total, contando o que você gastaria parado. ' + e.como + ' (' + textoNumero(e.met) + ' MET).' + (e.basal ? '' : ' Com sexo, nascimento e altura no Perfil, a conta fica mais precisa.')));
+        }
       }
+      // a água que os treinos do dia somam, já com este
+      const mAgua = ehDia(d.dia) && metaDeAgua(d.dia); const outros = estado.treinos.filter((x) => !t || x.id !== t.id);
+      const agua = mAgua && duracao() ? adicionalDeAgua(d.dia, mAgua.m, outros.concat({ dia: d.dia, atividade: d.atividade, minutos: duracao() })) : 0;
+      if (agua) resumo.appendChild(el('div', '', 'Água: meta recomendada ' + (d.dia === hoje() ? 'de hoje' : 'do dia') + ' com mais ' + ml(agua) + (outros.some((x) => x.dia === d.dia) ? ', somando os treinos do dia' : '') + '.'));
+      resumo.classList.toggle('escondido', !resumo.children.length);
       // só oferece guardar quando há o que guardar
       const mudouModelo = modelo && l.length && !linhasIguais(d.itens.map((g) => (g.previsto && !g.ok ? { exercicio_id: g.exercicio_id, linhas: g.previsto } : g)), exerciciosDe(modelo.id));
       const oferecer = !t && (modelo ? mudouModelo : l.length > 0); rotGuardar.classList.toggle('escondido', !oferecer);
@@ -260,32 +315,33 @@ function formularioTreino(d, o) {
 
     botoesForm(f, !!t, () => {
       if (!confirm('Apagar o treino "' + nomeDoTreino(t) + '"?' + (t.plano_id && estado.planejados.some((x) => x.id === t.plano_id) ? ' Ele volta a aparecer como pendente no dia.' : ''))) return;
-      emLoteDe(() => { removerExerciciosDe(t.id); remover('Treinos', t.id); }); fecharFolha(); salvou('Treino apagado');
+      emLoteDe(() => { removerExerciciosDe(t.id); remover('Treinos', t.id); }); descartarRascunho(chave); fecharFolha(); salvou('Treino apagado');
     });
-    f.querySelector('.form-botoes .primario').textContent = 'Salvar treino';
+    f.querySelector('.form-botoes .primario').textContent = 'Salvar treino'; f.appendChild(descartar);
     if (p) acoesDoPlano(c, p);
 
     f.onsubmit = (ev) => {
       ev.preventDefault(); const recusar = (i, txt) => { avisar(txt, 4000); mais.open = mais.open || mais.contains(i); i.focus(); };
-      const minutos = Math.round(Number(d.minutos)); const faltam = d.itens.length - feitos().length;
+      const minutos = duracao(); const faltam = d.itens.length - feitos().length;
+      if (soExercicios() && !feitos().length) return recusar(boxEx.querySelector('summary'), 'Adicione um exercício ou calcule pelo tempo');
       if (!(minutos >= 1 && minutos <= 600)) return recusar(min, 'Coloque a duração, de 1 a 600 minutos');
       if (!ehDia(d.dia) || d.dia > hoje()) return recusar(dia, 'Escolha um dia até hoje');
       if (km && km.value.trim() && !(d.distancia_km > 0 && d.distancia_km <= 1000)) return recusar(km, 'Confira a distância em km');
-      if (d.kcal === 'relogio') {
+      if (relogio) {
         const ruim = [[ativas, 'kcal_ativas'], [totais, 'kcal_totais']].find(([i, k]) => i.value.trim() && !(d[k] > 0 && d[k] <= 20000)); if (ruim) return recusar(ruim[0], 'Confira as calorias');
         if (d.kcal_ativas && d.kcal_totais && Number(d.kcal_ativas) > Number(d.kcal_totais)) return recusar(ativas, 'As calorias ativas não podem passar das totais');
       }
-      if (fc.value.trim() && !(d.fc_media >= 30 && d.fc_media <= 250)) return recusar(fc, 'Batimento médio: de 30 a 250');
+      if (fc && fc.value.trim() && !(d.fc_media >= 30 && d.fc_media <= 250)) return recusar(fc, 'Batimento médio: de 30 a 250');
       const nomeNovo = nomeModelo.value.trim().replace(/\s+/g, ' ');
       if (guardarModelo.checked && !modelo && !nomeNovo) return recusar(nomeModelo, 'Dê um nome ao treino salvo');
       if (guardarModelo.checked && !modelo && estado.meusTreinos.some((m) => semAcento(m.nome) === semAcento(nomeNovo))) return recusar(nomeModelo, 'Já existe um treino salvo com esse nome');
       if (faltam && !confirm((faltam === 1 ? '1 exercício ainda não foi marcado como feito.' : faltam + ' exercícios ainda não foram marcados como feitos.') + ' Salvar o treino sem ' + (faltam === 1 ? 'ele?' : 'eles?'))) return undefined;
-      const e = d.kcal === 'estimar' ? estimarCalorias(Object.assign({}, d, { minutos, itens: feitos() })) : {}; const agora = new Date().toISOString();
+      const e = relogio ? {} : estimarCalorias(Object.assign({}, d, { minutos, itens: feitos(), por: d.kcal_por })); const agora = new Date().toISOString();
       const novo = {
         // id do planejado: validar o mesmo treino em dois aparelhos não conta duas vezes
         id: t ? t.id : p ? 'treino@' + p.id : novoId(), dia: d.dia, nome: d.nome, atividade: d.atividade, minutos, esforco: d.esforco || '',
-        kcal_ativas: (d.kcal === 'estimar' ? e.ativas : Math.round(d.kcal_ativas)) || '', kcal_totais: (d.kcal === 'estimar' ? e.totais : Math.round(d.kcal_totais)) || '', kcal_estimada: d.kcal === 'estimar' ? 'sim' : 'nao',
-        distancia_km: d.distancia_km || '', hora: d.hora, local: d.local.trim(), fc_media: d.fc_media ? Math.round(d.fc_media) : '', obs: d.obs.trim(), modelo_id: d.modelo_id, plano_id: d.plano_id, registrado_em: agora,
+        kcal_ativas: (relogio ? Math.round(d.kcal_ativas) : e.ativas) || '', kcal_totais: (relogio ? Math.round(d.kcal_totais) : e.totais) || '', kcal_estimada: relogio ? 'nao' : 'sim',
+        distancia_km: d.distancia_km || '', hora: d.hora, local: d.local.trim(), fc_media: d.fc_media ? Math.round(d.fc_media) : '', obs: d.obs.trim(), modelo_id: d.modelo_id, plano_id: d.plano_id, registrado_em: agora, kcal_por: relogio ? '' : d.kcal_por,
       };
       if (guardarModelo.checked && !modelo) { novo.nome = nomeNovo; novo.modelo_id = novoId(); }
       const plano = novo.plano_id && estado.planejados.find((x) => x.id === novo.plano_id);
@@ -295,12 +351,12 @@ function formularioTreino(d, o) {
         if (plano && plano.dia !== novo.dia) substituirVarios('TreinosPlanejados', [Object.assign({}, plano, { dia: novo.dia, registrado_em: agora })]); // feito em outro dia: a tarefa vai junto
         if (guardarModelo.checked && modelo) salvarExerciciosDe(modelo.id, d.itens.map((g) => (g.previsto && !g.ok ? Object.assign({}, g, { linhas: g.previsto }) : g))); // o que não foi feito hoje continua no treino
         else if (guardarModelo.checked) { registrar('MeusTreinos', { id: novo.modelo_id, nome: nomeNovo, atividade: novo.atividade, minutos, obs: '', registrado_em: agora }); salvarExerciciosDe(novo.modelo_id, feitos()); }
-        if (!t && pref('treino_kcal', 'estimar') !== d.kcal) definirPref('treino_kcal', d.kcal);
+        if (!t && pref('treino_kcal', '') !== d.kcal) definirPref('treino_kcal', d.kcal);
+        if (!t && !relogio && pref('treino_kcal_por', '') !== d.kcal_por) definirPref('treino_kcal_por', d.kcal_por);
       });
-      if (!t) descartarRascunho();
-      fecharFolha(); salvou('Treino salvo'); return undefined;
+      descartarRascunho(chave); fecharFolha(); salvou('Treino salvo'); return undefined;
     };
-  }, firmarRascunho);
+  }, aoSairDoRascunho);
 }
 
 // ---------- Um treino planejado ----------
@@ -309,7 +365,7 @@ function acoesDoPlano(c, p) {
   const box = el('div', 'formulario espaco-cima'); det.appendChild(box);
   const dia = campo(box, 'Passar para', 'input', { type: 'date', min: hoje() }, p.dia >= hoje() ? somaDias(p.dia, 1) : hoje());
   const ok = el('button', 'cinza largo', 'Mudar o dia'); ok.type = 'button'; box.appendChild(ok);
-  const soltar = () => { if (estado.rascunhoTreino && estado.rascunhoTreino.plano_id === p.id) descartarRascunho(); };
+  const soltar = () => { if (estado.rascunhoTreino && estado.rascunhoTreino.plano_id === p.id) descartarRascunho('rascunhoTreino'); };
   ok.onclick = () => {
     if (!ehDia(dia.value) || dia.value < hoje()) { avisar('Escolha um dia de hoje em diante'); return; }
     substituirVarios('TreinosPlanejados', [Object.assign({}, p, { dia: dia.value, registrado_em: new Date().toISOString() })]); soltar(); fecharFolha(); salvou('Treino passou para ' + nomeDia(dia.value).toLowerCase());
@@ -381,8 +437,9 @@ function desenharTreino() {
   if (agua) meta.appendChild(el('span', 'muted pequeno', '+' + ml(agua) + ' na meta de água ' + (dia === h ? 'de hoje' : 'deste dia')));
   if (dia === h) { const b = el('button', 'link', x ? 'Mudar a meta' : 'Definir minha meta'); b.type = 'button'; b.onclick = () => (x ? abrirMeta(x.m) : abrirMeta(null, FONTE_TREINO)); meta.appendChild(b); }
 
-  const box = $('tr-lista'); box.innerHTML = ''; const r = estado.rascunhoTreino;
-  if (r) { const av = el('div'); desenharAvisos(av, [{ texto: 'Em andamento: ' + (r.nome || r.atividade), acao: ['Continuar', continuarRascunho] }]); box.appendChild(av); }
+  const box = $('tr-lista'); box.innerHTML = ''; const r = estado.rascunhoTreino, ed = edicaoEmAndamento();
+  const abertos = [r && { texto: 'Em andamento: ' + (r.nome || r.atividade), acao: ['Continuar', continuarRascunho] }, ed && { texto: 'Edição não salva: ' + nomeDoTreino(ed) + ', ' + diaCurto(ed.dia), acao: ['Continuar', () => abrirTreino({ treino: ed })] }].filter(Boolean);
+  if (abertos.length) { const av = el('div'); desenharAvisos(av, abertos); box.appendChild(av); }
   grupo(box, 'Planejado', planos.filter((p) => !treinoDoPlano(p)).map((p) => itemLinha({
     titulo: p.nome, detalhe: [dia < h ? 'não cumprido' : '', detalheDoPlano(p)].filter(Boolean).join(' · '), feito: false, atrasado: dia < h, marcar: () => abrirPlano(p), abrir: () => abrirPlano(p),
   })));
