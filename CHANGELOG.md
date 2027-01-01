@@ -2,7 +2,7 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
-## 1.7.0 · 01/01/2027
+## 1.8.0 · 01/01/2027
 
 Perfil completo e meta de água calculada pelo peso.
 

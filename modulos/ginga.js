@@ -48,7 +48,7 @@ const minimaDeAgua = (dia) => Math.round(pesoNoDia(dia) * ML_POR_KG_MINIMA); // 
 const recomendadaDeAgua = () => Math.round(pesoNoDia(hoje()) * ML_POR_KG);
 const metaDeAguaAtual = () => metasAtuais().find((m) => m.fonte === FONTE_AGUA);
 // preferência agua_meta: 'auto' = segue a recomendada; 'minha' = a pessoa escolheu o valor.
-// Meta criada antes da 1.7.0 não tem a preferência: é 'auto' se o valor é o que o peso de então sugeria
+// Meta criada antes da 1.8.0 não tem a preferência: é 'auto' se o valor é o que o peso de então sugeria
 function metaDeAguaSegueARegra(m) {
   const p = pref('agua_meta', ''); return p ? p === 'auto' : Number(m.alvo) === Math.round(Number(pref('peso_kg', '')) * ML_POR_KG);
 }

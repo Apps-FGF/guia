@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.7.0';
+const VERSAO = '1.8.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -31,7 +31,7 @@ const TABELAS = {
   Metas: ['id', 'titulo', 'modulo', 'fonte', 'tipo', 'periodo', 'alvo', 'unidade', 'dias_semana', 'inicio', 'fim', 'seguinte', 'registrado_em'],
   // água bebida (modulos/ginga.js): uma linha por registro; o dia soma todas. Desde 1.6.0
   Agua: ['id', 'dia', 'quantidade_ml', 'registrado_em'],
-  // dados da pessoa (nucleo/perfil.js): uma foto completa por dia em que algo mudou; id = perfil@dia. Desde 1.7.0
+  // dados da pessoa (nucleo/perfil.js): uma foto completa por dia em que algo mudou; id = perfil@dia. Desde 1.8.0
   Perfil: ['id', 'dia', 'nome', 'apelido', 'sexo', 'nascimento', 'peso_kg', 'altura_cm', 'tempo_treino', 'condicionamento', 'massa_gorda_kg', 'massa_magra_kg', 'registrado_em'],
   // histórico de XP e níveis, escrito só por nucleo/evolucao.js. id = tipo:ref; situacao = vale | desfeito. Desde 1.2.0
   Evolucao: ['id', 'tipo', 'modulo', 'ref', 'dia', 'motivo', 'xp', 'regra', 'situacao', 'registrado_em', 'nota'],

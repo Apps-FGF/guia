@@ -11,7 +11,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `Conclusoes` | id, tarefa_id, dia, registrado_em | 0.2.0 |
 | `Metas` | id, titulo, modulo, fonte, tipo, periodo, alvo, unidade, dias_semana, inicio, fim, seguinte, registrado_em | 1.3.0 |
 | `Agua` | id, dia, quantidade_ml, registrado_em | 1.6.0 |
-| `Perfil` | id, dia, nome, apelido, sexo, nascimento, peso_kg, altura_cm, tempo_treino, condicionamento, massa_gorda_kg, massa_magra_kg, registrado_em | 1.7.0 |
+| `Perfil` | id, dia, nome, apelido, sexo, nascimento, peso_kg, altura_cm, tempo_treino, condicionamento, massa_gorda_kg, massa_magra_kg, registrado_em | 1.8.0 |
 | `Evolucao` | id, tipo, modulo, ref, dia, motivo, xp, regra, situacao, registrado_em, nota | 1.2.0 |
 | `Preferencias` | id, chave, valor, registrado_em | 0.1.0 |
 
