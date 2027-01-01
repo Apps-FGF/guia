@@ -2,6 +2,13 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.20.0 · 01/01/2027
+
+- **Importar de um backup**, no Perfil, agora vale para todos os dados, e não só para os grifos. Junta o arquivo ao que você já tem, sem repetir.
+- Aceita backups do Gênese, do app G/inga (água, treinos, exercícios, suplementos, sono e perfil) e do app G_rifo. Para quem usa o G/inga com Google, serve o arquivo .csv que ele baixa.
+- **Antes de importar**, o app mostra o que entra, o que é atualizado e o que fica de fora.
+- **Restaurar backup** também mostra a contagem dos treinos.
+
 ## 1.19.0 · 01/01/2027
 
 **Treino**, no G/inga.

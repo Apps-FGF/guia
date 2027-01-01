@@ -20,11 +20,6 @@ O app G_rifo (0.5.0) dentro do Gênese. O app separado será descontinuado.
 
 `grifo.grifos`, "Relacionar grifos", por dia, semana ou mês. Cada grifo conta no dia de `criado_em`; editar não conta.
 
-## Importar grifos de um backup
+## Importar
 
-Fica no Perfil, em Backup (até a 1.17.0 era "Trazer do app G_rifo", no Repositório, que também lia a planilha daquele app).
-
-- Aceita o backup `.json` do app G_rifo e o do próprio Gênese. Do segundo, usa só grifos, fontes, coleções e pastas.
-- É diferente de "Restaurar backup", que troca todos os dados do app pelos do arquivo.
-- Os ids são os mesmos, então dá para importar quantas vezes quiser sem repetir. No que existe nos dois, vale a versão alterada por último.
-- O que é mais antigo que a última importação e não está aqui pode ter sido apagado: só entra se a pessoa marcar a opção.
+Os grifos do app G_rifo entram por "Importar de um backup", no Perfil. Regras em [dados.md](dados.md).

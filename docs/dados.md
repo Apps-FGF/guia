@@ -52,7 +52,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 - **Exercicios, MeusTreinos, Treinos, TreinosExercicios, Programas, ProgramasTreinos e TreinosPlanejados:** veja [treino.md](treino.md). Não têm ligação com a planilha do app G/inga.
 - **Evolucao:** histórico de XP e níveis, uma linha por ação reconhecida. `id` = `tipo:ref`, montado a partir do registro de origem (a mesma ação não conta duas vezes). `situacao` = `vale` ou `desfeito` (só `vale` soma). `nota` explica quando o XP foi zero ou menor: `limite do dia`, `marcada com atraso`, `já pontuou`. As linhas `nivel.alcancado:N` guardam o dia em que o nível chegou e, em `ref`, o XP que ele exigia.
 
-`Preferencias` é chave/valor: vale a linha mais recente de cada chave. Hoje guarda `base_colecoes` (as coleções prontas do Repositório já foram criadas), `grifo_trazido` (data do registro mais novo que já foi importado de um backup), `boas_vindas` (quando a pessoa passou pela tela de boas-vindas), `agua_meta` (`auto` = a meta de água segue a recomendada; `minha` = a pessoa escolheu o valor), `sono_meta` (igual, para a meta de sono), `treino_kcal` (`estimar` ou `relogio`, a última escolha ao registrar um treino) e `peso_kg` (peso informado até a 1.6.0, usado só enquanto o Perfil não tem peso).
+`Preferencias` é chave/valor: vale a linha mais recente de cada chave. Hoje guarda `base_colecoes` (as coleções prontas do Repositório já foram criadas), `boas_vindas` (quando a pessoa passou pela tela de boas-vindas), `agua_meta` (`auto` = a meta de água segue a recomendada; `minha` = a pessoa escolheu o valor), `sono_meta` (igual, para a meta de sono), `treino_kcal` (`estimar` ou `relogio`, a última escolha ao registrar um treino) e `peso_kg` (peso informado até a 1.6.0, usado só enquanto o Perfil não tem peso).
 
 ## Chaves no aparelho (localStorage)
 
@@ -71,6 +71,23 @@ Os apps da família moram no mesmo endereço (`apps-fgf.github.io`) e dividem o 
 
 - **`.json` (backup completo, nas duas formas de entrar):** `app: "Guia"`, `formato: 2`, `versao`, `criado_em`, `nome`, `contagem` (registros por aba), `conferencia` (SHA-256 de `dados`) e `dados` (uma lista por aba). Restaura no Perfil ou, para criar um usuário sem conta, na tela de entrar. O formato 1 (até a 0.4.1) continua aceito. O arquivo não tem senha.
 - **Nomes dos arquivos:** `Gênese - Dados - backup AAAA-MM-DD.json` e `Gênese - Dados AAAA-MM-DD.csv`. O nome do arquivo não importa para restaurar.
-- **Importar grifos de um backup:** no Perfil; junta em vez de trocar. Veja [repositorio.md](repositorio.md).
 - **`.csv`:** cópia separada por `;` para abrir no Excel. Não serve para restaurar.
 - **Restaurar no Google:** o app sincroniza, compara por `id` e coloca na fila só o que muda. O resto da planilha não é tocado.
+
+## Importar de um backup
+
+Perfil › Backup. Junta o arquivo aos dados de agora (`nucleo/importar.js`); "Restaurar backup" troca tudo. Aceita o backup do Gênese (`.json` ou `.csv`), o do app G/inga (`.json`, ou o `.csv` de quem usa com Google) e o do app G_rifo (`.json` ou `.csv`).
+
+- Compara por `id`: entra o que falta e, no que existe nos dois, vale o `registrado_em` mais recente. Importar de novo não repete.
+- O que foi apagado depois do backup volta. Nada que só existe aqui é apagado.
+- Exercício ou suplemento com o mesmo nome (e a mesma medida) de um daqui não se repete: os registros passam para o daqui.
+- As séries de um treino e os dias de um programa entram junto com ele, inteiros.
+- Meta em andamento para a mesma coisa e escolhas em `Preferencias`: ficam as daqui.
+
+Do app G/inga:
+
+- Entram água, treinos, treinos salvos, exercícios, suplementos, doses, estoque, sono e perfil. Dos exercícios e suplementos que já vêm prontos nele, só os usados ou favoritos.
+- Água de um dia que já tem água aqui, e treino de um dia que já tem a mesma atividade aqui, ficam de fora, para não contar duas vezes.
+- Perfil só entra em dias sem perfil aqui. O nascimento não vem: lá só há a idade.
+- Suplementos entram parados, sem criar tarefas. Doses do mesmo dia viram uma marcação só.
+- Ficam de fora refeições, alimentos, bebidas alcoólicas e metas.

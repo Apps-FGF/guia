@@ -8,6 +8,7 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | --- | --- |
 | `index.html` | Telas (entrar, boas-vindas, Tarefas do dia, Lembretes, Todas as tarefas, Concluídos, Perfil), folha que sobe de baixo e os ícones em `<symbol>` |
 | `nucleo/dados.js` | Abas da planilha (`TABELAS`), utilidades, sessão, cópia no aparelho e fila |
+| `nucleo/importar.js` | Importar de um backup: lê o arquivo, converte o do app G/inga, compara e junta |
 | `nucleo/drive.js` | Login, planilha e sincronização. Único arquivo que conversa com o Google |
 | `nucleo/telas.js` | Status, menu, troca de tela (`SECOES`) e a folha |
 | `nucleo/inicio.js` | Início do Gênese: junta o dia de todos os módulos, sem conhecer nenhum por dentro |

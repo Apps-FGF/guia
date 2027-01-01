@@ -77,7 +77,6 @@ async function fazerBackup() {
   if (ok) { guardar.gravar(chaveBackup(), Date.now()); avisar('Backup pronto'); desenhar(); atualizarStatus(); }
 }
 $('btn-backup').onclick = fazerBackup;
-$('btn-importar-grifos').onclick = () => repositorio.importar();
 $('btn-csv').onclick = async () => {
   if (await compartilharArquivo(montarCsv(), NOME_PLANILHA + ' ' + hoje() + '.csv', 'text/csv')) avisar('Cópia dos dados pronta');
 };
@@ -104,7 +103,7 @@ async function planilhaEmDia() {
   await sincronizar();
   return !sincronizando && !ultimoErro && !estado.fila.length;
 }
-const NOMES_ABA = { Perfil: 'Dados do perfil', Tarefas: 'Tarefas', Conclusoes: 'Tarefas marcadas como feitas', Lembretes: 'Lembretes', Metas: 'Metas', Agua: 'Registros de água', Sono: 'Noites de sono', Suplementos: 'Suplementos', SuplementosDia: 'Doses de suplemento', EstoqueSuplementos: 'Registros de estoque', Livros: 'Livros', Leituras: 'Marcações de leitura', Grifos: 'Grifos', Fontes: 'Fontes dos grifos', Colecoes: 'Coleções', Pastas: 'Pastas', Evolucao: 'Histórico de XP' };
+const NOMES_ABA = { Perfil: 'Dados do perfil', Tarefas: 'Tarefas', Conclusoes: 'Tarefas marcadas como feitas', Lembretes: 'Lembretes', Metas: 'Metas', Agua: 'Registros de água', Sono: 'Noites de sono', Suplementos: 'Suplementos', SuplementosDia: 'Doses de suplemento', EstoqueSuplementos: 'Registros de estoque', Livros: 'Livros', Leituras: 'Marcações de leitura', Grifos: 'Grifos', Fontes: 'Fontes dos grifos', Colecoes: 'Coleções', Pastas: 'Pastas', Exercicios: 'Exercícios', MeusTreinos: 'Treinos salvos', Treinos: 'Treinos feitos', TreinosExercicios: 'Séries dos treinos', Programas: 'Programas de treino', ProgramasTreinos: 'Dias dos programas', TreinosPlanejados: 'Treinos planejados', Evolucao: 'Histórico de XP' };
 function abrirRestauracao(b) {
   abrirFolha('Restaurar backup', (c) => {
     c.appendChild(el('p', 'muted pequeno', 'Backup' + (b.criado_em ? ' de ' + b.criado_em.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '') + (b.nome ? ' · ' + b.nome : '') +
