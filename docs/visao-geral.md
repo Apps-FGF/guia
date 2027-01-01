@@ -12,7 +12,7 @@ Irmãos: G/inga (corpo: treino e dieta), G+iro (finanças) e G_rifo (conheciment
 - **Os dados são da pessoa.** Ficam no Google Drive dela ou no próprio aparelho. Não existe servidor nosso.
 - **Funciona sem internet.** Tudo é salvo no aparelho e sobe para o Drive quando der.
 
-## Situação atual (1.6.0)
+## Situação atual (1.7.0)
 
 | Pronto | Ainda não |
 | --- | --- |
@@ -20,6 +20,7 @@ Irmãos: G/inga (corpo: treino e dieta), G+iro (finanças) e G_rifo (conheciment
 | Estrutura das metas (aba Metas, tarefas geradas, conferência) | Treino, Sono e Nutrição, no G/inga |
 | G/inga: Hidratação, com a meta de água | G+iro, G_rifo e Galera como módulos |
 | XP, níveis e histórico, na tela Evolução | |
+| Painel: resultados, metas e XP da semana ou de 4 semanas | |
 | Entrar com Google ou sem conta, trocar a forma de acesso | Avisos no horário |
 | Tarefas (uma vez, diária, semanal, mensal) com prioridade, em tela própria | Listas ou etiquetas |
 | Seletor de dia em Tarefas e Lembretes (passado e futuro; dá para adiantar) | |
