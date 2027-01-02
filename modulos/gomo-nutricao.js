@@ -2,7 +2,7 @@
  *
  * Cada linha da aba Refeicoes é um alimento comido numa refeição, com os nutrientes já calculados: mudar o cadastro depois
  * não muda o passado. Refeição não tem cadastro: é só o nome, na linha. Alimentos e busca: modulos/gomo-alimentos.js.
- * As metas são metas comuns (fontes 'gomo.proteina' e 'gomo.fibra'), nunca tarefas da pessoa. Nascem sozinhas no primeiro alimento
+ * As metas são metas comuns, nunca tarefas da pessoa. A pessoa cria as de METAS_LIVRES (calorias, açúcar…). Proteína e fibra nascem sozinhas no primeiro alimento
  * registrado e acompanham o Perfil, menos quando a pessoa escolheu outro valor. Regras e estudos: nucleo/fontes.js.
  * O app G/inga, que continua à parte, não é lido nem alterado.
  *
@@ -80,8 +80,35 @@ const metasDeNutricao = () => METAS_NUTRI.map((d) => ({
   origem: () => (pref(d.pref, '') !== 'auto' ? '' : d.campo === 'proteina_g' ? 'Calculada pelo seu peso' : 'Calculada pela sua idade e sexo'),
   registros: () => estado.refeicoes.filter((x) => Number(x[d.campo]) > 0).map((x) => ({ dia: x.dia, valor: Number(x[d.campo]), registrado_em: x.registrado_em })),
   sugerir: (box, nova, definir) => sugerirNutri(d, box, nova, definir),
-  abrir: (dia) => { irPara('nutricao'); diaTela.nutricao = dia; desenhar(); },
+  abrir: abrirNutricaoNoDia,
 }));
+const abrirNutricaoNoDia = (dia) => { irPara('nutricao'); diaTela.nutricao = dia; desenhar(); };
+
+/* Metas que só existem se a pessoa criar: não passar de um valor ou chegar a ele. Só por dia: numa semana com dias sem registro,
+ * o total ficaria abaixo do limite sem dizer nada. Registro com 0 também conta, porque prova que o dia foi anotado. */
+const METAS_LIVRES = [
+  { fonte: 'gomo.calorias', titulo: 'Calorias', campo: 'kcal', unidade: 'kcal', sentidos: ['max', 'min'], faixa: [800, 10000], sugerir: sugerirCalorias },
+  { fonte: 'gomo.acucar', titulo: 'Açúcar adicionado', campo: 'acucar_add_g', unidade: 'g', sentidos: ['max'], faixa: [1, 500], sugerir: sugerirAcucar, porRefeicao: true },
+  { fonte: 'gomo.carboidrato', titulo: 'Carboidrato', campo: 'carbo_g', unidade: 'g', sentidos: ['max', 'min'], faixa: [5, 1500], porRefeicao: true },
+  { fonte: 'gomo.gordura', titulo: 'Gordura', campo: 'gordura_g', unidade: 'g', sentidos: ['max', 'min'], faixa: [5, 500], porRefeicao: true },
+];
+const nomesDeRefeicao = () => REFEICOES.concat([...new Set(estado.refeicoes.map((x) => x.refeicao))].filter((n) => !REFEICOES.includes(n)));
+const metasLivresDeNutricao = () => METAS_LIVRES.map((d) => Object.assign({
+  fonte: d.fonte, titulo: d.titulo, tipo: 'quantidade', unidade: d.unidade, periodos: ['dia'], faixa: d.faixa, sentidos: d.sentidos, tela: 'nutricao',
+  registros: () => estado.refeicoes.map((x) => ({ dia: x.dia, valor: Number(x[d.campo]) || 0, registrado_em: x.registrado_em, grupo: x.refeicao })), abrir: abrirNutricaoNoDia,
+}, d.sugerir ? { sugerir: d.sugerir } : {}, d.porRefeicao ? { filtro: { nome: 'Refeições', opcoes: () => nomesDeRefeicao().map((n) => [n, n]) } } : {}));
+// gasto de um dia sem treino, para servir de referência
+const gastoSemTreino = () => Math.round(basalNoDia(hoje()) * ATIVIDADE_DO_DIA);
+function sugerirCalorias(box, nova, definir) {
+  const g = gastoSemTreino();
+  box.appendChild(el('p', 'muted pequeno dica-campo', g ? 'Seu gasto estimado num dia sem treino é de ' + kcal(g) + '. O app não sugere quanto cortar ou aumentar: isso vale combinar com um nutricionista.' : 'Com peso, altura, nascimento e sexo no Perfil, o app mostra o seu gasto estimado aqui.'));
+  if (g) { const b = el('button', 'link', 'Usar o gasto estimado'); b.type = 'button'; b.onclick = () => definir(g); box.appendChild(b); }
+}
+function sugerirAcucar(box, nova, definir) {
+  const g = Math.round(gastoSemTreino() * 0.1 / 4); // 10% das calorias; 1 g de açúcar tem 4 kcal
+  box.appendChild(el('p', 'muted pequeno dica-campo', (g ? 'A OMS recomenda menos de 10% das calorias do dia. Pelo seu gasto estimado, dá cerca de ' + g + ' g. ' : '') + 'Alimento sem essa informação conta como zero.'));
+  if (g && nova) definir(g);
+}
 
 // ---------- Registrar ----------
 function gravarComida(linhas, trocar) {
@@ -190,6 +217,20 @@ function linhaDeMeta(d, dia, t) {
   if (x) { const barra = el('span', 'nv-barra'); const i = el('i'); i.style.width = Math.min(100, 100 * t[d.campo] / x.e.alvo).toFixed(1) + '%'; barra.appendChild(i); b.appendChild(barra); }
   b.onclick = () => abrirMeta(atual || null, d.fonte); return b;
 }
+function linhaDeMetaLivre(m, e) {
+  const passou = e.limite && e.falhou;
+  const b = el('button', 'nt-meta' + (passou ? ' passou' : '')); b.type = 'button'; b.setAttribute('aria-label', 'Mudar a meta ' + m.titulo); b.onclick = () => abrirMeta(metasAtuais().find((x) => mesmaMeta(x, m)) || m);
+  const topo = el('span', 'nt-meta-topo'); topo.appendChild(el('b', '', m.titulo)); topo.appendChild(el('small', '', (e.pronta ? '✓ ' : '') + deQuanto(m, umaCasa(e.feito), e.alvo) + (passou ? ' · passou' : ''))); b.appendChild(topo);
+  const barra = el('span', 'nv-barra'); const i = el('i'); i.style.width = Math.min(100, 100 * e.feito / e.alvo).toFixed(1) + '%'; barra.appendChild(i); b.appendChild(barra); return b;
+}
+function escolherMetaDeNutricao() {
+  abrirFolha('Meta de nutrição', (c) => {
+    const ul = el('ul'); c.appendChild(ul);
+    METAS_LIVRES.forEach((d) => ul.appendChild(linhaCadastro(d.titulo, d.sentidos.length > 1 ? 'no máximo ou chegar a, por dia' : 'no máximo, por dia', () => {
+      const tem = metasAtuais().filter((m) => m.fonte === d.fonte); if (tem.length) metasDaFonte(fontesDeMeta()[d.fonte], tem); else abrirMeta(null, d.fonte);
+    })));
+  });
+}
 function desenharNutricao() {
   const h = hoje(); if (diaTela.nutricao > h) diaTela.nutricao = h;
   const dia = diaTela.nutricao; desenharSeletorDia('nutricao', h);
@@ -215,6 +256,8 @@ function desenharNutricao() {
   }
 
   const ms = $('nt-metas'); ms.innerHTML = ''; METAS_NUTRI.forEach((d) => ms.appendChild(linhaDeMeta(d, dia, t)));
+  metasDoDia(dia, 'gomo').filter((x) => METAS_LIVRES.some((d) => d.fonte === x.m.fonte)).sort((a, b) => ordenarTitulo(a.m, b.m)).forEach((x) => ms.appendChild(linhaDeMetaLivre(x.m, x.e)));
+  const criar = el('button', 'link', 'Criar outra meta'); criar.type = 'button'; criar.onclick = escolherMetaDeNutricao; ms.appendChild(criar);
   const nums = $('nt-nums'); numerosNutri(nums, t, ['carbo_g', 'gordura_g', 'acucar_g']);
   if (t.acucar_add_g) nums.lastChild.appendChild(el('small', '', gr(t.acucar_add_g) + ' adicionado'));
 

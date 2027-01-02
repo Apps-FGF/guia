@@ -2,6 +2,15 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.29.0 · 02/01/2027
+
+**Metas de "no máximo" na Nutrição**, no G)omo.
+
+- **Calorias, carboidrato e gordura:** no máximo ou chegar a um valor por dia. **Açúcar adicionado:** no máximo.
+- Carboidrato, gordura e açúcar podem valer só para as refeições que você escolher, como o jantar.
+- A meta de calorias mostra o seu gasto estimado como referência, e a de açúcar já sugere um limite pela recomendação da OMS.
+- O limite só é cumprido quando o dia termina, e só se você registrou alguma refeição.
+
 ## 1.28.0 · 02/01/2027
 
 **G+iro mais completo.** O que já existe continua igual.

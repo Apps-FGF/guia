@@ -12,14 +12,14 @@ Irmãos: G/inga (corpo: treino, hidratação e sono), G)omo (nutrição: dieta e
 - **Os dados são da pessoa.** Ficam no Google Drive dela ou no próprio aparelho. Não existe servidor nosso.
 - **Funciona sem internet.** Tudo é salvo no aparelho e sobe para o Drive quando der.
 
-## Situação atual (1.28.0)
+## Situação atual (1.29.0)
 
 | Pronto | Ainda não |
 | --- | --- |
 | Início do Gênese: o dia, os últimos 7 dias e as áreas da vida | Missões, hábitos, conquistas e jornadas |
 | Estrutura das metas (aba Metas, parte do dia, conferência) | Conteúdo da tela Jogos (G*alera), que já existe vazia |
 | Perfil com registros por data (fora da tela), IMC com a faixa; apelido na saudação | |
-| G/inga: Hidratação, com metas mínima e recomendada pelo peso, Sono, com meta pela idade, e Treino, com exercícios, programas e calorias estimadas. G)omo: Suplementação, com estoque, e Nutrição, com refeições, alimentos e metas de proteína e fibra | |
+| G/inga: Hidratação, com metas mínima e recomendada pelo peso, Sono, com meta pela idade, e Treino, com exercícios, programas e calorias estimadas. G)omo: Suplementação, com estoque, e Nutrição, com refeições, alimentos e metas de proteína e fibra e limites de calorias, açúcar, carboidrato e gordura | |
 | G+iro: contas, cartões, lançamentos, faturas, investimentos, empréstimos, contas fixas, limites de gasto e análise ([giro.md](giro.md)) | |
 | G_rifo: Repositório, com os grifos, as coleções e a busca do app G_rifo, e Biblioteca, com livros, leitura e metas de páginas por dia, semana ou mês | |
 | XP, níveis e histórico, na aba Game do Painel | |

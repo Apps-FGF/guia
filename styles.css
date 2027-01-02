@@ -954,3 +954,5 @@ button.nt-repetir { width: 100%; display: flex; flex-direction: column; gap: 3px
 .nt-repetir small { color: var(--muted); font-size: 13px; font-weight: 400; }
 .nt-sem { padding: 8px 0 16px; }
 #folha-corpo .rp-busca { margin-top: 16px; }
+.nt-meta.passou .nv-barra i { background: var(--c-min); }
+.nt-meta.passou small { color: var(--c-min); }

@@ -56,14 +56,15 @@ const FONTES_METAS = [{
     'Proteína: peso × 1,6 g por dia. Você pode mudar os gramas por quilo ou digitar outro valor.',
     'Fibra: até 50 anos, 38 g por dia para homens e 25 g para mulheres; depois dos 50, 30 g e 21 g. Sem o sexo no Perfil, 25 g.',
     'Gasto estimado do dia = gasto parado × 1,2, mais as calorias ativas dos treinos registrados.',
-    'O app mostra se você comeu acima ou abaixo desse gasto. Isso não é meta e não vale XP.',
+    'O app mostra se você comeu acima ou abaixo desse gasto. Isso só vira meta se você criar uma.',
+    'Açúcar adicionado: a sugestão de limite é 10% do gasto estimado de um dia sem treino, com 4 kcal por grama.',
     'Cada refeição guarda os valores do dia em que foi registrada. Mudar o alimento depois não muda o passado.',
   ],
   explicacao: [
     'O valor de 1,6 g por quilo é para quem treina força e quer ganhar massa magra. Para adultos em geral, a recomendação dos Estados Unidos é de 0,8 g.',
     'O 1,2 é uma escolha do app, a mesma do G/inga, para somar os treinos à parte. A FAO usa de 1,4 a 1,69 para quem tem vida sedentária, então o seu gasto real pode ser maior que o estimado.',
     'Calorias, proteína, carboidrato, gordura e fibra da tabela pronta são da TACO, da Unicamp. O açúcar, que ela não mede, e os leites vêm do USDA. Marca e preparo mudam os números: na dúvida, vale o rótulo.',
-    'A OMS recomenda que o açúcar livre, que inclui o adicionado, o mel e os sucos, fique abaixo de 10% das calorias do dia. O app só mostra o adicionado, quando o alimento traz essa informação.',
+    'A OMS recomenda que o açúcar livre, que inclui o adicionado, o mel e os sucos, fique abaixo de 10% das calorias do dia. O app conta só o adicionado, quando o alimento traz essa informação.',
     'Doença nos rins, gravidez e dietas para tratar doenças pedem orientação de nutricionista ou médico.',
   ],
   estudos: [
