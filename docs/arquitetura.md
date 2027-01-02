@@ -20,14 +20,16 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `nucleo/avisos.js` | Avisos: permissão, inscrição do aparelho e a folha no Perfil (veja [avisos.md](avisos.md)) |
 | `servicos/avisos/` | Serviço de envio dos avisos, que roda no Google Apps Script (não faz parte do app) |
 | `modulos/guia.js` | Módulo G•uia: tarefas, lembretes e despertador |
-| `modulos/guia-evolucao.js` | O que o G•uia conta para o XP, o nível no topo do Início e a tela Evolução |
+| `modulos/guia-evolucao.js` | O que o G•uia conta para o XP |
+| `nucleo/game.js` | Aba Game do Painel: nível, XP e histórico, e o nível no topo do Início |
 | `modulos/guia-agenda.js` | Agenda, no G•uia: junta tudo o que tem data (veja [agenda.md](agenda.md)). Só lê |
 | `modulos/ginga.js` | Módulo G/inga: Hidratação e a apresentação do módulo |
 | `modulos/ginga-sono.js` | Sono, no G/inga: noites, nota e meta pela idade |
 | `modulos/ginga-treino.js` | Treino, no G/inga: registrar e validar o treino do dia (veja [treino.md](treino.md)) |
 | `modulos/ginga-treino-cadastro.js` | Exercícios, treinos salvos e programas |
-| `modulos/ginga-ficha.js` | Ficha padrão: a planilha que vira exercícios, treinos e programa |
-| `modelos/` | Os modelos da ficha (.xlsx) e o `gerar.py`, que os cria |
+| `modulos/ginga-sugestao.js` | Grupo e equipamento sugeridos pelo nome do exercício |
+| `modulos/ginga-ficha.js` | Ficha padrão: a planilha que vira exercícios e treinos salvos |
+| `modelos/` | O modelo da ficha (.xlsx) e o `gerar.py`, que o cria |
 | `nucleo/planilha.js` | Lê .xlsx e .csv no aparelho, sem biblioteca |
 | `modulos/ginga-calorias.js` | Estimativa de calorias e adicional de água dos treinos |
 | `modulos/giro.js` | Módulo G+iro: apresentação, Resumo e Lançamentos (veja [giro.md](giro.md)) |

@@ -4,8 +4,8 @@
  * Até a 1.12.0 a suplementação ficava no G/inga. Nada do que já estava gravado foi reescrito: as abas são as mesmas,
  * e as metas continuam com a fonte 'ginga.suplemento.<id>'. Quem diz que elas são do Gomo é a fonte (moduloDaMeta).
  *
- * Cada suplemento tem uma meta diária própria (fonte 'ginga.suplemento.<id>'), criada junto com ele: é ela que gera a
- * tarefa do dia, guarda em quais dias tomar e vale XP. Parar de tomar = encerrar a meta; o histórico fica.
+ * Cada suplemento tem uma meta diária própria (fonte 'ginga.suplemento.<id>'), criada junto com ele: é ela que aparece
+ * no dia, guarda em quais dias tomar e vale XP. Parar de tomar = encerrar a meta; o histórico fica.
  * Estoque: não há saldo gravado. Ele é a soma do que a pessoa informou menos as doses marcadas depois (estoqueDe).
  * O app G/inga, que continua à parte, não é lido nem alterado.
  *
@@ -140,11 +140,11 @@ function abrirSuplemento(s) {
     if (!editar || meta) { f.appendChild(el('span', 'rot-campo', 'Em quais dias')); f.appendChild(esc); } // parado: os dias valem quando voltar
     const tem = editar ? null : campo(f, 'Quanto você tem em estoque (opcional)', 'input', { inputmode: 'decimal', placeholder: 'ex.: 300, na mesma medida', autocomplete: 'off' });
     const avisarEm = campo(f, 'Avisar quando só der para quantos dias', 'input', { type: 'number', inputmode: 'numeric', min: 0, max: 90 }, editar ? s.avisar_dias : AVISAR_DIAS);
-    if (!editar) f.appendChild(el('p', 'previa-meta', 'O app cria a tarefa de tomar em cada dia escolhido e desconta a dose do estoque quando você marca.'));
+    if (!editar) f.appendChild(el('p', 'previa-meta', 'Tomar vira uma meta em cada dia escolhido. Ao marcar, o app desconta a dose do estoque.'));
     if (editar) {
       const b = el('button', 'link', meta ? 'Parar de tomar e guardar o histórico' : 'Voltar a tomar'); b.type = 'button';
       b.onclick = () => {
-        if (meta) { if (!confirm('Parar de tomar ' + s.nome + '? O app para de criar a tarefa, e o histórico continua guardado.')) return; encerrarMeta(meta); } else retomarSuplemento(s, ultima);
+        if (meta) { if (!confirm('Parar de tomar ' + s.nome + '? A meta termina, e o histórico continua guardado.')) return; encerrarMeta(meta); } else retomarSuplemento(s, ultima);
         fecharFolha(); salvou(meta ? 'Suplemento parado' : 'Suplemento de volta');
       };
       f.appendChild(b);

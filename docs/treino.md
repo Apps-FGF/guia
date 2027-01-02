@@ -1,16 +1,27 @@
 # Treino
 
-Submódulo do G/inga. Código em `modulos/ginga-treino.js` (o treino do dia), `ginga-treino-cadastro.js` (cadastros e o aplicar), `ginga-ficha.js` (ficha padrão) e `ginga-calorias.js` (contas).
+Submódulo do G/inga. Código em `modulos/ginga-treino.js` (o treino do dia), `ginga-treino-cadastro.js` (cadastros e o aplicar), `ginga-sugestao.js` (sugestão pelo nome), `ginga-ficha.js` (ficha padrão) e `ginga-calorias.js` (contas).
 
 ## Como as partes se ligam
 
-1. **Exercício** (`Exercicios`): nome e, sem obrigação, grupo, equipamento, variação, nível, pegada, observação e favorito. Os nomes de grupo usados até a 1.20.0 (como Peito) aparecem com os do app G/inga (Peitoral), sem regravar nada: `NOMES_ANTIGOS`.
-2. **Treino salvo** (`MeusTreinos`): junta exercícios, com séries, repetições, carga, descanso e observação. Repetições aceitam faixa (`8 a 10`) ou tempo (`30 a 45 s`); a carga pode ser de cada lado; a duração também aceita faixa (`30 a 45`).
+1. **Exercício** (`Exercicios`): só o nome é obrigatório. Ver [Cadastro de exercício](#cadastro-de-exercício).
+2. **Treino salvo** (`MeusTreinos`): junta exercícios, com séries, repetições, carga, descanso e observação. Repetições aceitam faixa (`8 a 10`) tempo (`30 a 45 s`) ou distância (`20 m`); a carga pode ser de cada lado; a duração também aceita faixa (`30 a 45`).
 3. **Programa** (`Programas` + `ProgramasTreinos`): diz qual treino cai em cada dia, contado do começo (`dia_n`), por 1 a 16 semanas diferentes. O Dia 1 é o do começo ou, com `conta_de`, segunda-feira.
-4. **Aplicar** repete o programa pelo tempo escolhido e cria uma linha em `TreinosPlanejados` por treino. É ela que aparece nas tarefas do dia, no G•uia.
+4. **Aplicar** repete o programa pelo tempo escolhido e cria uma linha em `TreinosPlanejados` por treino. É ela que vira a meta do dia, em Metas e na Agenda.
 5. **Treino feito** (`Treinos`): se tem `plano_id`, cumpre aquele planejado.
 
 `TreinosExercicios` guarda as séries de treinos salvos e feitos (`pai_id`). Cada linha é um bloco de séries iguais; `item` diz a qual exercício do treino ela pertence.
+
+## Cadastro de exercício
+
+À vista ficam nome, grupo, equipamento e variação. Em "Mais detalhes": acessório, pegada, como medir, músculos secundários, nível e observação.
+
+- **Sugestão:** num exercício novo, grupo e equipamento vêm do nome (`sugerirPeloNome`), até a pessoa mexer neles. O cadastro dela vale antes dos nomes prontos.
+- **Equipamento** tem 16 opções. Banco, corda, tipo de barra ou de máquina são o **acessório** (`ACESSORIOS`).
+- **Variação** é um texto com vírgulas. Os botões (`VARIACOES`) aparecem conforme o grupo e o equipamento, e de cada conjunto vale um: marcar Inclinado tira Reto. O resto vai em "Outra variação".
+- **Mesmo nome** pode se repetir se equipamento, acessório, variação ou pegada forem diferentes (`chaveDoExercicio`).
+- **Como medir** (`mede`): repetições, tempo ou distância. É o começo de cada série nova; dá para trocar no treino.
+- **Nomes antigos:** o que foi cadastrado até a 1.25.0 não é regravado. `arrumarEquipamento` lê "Cross Over + Corda" como Polia / cabo com corda, e o nome novo só é salvo se a pessoa editar. Os grupos de até a 1.20.0 seguem em `NOMES_ANTIGOS`.
 
 ## Registrar
 
@@ -26,37 +37,37 @@ Com faixa prevista, os números dela aparecem como botões, e um toque diz quant
 
 "Usar estes valores daqui para a frente" não troca a faixa por um número e, em dia de ritmo diferente, só leva a carga.
 
-## Teimosinha
+## Montar e aplicar um programa
 
-Ao aplicar, a pessoa escolhe o começo, por quantas semanas (até 16), o último dia e o ritmo de cada semana. O ritmo só muda as séries de trabalho:
+Para não repetir toques: "Repetir em outros dias" copia um dia na mesma semana, "Duplicar a semana" cria a próxima igual, e "Duplicar este treino" faz uma cópia para mudar só o que for diferente, como numa semana leve.
 
-| Ritmo | Séries |
-| --- | --- |
-| Normal | Como no treino |
-| Leve | Uma a menos, com mínimo de 2 (1 continua 1) |
-| Metade | Metade, arredondada para cima |
-| Mais uma | Uma a mais |
+Ao aplicar, a pessoa escolhe o começo, por quantas semanas (até 16) e o último dia. Tocar num dia troca o treino só nele. O começo pode estar no passado: só entra o que é de hoje em diante e ainda não foi feito.
 
-Tocar num dia troca o treino ou o ritmo só nele. O começo pode estar no passado: só entra o que é de hoje em diante e ainda não foi feito. O ritmo fica em `TreinosPlanejados`, e o último usado, em `Programas.ritmos`.
+Na 1.24.0 cada semana tinha um ritmo (a teimosinha: leve, metade ou mais uma série). Ele não é mais oferecido, mas os dias já aplicados com ritmo continuam com ele (`TreinosPlanejados.ritmo`).
 
 ## Ficha padrão
 
-Em Programas, "Baixar o modelo" e "Subir uma ficha" (.xlsx ou .csv, lidos no aparelho por `nucleo/planilha.js`). Os modelos ficam em `modelos/` e saem de `modelos/gerar.py`.
+Em Treinos salvos, "Baixar o modelo" e "Subir uma ficha" (.xlsx ou .csv, lidos no aparelho por `nucleo/planilha.js`). A ficha cadastra exercícios e treinos. O programa é montado depois, no app, e o botão "Montar o programa" aparece ao salvar. O modelo fica em `modelos/` e sai de `modelos/gerar.py`.
 
-- **Diária:** sem dia; os dias são escolhidos no app. **Semanal:** com Dia. **Mensal:** com Semana e Dia.
 - **Colunas do treino:** Treino, Exercício, Séries e Repetições ou tempo. Opcionais: Carga, Descanso, Séries de aquecimento e Observação.
-- **Colunas do cadastro, opcionais:** Grupo muscular, Equipamento, Variação / posição, Nível, Pegada e Favorito. Vale a primeira preenchida de cada exercício. Não mudam um exercício que já existe no app.
-- Semana, Dia e Treino em branco valem os da linha de cima. Linha só com o treino repete um treino já descrito. Sem exercício e com minutos, é um treino só de tempo (cardio).
-- Treino igual em mais de um dia é um só. Se for diferente, vira outro, com o dia ou a semana no nome.
+- **Colunas do cadastro, opcionais:** Equipamento e Variação, só na primeira vez de cada exercício. Não mudam um exercício que já existe no app. O grupo o app sugere, e a pessoa confere na tela.
+- Mesmo nome com equipamento, variação ou pegada diferente é outro exercício. Em branco, é o mesmo da outra linha.
+- Grupo muscular, Nível, Pegada e Favorito, das fichas antigas, ainda são lidos.
+- Treino em branco vale o da linha de cima. Sem exercício e com minutos, é um treino só de tempo (cardio).
+- Ficha da 1.24.0, com Dia ou Semana, continua abrindo: essas colunas só separam os treinos. O que se repete igual entra uma vez; diferente, vira outro, com número no nome.
 - Erro de preenchimento, inclusive número que a planilha transformou em data, é corrigido na tela.
-- Exercício com o mesmo nome já vem associado. Parecido espera a pessoa decidir. As associações ficam na preferência `ficha_nomes`, para a próxima ficha.
-- Nada é gravado antes de "Criar o programa".
+- Exercício com o mesmo nome e nada diferente já vem associado. Parecido espera a pessoa decidir. As associações ficam na preferência `ficha_nomes`, para a próxima ficha.
+- Treino com o mesmo nome: atualizar o daqui, usar sem mudar ou criar outro. Atualizar mantém o lugar dele nos programas.
+- Nada é gravado antes de "Salvar os treinos".
 
 ## Regras
 
 - Mudar um programa não mexe no que já foi aplicado. Parar tira os pendentes de hoje em diante.
-- Planejado que passou sem treino = não cumprido. Dá para validar depois, mudar o dia ou tirar.
-- Validar em outro dia leva o planejado para o dia em que foi feito. Apagar o treino devolve a tarefa.
+- Planejado que passou sem treino = não cumprido. O app pede uma decisão, no Início e no Treino, por 7 dias: registrar, adiar, mudar só ele ou pular.
+- **Adiar o programa** leva aquele treino e os seguintes, da mesma aplicação e ainda não feitos, os mesmos dias para a frente. Sem adiar, a pessoa ajusta treino por treino.
+- **A meta do dia adiado fica** (`adiado_de`, ou `pulado` no dia): qualquer outro treino feito nele a cumpre; sem treino, não foi cumprida. Se ainda há treino do programa no dia, a meta é ele. Mudar um dia futuro não deixa meta para trás.
+- Registrar outro treino num dia de programa não cumpre o previsto: o app pergunta se adia, pula ou ainda vai fazer.
+- Validar em outro dia leva o planejado para o dia em que foi feito. Apagar o treino devolve o planejado.
 - XP: treino planejado e feito vale 10, dentro do teto do dia. O avulso conta pela meta de tempo.
 - Meta `ginga.treino`: minutos por semana, dia ou mês. Todo treino registrado conta.
 - Sem relógio e só pelos exercícios, a duração em branco vira o tempo das séries. É ela que conta na meta de tempo e na água.

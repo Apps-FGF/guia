@@ -16,6 +16,31 @@ Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão ap
 - Investimento não aparece mais entre as despesas por categoria, porque não é gasto.
 - Abas novas `Fixas` e `Orcamentos`, criadas sozinhas na planilha.
 
+## 1.27.0 · 02/01/2027
+
+**Metas separadas de tarefas**, e o Painel como central de acompanhamento.
+
+- **Tarefas** mostra só o que você cria nela. Água, sono, suplementos, treinos do programa e contas a pagar ficam em Metas, na Agenda (com filtro próprio) e no módulo de cada um.
+- **Painel em abas:** Resultados e **Game**, com nível, XP e histórico, que era a Evolução do G•uia. O lugar das medalhas já existe; as regras delas ainda serão definidas.
+- **Metas sem cadastro repetido:** o cartão diz de onde veio o alvo ("calculada pelo seu peso"). Em Nova meta, o que já tem meta aparece como definido. O botão Registrar saiu.
+- **Metas mais personalizáveis:** no Treino, tempo, quantidade, dias, calorias ou distância, só dos tipos que você escolher. No Sono, tempo ou nota. Na Biblioteca, páginas ou dias, por livro. No Repositório, grifos ou dias, por tipo. O núcleo também aceita metas de "no máximo", para os módulos usarem.
+- **O programa de treino é uma meta pronta**, com cartão em Metas. As contas do mês também.
+- **Adiar o programa:** leva o treino e os seguintes para a frente. O dia adiado continua com a meta de treinar: outro treino a cumpre, e vale 10 XP. Também dá para mudar só um treino ou pular.
+- Treino que ficou para trás aparece no Início e no Treino até você resolver. Ao registrar outro treino num dia de programa, o app pergunta o que fazer com o previsto.
+- Colunas novas no fim de `Metas` e de `TreinosPlanejados`. O que já existe continua igual.
+
+## 1.26.0 · 02/01/2027
+
+**Cadastro de exercícios mais fácil, e a ficha agora cadastra os treinos**, no Treino.
+
+- **Sugestão pelo nome:** escreva o exercício e o app sugere o grupo e o equipamento. Você confere.
+- **Equipamento** com 16 opções, e o acessório (banco, corda, tipo de barra) à parte. **Variação** em botões, conforme o grupo e o equipamento. O resto fica em "Mais detalhes".
+- O **mesmo nome** vale para mais de um exercício, se o equipamento, a variação ou a pegada forem diferentes.
+- Novos: músculos secundários, pegada mista, grupo Pescoço e séries por **distância**, como `20 m`.
+- **Ficha de treinos:** foi para Treinos salvos, com um modelo só e menos colunas. Cadastra exercícios e treinos, e ao salvar o app oferece montar o programa.
+- **Programa:** repetir um dia em outros, duplicar a semana e duplicar um treino salvo. Saiu a teimosinha (o ritmo de cada semana); os dias já aplicados com ela não mudam.
+- O que já estava cadastrado continua igual, com os nomes antigos lidos como os novos. Três colunas novas em `Exercicios`. As fichas da 1.24.0 ainda abrem.
+
 ## 1.25.0 · 02/01/2027
 
 **Nutrição**, no G)omo.

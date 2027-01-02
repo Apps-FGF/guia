@@ -207,7 +207,6 @@ function desenhar() {
   else if (secao === 'lembretes') desenharLembretes();
   else if (secao === 'agenda') desenharAgenda();
   else if (secao === 'reunioes') desenharReunioes();
-  else if (secao === 'evolucao') desenharEvolucao();
   else if (secao === 'todas-tarefas') desenharTarefas();
   else if (secao === 'concluidos') desenharConcluidos();
   else if (secao === 'hidratacao') desenharHidratacao();

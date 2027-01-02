@@ -11,7 +11,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `Lembretes` | id, titulo, dia, hora, obs, feito_em, registrado_em, despertador | 0.2.0 (despertador: 0.3.0) |
 | `Tarefas` | id, titulo, frequencia, dias_semana, dia_mes, hora, obs, inicio, ativa, registrado_em, prioridade, data | 0.2.0 (prioridade: 0.3.0; data: 0.4.0) |
 | `Conclusoes` | id, tarefa_id, dia, registrado_em | 0.2.0 |
-| `Metas` | id, titulo, modulo, fonte, tipo, periodo, alvo, unidade, dias_semana, inicio, fim, seguinte, registrado_em | 1.3.0 |
+| `Metas` | id, titulo, modulo, fonte, tipo, periodo, alvo, unidade, dias_semana, inicio, fim, seguinte, registrado_em, medida, filtro, sentido | 1.3.0 (as três últimas: 1.27.0) |
 | `Agua` | id, dia, quantidade_ml, registrado_em | 1.6.0 |
 | `Sono` | id, dia, deitou, acordou, minutos, nota, despertares, nota_relogio, obs, registrado_em | 1.11.0 |
 | `Perfil` | id, dia, nome, apelido, sexo, nascimento, peso_kg, altura_cm, tempo_treino, condicionamento, massa_gorda_kg, massa_magra_kg, registrado_em, massa_muscular_kg | 1.8.0 (massa_muscular_kg: 1.10.0) |
@@ -26,13 +26,13 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `Fontes` | id, titulo, tipo, autor, link, registrado_em | 1.17.0 |
 | `Colecoes` | id, nome, registrado_em, icone | 1.17.0 |
 | `Pastas` | id, nome, colecao_id, icone, registrado_em | 1.17.0 |
-| `Exercicios` | id, nome, grupo, equipamento, obs, registrado_em, variacao, nivel, pegada, favorito | 1.19.0 (variacao em diante: 1.21.0) |
+| `Exercicios` | id, nome, grupo, equipamento, obs, registrado_em, variacao, nivel, pegada, favorito, acessorio, secundarios, mede | 1.19.0 (variacao em diante: 1.21.0; acessorio em diante: 1.26.0) |
 | `MeusTreinos` | id, nome, atividade, minutos, obs, registrado_em, minutos_max | 1.19.0 (minutos_max: 1.24.0) |
 | `Treinos` | id, dia, nome, atividade, minutos, esforco, kcal_ativas, kcal_totais, kcal_estimada, distancia_km, hora, local, fc_media, obs, modelo_id, plano_id, registrado_em, kcal_por | 1.19.0 (kcal_por: 1.21.0) |
 | `TreinosExercicios` | id, pai_id, item, ordem, exercicio_id, exercicio, grupo, tipo_serie, series, repeticoes, carga_kg, registrado_em, repeticoes_max, medida, lado, descanso, obs | 1.19.0 (repeticoes_max em diante: 1.24.0) |
 | `Programas` | id, nome, duracao, registrado_em, ritmos, conta_de | 1.19.0 (ritmos em diante: 1.24.0) |
 | `ProgramasTreinos` | id, programa_id, dia_n, ordem, treino_id, registrado_em | 1.19.0 |
-| `TreinosPlanejados` | id, dia, modelo_id, nome, programa_id, programa, registrado_em, ritmo | 1.19.0 (ritmo: 1.24.0) |
+| `TreinosPlanejados` | id, dia, modelo_id, nome, programa_id, programa, registrado_em, ritmo, adiado_de, pulado | 1.19.0 (ritmo: 1.24.0; adiado_de e pulado: 1.27.0) |
 | `Contas` | id, apelido, banco, agencia, conta, registrado_em, saldo_inicial, saldo_desde, tipo | 1.23.0 |
 | `Cartoes` | id, apelido, bandeira, final, vencimento, registrado_em, conta_id | 1.23.0 |
 | `Categorias` | id, nome, tipo, registrado_em | 1.23.0 |
@@ -94,7 +94,7 @@ Perfil › Backup. Junta o arquivo aos dados de agora (`nucleo/importar.js`); "R
 
 - Compara por `id`: entra o que falta e, no que existe nos dois, vale o `registrado_em` mais recente. Importar de novo não repete.
 - O que foi apagado depois do backup volta. Nada que só existe aqui é apagado.
-- Exercício, alimento ou suplemento com o mesmo nome (e a mesma medida) de um daqui não se repete: os registros passam para o daqui.
+- Exercício com o mesmo nome e nada diferente (equipamento, variação, pegada), ou alimento ou suplemento com o mesmo nome e a mesma medida, não se repete: os registros passam para o daqui.
 - As séries de um treino e os dias de um programa entram junto com ele, inteiros.
 - Meta em andamento para a mesma coisa e escolhas em `Preferencias`: ficam as daqui.
 

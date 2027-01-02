@@ -1,10 +1,12 @@
 /* Metas: contas e regras, sem tela (as telas estão em nucleo/metas-tela.js).
  *
- * A meta não grava tarefas: a tarefa de cada dia é calculada na hora por metaNoDia(meta, dia).
+ * Meta não é tarefa: tarefa é o que a pessoa cria na tela Tarefas; meta é um resultado, conferido pelos registros.
+ * A parte de cada dia não é gravada: metaNoDia(meta, dia) calcula na hora.
  *   Diária:  todo dia escolhido tem o alvo inteiro. Cumpre quem chega ao alvo no dia.
  *   Semanal: o que falta para o alvo é dividido pelos dias escolhidos que ainda restam, de segunda a domingo.
  *            Fez menos (ou nada) num dia? O resto vai para os seguintes. Só cumpre quem chega ao alvo na semana.
  *   Mensal:  a mesma conta da semanal, do dia 1 ao último dia do mês.
+ *   No máximo (sentido = max): não passar do alvo. Só é decidida quando o período fecha, e só se houve registro nele.
  * O app não pede registro nenhum aqui: o progresso vem dos registros dos módulos. Cada módulo diz, em MODULOS,
  * quais metas são possíveis com o que ele já registra:
  *   metas: [{
@@ -13,15 +15,22 @@
  *     tipo: 'tempo',                 tempo (em minutos) | quantidade | feito (sim ou não)
  *     unidade: '',                   só para quantidade: 'g', 'grifos'
  *     periodos: ['semana', 'dia'],   dia | semana | mes; o primeiro é o sugerido
- *     registros: () => [{ dia, valor, registrado_em }],   o dia soma todos; em "feito", valor 1
+ *     registros: () => [{ dia, valor, registrado_em, grupo, outros }],   o dia soma todos; em "feito", valor 1. grupo e outros: só para filtro e medidas
+ *     medidas: [{ id: '', nome: 'Tempo' }, { id: 'vezes', nome: 'Treinos', unidade: 'treinos' }, { id: 'dias' }, { id: 'kcal', nome, tipo, unidade, periodos, faixa }],
+ *                                    o que dá para contar (opcional). '' = valor; vezes = 1 por registro; dias = 1 por dia; as outras vêm de outros[id]
+ *     filtro: { nome: 'Tipo de treino', opcoes: () => [[valor, nome]] },   conta só os registros com esse grupo (opcional)
+ *     sentidos: ['min', 'max'],      chegar ao alvo ou não passar dele; sem o campo, só min
+ *     unica: true,                   só existe uma: em Nova meta, abre a que já está valendo (a que nasce sozinha, como a água)
+ *     origem: (m) => 'Pelo seu peso',   de onde saiu o alvo, no cartão da aba Metas (opcional)
+ *     tela: 'sono',                  tela que o cartão abre (sem ela, a primeira do módulo)
  *     abrir: (dia) => {},            abre o registro do módulo naquele dia
  *     faixa: [500, 10000],           menor e maior alvo aceitos (opcional)
  *     sugerir: (form, nova, definir) => salvar   campos a mais no cadastro que sugerem o alvo (opcional);
  *                                    definir(valor) preenche o alvo; salvar(alvo) roda ao gravar a meta
  *     adicional: (dia, m) => 0,      quanto o alvo sobe naquele dia, como a água nos dias de treino (só na diária, opcional; não muda o XP)
  *     definitivo: true,              um registro fecha o dia: abaixo do alvo, já não dá para completar, como o sono (opcional)
- *     marcar: (dia) => {},           a tarefa se marca com um toque, sem abrir o registro (opcional)
- *     detalhe: () => '5 g',          texto pequeno na linha da tarefa (opcional)
+ *     marcar: (dia) => {},           a linha do dia se marca com um toque, sem abrir o registro (opcional)
+ *     detalhe: () => '5 g',          texto pequeno na linha do dia (opcional)
  *     criar, editar: () => {},       o módulo usa o cadastro dele no lugar do comum (opcional)
  *     oculta: true,                  não aparece em Nova meta (opcional)
  *   }]
@@ -52,20 +61,33 @@ function fontesDeMeta() {
 // De qual módulo é a meta. Vale quem declara a fonte hoje, não o que foi gravado: assim um assunto muda de módulo
 // (os suplementos foram do G/inga para o G)omo) sem reescrever a planilha, e os backups antigos continuam servindo.
 const moduloDaMeta = (m) => { const f = fontesDeMeta()[m.fonte]; return f ? f.modulo.id : m.modulo; };
-// registros de cada fonte por dia; refaz só quando os dados mudam
+// ---------- O que a meta conta ----------
+const MEDIDAS_PRONTAS = { vezes: { nome: 'Vezes', tipo: 'quantidade', unidade: 'vezes' }, dias: { nome: 'Dias', tipo: 'quantidade', unidade: 'dias', periodos: ['semana', 'mes'] } };
+// as medidas de uma fonte, já completas: a primeira (id vazio) é a da própria fonte
+const medidasDe = (f) => (f.medidas || [{ id: '' }]).map((x) => Object.assign({ tipo: x.id ? 'quantidade' : f.tipo, unidade: x.id ? '' : f.unidade || '', periodos: f.periodos, nome: f.titulo }, x.id ? {} : { faixa: f.faixa }, MEDIDAS_PRONTAS[x.id], x));
+const gruposDe = (m) => String(m.filtro || '').split('|').filter(Boolean);
+const ehLimite = (m) => m.sentido === 'max';
+// duas metas que contam a mesma coisa, no mesmo período
+const mesmaMeta = (a, b) => a.fonte === b.fonte && a.periodo === b.periodo && ['medida', 'filtro', 'sentido'].every((c) => (a[c] || '') === (b[c] || ''));
+// registros de cada meta por dia; refaz só quando os dados mudam
 let indiceMetas = { versao: -1, mapa: {} };
-function registrosDaFonte(fonte) {
+function registrosDaMeta(m) {
   if (indiceMetas.versao !== versaoEstado) indiceMetas = { versao: versaoEstado, mapa: {} };
-  if (!indiceMetas.mapa[fonte]) {
-    const mapa = {}; const f = fontesDeMeta()[fonte];
-    (f ? f.registros() : []).forEach((r) => { (mapa[r.dia] || (mapa[r.dia] = [])).push(r); });
-    indiceMetas.mapa[fonte] = mapa;
+  const chave = [m.fonte, m.medida || '', m.filtro || ''].join('#');
+  if (!indiceMetas.mapa[chave]) {
+    const mapa = {}; const f = fontesDeMeta()[m.fonte], grupos = gruposDe(m);
+    let l = f ? f.registros() : []; if (grupos.length) l = l.filter((r) => grupos.includes(String(r.grupo)));
+    if (m.medida === 'vezes') l = l.map((r) => Object.assign({}, r, { valor: 1 }));
+    else if (m.medida === 'dias') { const visto = {}; l = l.slice().sort((a, b) => (String(a.registrado_em) < String(b.registrado_em) ? -1 : 1)).filter((r) => !visto[r.dia] && (visto[r.dia] = 1)).map((r) => Object.assign({}, r, { valor: 1 })); }
+    else if (m.medida) l = l.map((r) => Object.assign({}, r, { valor: Number((r.outros || {})[m.medida]) || 0 })).filter((r) => r.valor);
+    l.forEach((r) => { (mapa[r.dia] || (mapa[r.dia] = [])).push(r); });
+    indiceMetas.mapa[chave] = mapa;
   }
-  return indiceMetas.mapa[fonte];
+  return indiceMetas.mapa[chave];
 }
-// meta de um módulo que não está no app: fica guardada, sem gerar tarefa
+// meta de um módulo que não está no app: fica guardada, sem aparecer no dia
 const temFonte = (m) => !!fontesDeMeta()[m.fonte];
-const somaRegistros = (m, dia) => (metaAtiva(m, dia) ? arred((registrosDaFonte(m.fonte)[dia] || []).reduce((s, r) => s + (Number(r.valor) || 0), 0)) : 0);
+const somaRegistros = (m, dia) => (metaAtiva(m, dia) ? arred((registrosDaMeta(m)[dia] || []).reduce((s, r) => s + (Number(r.valor) || 0), 0)) : 0);
 function somaEntre(m, de, ate) { let s = 0; for (let d = de; d <= ate; d = somaDias(d, 1)) s += somaRegistros(m, d); return arred(s); }
 
 // tempo: minutos inteiros. Quantidade: inteira se o alvo for inteiro (não existe meio grifo)
@@ -83,11 +105,24 @@ const alvoDoPeriodo = (m, de) => { const p = parteDoPeriodo(m, de); return p ===
 // alvo de uma meta diária num dia, com o que o módulo soma nele. O XP (fatos, abaixo) usa o alvo sem isso: registrar um treino não tira o da água
 const alvoDoDia = (m, dia) => { const f = fontesDeMeta()[m.fonte]; return Number(m.alvo) + (f && f.adicional ? f.adicional(dia, m) : 0); };
 
+/* "No máximo" num dia. Os mesmos campos de metaNoDia, com limite: true e aberta: ainda não dá para dizer se foi cumprida.
+ * Passou do limite: falhou na hora. Não passou: só é cumprida quando o período fecha, e só se houve registro (dia sem registro não prova nada). */
+function limiteNoDia(m, dia) {
+  const per = periodoDe(m), h = hoje(), de = per.de(dia), ate = per.ate(dia); if (!per.longo && !diaEscolhido(m, dia)) return null;
+  const alvo = per.longo ? alvoDoPeriodo(m, de) : alvoDoDia(m, dia), feito = somaRegistros(m, dia), soma = per.longo ? somaEntre(m, de, ate) : feito;
+  const passou = soma > alvo, cumprido = !passou && ate < h && diaComRegistro(m, de, ate);
+  const decide = !per.longo || dia === (ate < h ? ate : h); // a semana e o mês contam uma vez só
+  const e = { alvo, feito, pronta: decide && cumprido, falhou: decide && passou, aberta: !decide || !(passou || cumprido), limite: true };
+  return per.longo ? Object.assign(e, { periodo: { alvo, feito: soma, de, cumprido, passou } }) : e;
+}
+function diaComRegistro(m, de, ate) { const r = registrosDaMeta(m); for (let d = de; d <= ate; d = somaDias(d, 1)) if (metaAtiva(m, d) && r[d]) return true; return false; }
+
 /* A meta num dia, ou null se ela não cai nele.
  * { alvo, feito, pronta, falhou } do dia; na semanal e na mensal também { periodo: { alvo, feito, cumprido, de } }
  *   pronta = a parte do dia está feita. falhou = passou e não dá mais para compensar em outro dia. */
 function metaNoDia(m, dia) {
   if (!metaAtiva(m, dia) || !temFonte(m)) return null;
+  if (ehLimite(m)) return limiteNoDia(m, dia);
   const h = hoje(); const feito = somaRegistros(m, dia); const per = periodoDe(m);
   if (!diaEscolhido(m, dia) && (!feito || !per.longo)) return null; // na semana e no mês, o que foi feito em outro dia também conta
   if (!per.longo) {
@@ -111,17 +146,17 @@ function metaNoDia(m, dia) {
 }
 
 const metasAtuais = () => estado.metas.filter((m) => !m.fim).sort((a, b) => ordenarTitulo(a, b));
-// tarefas das metas num dia (de um módulo só, se vier o id dele): o que falta primeiro
+// as metas num dia (de um módulo só, se vier o id dele): o que falta primeiro
 const metasDoDia = (dia, modulo) => estado.metas.filter((m) => !modulo || moduloDaMeta(m) === modulo).map((m) => ({ m, e: metaNoDia(m, dia) })).filter((x) => x.e)
   .sort((a, b) => (a.e.pronta - b.e.pronta) || ordenarTitulo(a.m, b.m));
 /* O que conta no anel e nas barras do Início. Na semanal e na mensal, um dia passado que ficou abaixo não é falha,
- * porque o resto foi para os outros dias; só o último dia do período mostra que ela não fechou. */
-const metasQueContam = (dia, modulo) => metasDoDia(dia, modulo).filter(({ m, e }) => (!periodoDe(m).longo ? true
+ * porque o resto foi para os outros dias; só o último dia do período mostra que ela não fechou. A de "no máximo" só conta depois de decidida. */
+const metasQueContam = (dia, modulo) => metasDoDia(dia, modulo).filter(({ m, e }) => (e.limite ? !e.aberta : !periodoDe(m).longo ? true
   : e.periodo.cumprido ? e.feito > 0 : dia >= hoje() || e.pronta || e.falhou));
 
 // quanto do dia de um módulo já foi, contando o que está pela metade: a média das metas (para o campo parte de MODULOS)
 function parteDasMetas(dia, modulo) {
-  const l = metasQueContam(dia, modulo); return l.length ? l.reduce((t, { e }) => t + (e.pronta ? 1 : Math.min(1, e.feito / e.alvo)), 0) / l.length : null;
+  const l = metasQueContam(dia, modulo); return l.length ? l.reduce((t, { e }) => t + (e.pronta ? 1 : e.limite ? 0 : Math.min(1, e.feito / e.alvo)), 0) / l.length : null;
 }
 
 // grava a meta; se o alvo ou os dias mudaram e já há período anterior, começa uma nova versão neste período
@@ -146,13 +181,18 @@ evolucao.modulo('metas', {
   fatos() {
     const lista = []; const diaLocal = (t) => iso(new Date(t));
     estado.metas.filter(temFonte).forEach((m) => {
-      const porDia = registrosDaFonte(m.fonte); const periodos = {}; const per = periodoDe(m);
+      const porDia = registrosDaMeta(m); const periodos = {}; const per = periodoDe(m);
       Object.keys(porDia).forEach((d) => {
         if (!metaAtiva(m, d) || (!per.longo && !diaEscolhido(m, d))) return;
         const p = per.de(d); (periodos[p] || (periodos[p] = [])).push(...porDia[d]);
       });
       Object.keys(periodos).forEach((p) => {
         const alvo = per.longo ? alvoDoPeriodo(m, p) : Number(m.alvo);
+        if (ehLimite(m)) { // vale no último dia do período, depois que ele fecha
+          const ate = per.ate(p); if (ate >= hoje() || (m.fim && m.fim < ate) || arred(periodos[p].reduce((s, r) => s + Number(r.valor), 0)) > alvo) return;
+          lista.push({ tipo: per.longo ? 'meta.' + m.periodo : 'meta.dia', ref: m.id + '@' + p, dia: ate, marcado: dataDe(somaDias(ate, 1)).toISOString(), motivo: m.titulo, atrasada: false, fator: per.longo ? parteDoPeriodo(m, p) : 1 });
+          return;
+        }
         let soma = 0; // o registro que completou o alvo diz quando a meta foi cumprida
         const fechou = periodos[p].sort((a, b) => (String(a.registrado_em) < String(b.registrado_em) ? -1 : 1)).find((r) => { soma = arred(soma + Number(r.valor)); return soma >= alvo; });
         if (!fechou) return;
