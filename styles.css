@@ -905,3 +905,14 @@ input.imp-check { width: 22px; height: 22px; flex: none; accent-color: var(--acc
 .fi-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .fi-botoes button { white-space: normal; font-size: 14px; }
 #tr-c-programas .nada-hoje, #tr-c-modelos .nada-hoje { margin-top: 14px; }
+
+/* cadastro de exercício: botões de variação e "Mais detalhes" */
+
+.ex-botoes { display: flex; flex-direction: column; gap: 6px; }
+.ex-botoes .escolhas button { min-height: 38px; }
+.formulario .ex-mais { display: block; }
+.formulario .ex-mais > * { margin-top: 14px; }
+.formulario .ex-mais > summary { margin-top: 0; padding: 10px 0; color: var(--accent); font-weight: 500; font-size: 15px; cursor: pointer; }
+.tr-dia .ex-botoes { margin: 2px 0 6px; }
+.tr-adicionar .ex-mais summary { min-height: 0; justify-content: flex-start; }
+.tr-adicionar .ex-mais summary::before { content: none; }

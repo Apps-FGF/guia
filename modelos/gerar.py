@@ -8,25 +8,27 @@ from openpyxl.worksheet.datavalidation import DataValidation
 AQUI = pathlib.Path(__file__).parent
 JS = (AQUI.parent / 'modulos' / 'ginga-treino-cadastro.js').read_text(encoding='utf8')
 def lista(nome): return re.findall(r"'([^']+)'", re.search(r'const ' + nome + r' = \[(.*?)\];', JS, re.S).group(1))
-LISTAS = {'Grupo muscular': lista('GRUPOS_MUSCULARES'), 'Equipamento': lista('EQUIPAMENTOS'), 'Nível': lista('NIVEIS_EXERCICIO'), 'Pegada': lista('PEGADAS'), 'Favorito': ['Sim']}
+LISTAS = {'Equipamento': lista('EQUIPAMENTOS')}
 # título, largura, grupo: 1 = o que a ficha pede, 2 = opcional do treino, 3 = opcional do cadastro do exercício
 COLUNAS = [('Treino', 24, 1), ('Exercício', 30, 1), ('Séries', 8, 1), ('Repetições ou tempo', 15, 1),
            ('Carga (kg)', 14, 2), ('Descanso', 12, 2), ('Séries de aquecimento', 14, 2), ('Observação', 44, 2),
-           ('Grupo muscular', 16, 3), ('Equipamento', 20, 3), ('Variação / posição', 18, 3), ('Nível', 14, 3), ('Pegada', 12, 3), ('Favorito', 10, 3)]
+           ('Equipamento', 26, 3), ('Variação', 24, 3)]
 FUNDO, LETRA = {1: '1B7F4C', 2: 'D9D9DE', 3: 'CFE8DA'}, {1: 'FFFFFF', 2: '1C1C1E', 3: '1C1C1E'}
-CENTRO = {'Séries', 'Repetições ou tempo', 'Carga (kg)', 'Descanso', 'Séries de aquecimento', 'Favorito'}
-EXEMPLO = [dict(Treino='Superior', **{'Exercício': 'Supino reto', 'Séries': '3', 'Repetições ou tempo': '8 a 10', 'Carga (kg)': '20 cada lado', 'Descanso': '2 min', 'Séries de aquecimento': '2', 'Observação': 'Parar com 2 repetições sobrando', 'Grupo muscular': 'Peitoral', 'Equipamento': 'Halteres', 'Pegada': 'Pronada', 'Nível': 'Iniciante'}),
-           dict(Treino='Superior', **{'Exercício': 'Prancha', 'Séries': '3', 'Repetições ou tempo': '30 a 45 s', 'Descanso': '60 s', 'Grupo muscular': 'Abdômen', 'Equipamento': 'Peso do corpo'}),
+CENTRO = {'Séries', 'Repetições ou tempo', 'Carga (kg)', 'Descanso', 'Séries de aquecimento'}
+EXEMPLO = [dict(Treino='Superior', **{'Exercício': 'Supino reto', 'Séries': '3', 'Repetições ou tempo': '8 a 10', 'Carga (kg)': '20 cada lado', 'Descanso': '2 min', 'Séries de aquecimento': '2', 'Observação': 'Parar com 2 repetições sobrando', 'Equipamento': 'Halteres', 'Variação': 'Reto'}),
+           dict(Treino='Superior', **{'Exercício': 'Prancha', 'Séries': '3', 'Repetições ou tempo': '30 a 45 s', 'Descanso': '60 s', 'Equipamento': 'Peso do corpo'}),
            dict(Treino='Cardio leve', **{'Repetições ou tempo': '30 a 45 min', 'Observação': 'Caminhada em ritmo de conversa'})]
 TEXTOS = ['Como preencher',
           'Preencha a aba Ficha, uma linha por exercício. A aba Exemplo não é lida.',
           'Verde-escuro é o que a ficha pede. Cinza e verde-claro são opcionais.',
           'Séries: só o número, como 3.',
-          'Repetições ou tempo: 10, 8 a 10, 30 a 45 s ou 30 min.',
+          'Repetições ou tempo: 10, 8 a 10, 30 a 45 s, 20 m ou 30 min.',
           'Carga: 40 ou 30 cada lado. Em branco, o app usa a última que você fez.',
           'Descanso: 90 s ou 2 a 3 min.',
           'Observação: o que mais importar, como repetições sobrando ou ajuste da máquina.',
-          'Verde-claro é o cadastro do exercício. Basta preencher uma vez, mesmo que ele apareça em mais de um treino. Exercício que você já tem no app não muda.',
+          'Equipamento e Variação são do cadastro do exercício. Basta preencher uma vez, mesmo que ele apareça em mais de um treino. Exercício que você já tem no app não muda.',
+          'Variação: o que muda o exercício, como Inclinado, Unilateral ou Polia alta. Mais de uma, separe com vírgula.',
+          'O grupo muscular o app sugere pelo nome, e você confere ao subir a ficha.',
           'Um treino é um conjunto de exercícios com o mesmo nome em Treino. Em que dias fazer cada um, você escolhe depois, no app.',
           'Cardio: deixe Exercício e Séries em branco e escreva só o tempo.']
 LINHA = Border(bottom=Side(style='thin', color='E3E3E8'))

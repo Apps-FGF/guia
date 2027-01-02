@@ -24,7 +24,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `Fontes` | id, titulo, tipo, autor, link, registrado_em | 1.17.0 |
 | `Colecoes` | id, nome, registrado_em, icone | 1.17.0 |
 | `Pastas` | id, nome, colecao_id, icone, registrado_em | 1.17.0 |
-| `Exercicios` | id, nome, grupo, equipamento, obs, registrado_em, variacao, nivel, pegada, favorito | 1.19.0 (variacao em diante: 1.21.0) |
+| `Exercicios` | id, nome, grupo, equipamento, obs, registrado_em, variacao, nivel, pegada, favorito, acessorio, secundarios, mede | 1.19.0 (variacao em diante: 1.21.0; acessorio em diante: 1.25.0) |
 | `MeusTreinos` | id, nome, atividade, minutos, obs, registrado_em, minutos_max | 1.19.0 (minutos_max: 1.24.0) |
 | `Treinos` | id, dia, nome, atividade, minutos, esforco, kcal_ativas, kcal_totais, kcal_estimada, distancia_km, hora, local, fc_media, obs, modelo_id, plano_id, registrado_em, kcal_por | 1.19.0 (kcal_por: 1.21.0) |
 | `TreinosExercicios` | id, pai_id, item, ordem, exercicio_id, exercicio, grupo, tipo_serie, series, repeticoes, carga_kg, registrado_em, repeticoes_max, medida, lado, descanso, obs | 1.19.0 (repeticoes_max em diante: 1.24.0) |
@@ -89,7 +89,7 @@ Perfil › Backup. Junta o arquivo aos dados de agora (`nucleo/importar.js`); "R
 
 - Compara por `id`: entra o que falta e, no que existe nos dois, vale o `registrado_em` mais recente. Importar de novo não repete.
 - O que foi apagado depois do backup volta. Nada que só existe aqui é apagado.
-- Exercício ou suplemento com o mesmo nome (e a mesma medida) de um daqui não se repete: os registros passam para o daqui.
+- Exercício com o mesmo nome e nada diferente (equipamento, variação, pegada), ou suplemento com o mesmo nome e a mesma medida, não se repete: os registros passam para o daqui.
 - As séries de um treino e os dias de um programa entram junto com ele, inteiros.
 - Meta em andamento para a mesma coisa e escolhas em `Preferencias`: ficam as daqui.
 
