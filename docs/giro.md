@@ -20,7 +20,7 @@ O que o app G+iro 0.6.1 faz, dentro do Gênese. Começa sem dados, por escolha d
 
 ## No dia e na evolução
 
-- Despesa prevista e fatura fechada viram tarefa no dia do vencimento (`tarefasDoGiro`), no G•uia e no anel do Início. Marcar abre a confirmação do valor e da conta. Gasto comum não conta no dia.
+- Despesa prevista e fatura fechada viram meta no dia do vencimento (`tarefasDoGiro`), na Agenda, em Metas ("Pagar as contas em dia") e no anel do Início. Marcar abre a confirmação do valor e da conta. Gasto comum não conta no dia.
 - Conta ou fatura paga: 10 XP (`conta.paga`), dentro do limite diário, se marcada até o dia seguinte ao vencimento.
 - Meta `giro.investir`: soma as aplicações, por mês ou por semana. Resgate não desconta.
 

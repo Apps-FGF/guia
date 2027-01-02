@@ -33,7 +33,7 @@ function leiturasDe(l) {
 let indiceLeituras = { versao: -1 };
 function leituras() {
   if (indiceLeituras.versao !== versaoEstado) {
-    const lista = estado.livros.flatMap((l) => leiturasDe(l).filter((x) => x.lidas).map((x) => ({ dia: x.r.dia, valor: x.lidas, registrado_em: x.r.registrado_em })));
+    const lista = estado.livros.flatMap((l) => leiturasDe(l).filter((x) => x.lidas).map((x) => ({ dia: x.r.dia, valor: x.lidas, registrado_em: x.r.registrado_em, grupo: l.id })));
     const porDia = {}; lista.forEach((x) => { porDia[x.dia] = (porDia[x.dia] || 0) + x.valor; });
     indiceLeituras = { versao: versaoEstado, lista, porDia };
   }
@@ -50,9 +50,9 @@ function situacaoDoLivro(l) {
 const livrosPor = (situacao) => estado.livros.map((l) => ({ l, s: situacaoDoLivro(l) })).filter((x) => x.s.situacao === situacao)
   .sort((a, b) => (situacao === 'quero' ? ordenarTitulo(a.l, b.l) : a.s.ultima < b.s.ultima ? 1 : -1));
 const metasDeLeitura = (dia) => metasDoDia(dia, 'grifo').filter((x) => x.m.fonte === FONTE_PAGINAS);
-// a meta do anel: a do dia; sem ela, a parte de hoje da semana ou do mês. Duas do mesmo período: a maior
+// a meta do anel, de páginas em todos os livros: a do dia; sem ela, a parte de hoje da semana ou do mês. Duas do mesmo período: a maior
 const ORDEM_PERIODO = { dia: 0, semana: 1, mes: 2 };
-const metaDoAnel = (dia) => metasDeLeitura(dia).filter((x) => x.e.alvo > 0)
+const metaDoAnel = (dia) => metasDeLeitura(dia).filter((x) => x.e.alvo > 0 && !x.m.medida && !x.m.filtro)
   .sort((a, b) => ORDEM_PERIODO[a.m.periodo] - ORDEM_PERIODO[b.m.periodo] || b.e.alvo - a.e.alvo)[0];
 
 const mudarLivro = (l, campos) => substituirVarios('Livros', [Object.assign({}, l, campos, { registrado_em: new Date().toISOString() })]);
@@ -90,7 +90,7 @@ function abrirMarcacao(l, dia) {
     c.appendChild(f);
   });
 }
-// vindo da tarefa da meta: um livro em leitura abre direto; com mais de um, a pessoa escolhe
+// vindo da meta: um livro em leitura abre direto; com mais de um, a pessoa escolhe
 function marcarLeitura(dia) {
   const lendo = livrosPor('lendo'); const lista = lendo.length ? lendo : livrosPor('quero').concat(livrosPor('parado'));
   if (!lista.length) { abrirLivro(); return; }
@@ -242,6 +242,7 @@ function resumoDaBiblioteca() {
 }
 const metaPossivelDePaginas = () => ({
   fonte: FONTE_PAGINAS, titulo: 'Ler', tipo: 'quantidade', unidade: 'páginas', periodos: ['dia', 'semana', 'mes'], faixa: [1, 100000],
+  medidas: [{ id: '', nome: 'Páginas' }, { id: 'dias', nome: 'Dias com leitura' }], filtro: { nome: 'Livros', opcoes: () => estado.livros.slice().sort(ordenarTitulo).map((l) => [l.id, l.titulo]) }, tela: 'biblioteca',
   registros: () => leituras().lista, abrir: marcarLeitura,
 });
 const TELAS_BIBLIOTECA = [{ id: 'biblioteca', nome: 'Biblioteca', icone: 'livro', criar: ['Novo livro', () => abrirLivro()] }];

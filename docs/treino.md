@@ -7,7 +7,7 @@ Submódulo do G/inga. Código em `modulos/ginga-treino.js` (o treino do dia), `g
 1. **Exercício** (`Exercicios`): só o nome é obrigatório. Ver [Cadastro de exercício](#cadastro-de-exercício).
 2. **Treino salvo** (`MeusTreinos`): junta exercícios, com séries, repetições, carga, descanso e observação. Repetições aceitam faixa (`8 a 10`) tempo (`30 a 45 s`) ou distância (`20 m`); a carga pode ser de cada lado; a duração também aceita faixa (`30 a 45`).
 3. **Programa** (`Programas` + `ProgramasTreinos`): diz qual treino cai em cada dia, contado do começo (`dia_n`), por 1 a 16 semanas diferentes. O Dia 1 é o do começo ou, com `conta_de`, segunda-feira.
-4. **Aplicar** repete o programa pelo tempo escolhido e cria uma linha em `TreinosPlanejados` por treino. É ela que aparece nas tarefas do dia, no G•uia.
+4. **Aplicar** repete o programa pelo tempo escolhido e cria uma linha em `TreinosPlanejados` por treino. É ela que vira a meta do dia, em Metas e na Agenda.
 5. **Treino feito** (`Treinos`): se tem `plano_id`, cumpre aquele planejado.
 
 `TreinosExercicios` guarda as séries de treinos salvos e feitos (`pai_id`). Cada linha é um bloco de séries iguais; `item` diz a qual exercício do treino ela pertence.
@@ -63,8 +63,11 @@ Em Treinos salvos, "Baixar o modelo" e "Subir uma ficha" (.xlsx ou .csv, lidos n
 ## Regras
 
 - Mudar um programa não mexe no que já foi aplicado. Parar tira os pendentes de hoje em diante.
-- Planejado que passou sem treino = não cumprido. Dá para validar depois, mudar o dia ou tirar.
-- Validar em outro dia leva o planejado para o dia em que foi feito. Apagar o treino devolve a tarefa.
+- Planejado que passou sem treino = não cumprido. O app pede uma decisão, no Início e no Treino, por 7 dias: registrar, adiar, mudar só ele ou pular.
+- **Adiar o programa** leva aquele treino e os seguintes, da mesma aplicação e ainda não feitos, os mesmos dias para a frente. Sem adiar, a pessoa ajusta treino por treino.
+- **A meta do dia adiado fica** (`adiado_de`, ou `pulado` no dia): qualquer outro treino feito nele a cumpre; sem treino, não foi cumprida. Se ainda há treino do programa no dia, a meta é ele. Mudar um dia futuro não deixa meta para trás.
+- Registrar outro treino num dia de programa não cumpre o previsto: o app pergunta se adia, pula ou ainda vai fazer.
+- Validar em outro dia leva o planejado para o dia em que foi feito. Apagar o treino devolve o planejado.
 - XP: treino planejado e feito vale 10, dentro do teto do dia. O avulso conta pela meta de tempo.
 - Meta `ginga.treino`: minutos por semana, dia ou mês. Todo treino registrado conta.
 - Sem relógio e só pelos exercícios, a duração em branco vira o tempo das séries. É ela que conta na meta de tempo e na água.

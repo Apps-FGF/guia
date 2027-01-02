@@ -15,7 +15,7 @@ diaTela.sono = hoje();
 const noiteDoDia = (dia) => estado.sono.find((x) => x.dia === dia) || null;
 const nomeDaNoite = (dia) => 'Noite de ' + NOMES_DIA[dataDe(somaDias(dia, -1)).getDay()] + ' para ' + NOMES_DIA[dataDe(dia).getDay()];
 // a meta de sono que vale no dia: { m, e }. Se houver mais de uma, a maior
-const metaDeSono = (dia) => metasDoDia(dia, 'ginga').filter((x) => x.m.fonte === FONTE_SONO).sort((a, b) => b.e.alvo - a.e.alvo)[0];
+const metaDeSono = (dia) => metasDoDia(dia, 'ginga').filter((x) => x.m.fonte === FONTE_SONO && !x.m.medida).sort((a, b) => b.e.alvo - a.e.alvo)[0];
 // minutos entre dois horários (HH:MM), passando da meia-noite se preciso; 0 = falta um deles
 function minutosEntre(de, ate) {
   if (!de || !ate) return 0;
@@ -30,14 +30,14 @@ function faixaDeSono(dia) {
   return i === null ? [7, 9] : i < 14 ? [9, 11] : i < 18 ? [8, 10] : i < 65 ? [7, 9] : [7, 8];
 }
 const textoFaixa = (dia) => faixaDeSono(dia).join(' a ') + ' horas' + (idadeEm(dia) === null ? ' para adultos' : ' para a sua idade');
-const metaDeSonoAtual = () => metasAtuais().find((m) => m.fonte === FONTE_SONO);
+const metaDeSonoAtual = () => metasAtuais().find((m) => m.fonte === FONTE_SONO && !m.medida);
 // preferência sono_meta: 'auto' = segue a faixa da idade; 'minha' = a pessoa escolheu o valor.
 // Roda ao salvar o Perfil ou uma noite: cria a meta na primeira vez e a mantém na faixa, menos quando a pessoa escolheu outro valor
 function acertarMetaDeSono() {
   if (idadeEm(hoje()) === null) return;
   const alvo = faixaDeSono(hoje())[0] * 60; const atual = metaDeSonoAtual(); const agora = new Date().toISOString();
   if (!atual) {
-    if (pref('sono_meta', '') || estado.metas.some((m) => m.fonte === FONTE_SONO)) return; // a pessoa apagou ou encerrou: não volta sozinha
+    if (pref('sono_meta', '') || estado.metas.some((m) => m.fonte === FONTE_SONO && !m.medida)) return; // a pessoa apagou ou encerrou: não volta sozinha
     salvarMeta({ id: novoId(), titulo: 'Dormir o suficiente', modulo: 'ginga', fonte: FONTE_SONO, tipo: 'tempo', periodo: 'dia', alvo, unidade: '', dias_semana: '', inicio: hoje(), fim: '', seguinte: '', registrado_em: agora });
     definirPref('sono_meta', 'auto');
   } else if (pref('sono_meta', '') === 'auto' && Number(atual.alvo) !== alvo) salvarMeta(Object.assign({}, atual, { alvo, registrado_em: agora }), atual);
@@ -149,6 +149,8 @@ function desenharSono() {
 
 const metaPossivelDeSono = () => ({
   fonte: FONTE_SONO, titulo: 'Dormir o suficiente', tipo: 'tempo', unidade: '', periodos: ['dia'], faixa: [240, 720], definitivo: true,
-  registros: () => estado.sono.filter((r) => Number(r.minutos) > 0).map((r) => ({ dia: r.dia, valor: r.minutos, registrado_em: r.registrado_em })),
+  medidas: [{ id: '', nome: 'Tempo dormido' }, { id: 'nota', nome: 'Nota da noite, de 1 a 5', faixa: [1, 5] }], tela: 'sono',
+  origem: (m) => (m.medida ? '' : pref('sono_meta', '') === 'auto' ? 'Pela faixa da sua idade' : 'Valor escolhido por você'),
+  registros: () => estado.sono.map((r) => ({ dia: r.dia, valor: Number(r.minutos) || 0, registrado_em: r.registrado_em, outros: { nota: r.nota } })),
   abrir: abrirSono, sugerir: sugerirPelaIdade,
 });

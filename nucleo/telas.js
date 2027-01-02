@@ -72,7 +72,6 @@ const SECOES = {
   tarefas: ['Tarefas', '', 'guia'],
   lembretes: ['Lembretes', '', 'guia'],
   agenda: ['Agenda', '', 'guia'],
-  evolucao: ['Evolução', '', 'guia'],
   'todas-tarefas': ['Todas as tarefas', 'tarefas', 'guia'],
   concluidos: ['Concluídos', 'lembretes', 'guia'],
   hidratacao: ['Hidratação', '', 'ginga'],

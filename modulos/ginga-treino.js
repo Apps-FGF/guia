@@ -1,8 +1,9 @@
 /* Treino, no módulo G/inga: o treino do dia. Os cadastros (exercícios, treinos salvos e programas) estão em ginga-treino-cadastro.js.
  *
  *   Exercício -> faz parte de um treino salvo (MeusTreinos) -> que entra nos dias de um programa (Programas + ProgramasTreinos).
- *   Aplicar um programa a partir de um dia cria uma linha por treino em TreinosPlanejados: é ela que vira tarefa do dia.
- *   O que a pessoa fez fica em Treinos. Com plano_id, ele cumpre aquele planejado; apagar o treino devolve a tarefa.
+ *   Aplicar um programa a partir de um dia cria uma linha por treino em TreinosPlanejados: é ela que vira a meta do dia.
+ *   Não fez no dia? Ou adia o programa, e o dia adiado continua com a meta de treinar (outro treino a cumpre), ou ajusta o programa à mão.
+ *   O que a pessoa fez fica em Treinos. Com plano_id, ele cumpre aquele planejado; apagar o treino devolve o planejado.
  *   TreinosExercicios guarda as séries dos dois: pai_id = treino salvo ou treino feito. Cada linha é um bloco de séries iguais.
  * Três jeitos de registrar, no mesmo formulário: só o básico, com exercícios, ou validando o que já estava previsto.
  * Ordem do formulário: se usou relógio, os campos daquela escolha e, por último, os exercícios.
@@ -23,17 +24,56 @@ const modeloPorId = (id) => (id ? estado.meusTreinos.find((m) => m.id === id) : 
 const exercicioPorId = (id) => (id ? estado.exercicios.find((e) => e.id === id) : null);
 const nomeDoExercicio = (g) => (exercicioPorId(g.exercicio_id) || {}).nome || g.exercicio;
 
-// ---------- Planejados: a tarefa que o programa cria ----------
+// ---------- Planejados: a meta que o programa cria em cada dia ----------
 const treinoDoPlano = (p) => estado.treinos.find((t) => t.plano_id === p.id);
-const planejadosDoDia = (dia) => estado.planejados.filter((p) => p.dia === dia).sort((a, b) => (a.id < b.id ? -1 : 1));
-const planosPendentes = (de, ate) => estado.planejados.filter((p) => p.dia >= de && (!ate || p.dia <= ate) && !treinoDoPlano(p));
+const planejadosDoDia = (dia) => estado.planejados.filter((p) => p.dia === dia && !p.pulado).sort((a, b) => (a.id < b.id ? -1 : 1));
+const planosPendentes = (de, ate) => estado.planejados.filter((p) => p.dia >= de && (!ate || p.dia <= ate) && !p.pulado && !treinoDoPlano(p));
 const textoMinutos = (m) => (m.minutos ? m.minutos_max ? m.minutos + ' a ' + m.minutos_max + ' min' : textoTempo(m.minutos) : '');
 const detalheDoPlano = (p) => { const n = contarExercicios(p.modelo_id); return [p.programa, n || textoMinutos(modeloPorId(p.modelo_id) || {}), n && p.ritmo ? 'ritmo ' + ritmoDe(p.ritmo).nome.toLowerCase() : ''].filter(Boolean).join(' · '); };
-// para a tela Tarefas do G•uia (campo tarefas, em MODULOS)
-const tarefasDeTreino = (dia) => planejadosDoDia(dia).map((p) => {
-  const t = treinoDoPlano(p); const abrir = () => (t ? abrirTreino({ treino: t }) : abrirPlano(p));
-  return { titulo: p.nome, detalhe: detalheDoPlano(p), feito: !!t, marcar: abrir, abrir };
-});
+// os treinos que saíram deste dia, por adiar ou pular. A meta de treinar naquele dia continua: qualquer treino feito nele a cumpre
+const diasAdiados = (p) => String(p.adiado_de || '').split(',').filter(Boolean);
+// Se ainda há treino do programa no dia, é ele a meta.
+const saidosDoDia = (dia) => (planejadosDoDia(dia).length ? [] : estado.planejados.filter((p) => (p.pulado && p.dia === dia) || diasAdiados(p).includes(dia)));
+// o que o programa põe no dia (campo tarefas, em MODULOS): os treinos e, se algum saiu, a meta de treinar
+function tarefasDeTreino(dia) {
+  const l = planejadosDoDia(dia).map((p) => {
+    const t = treinoDoPlano(p); const abrir = () => (t ? abrirTreino({ treino: t }) : abrirPlano(p));
+    return { titulo: p.nome, detalhe: detalheDoPlano(p), feito: !!t, marcar: abrir, abrir };
+  });
+  const saiu = saidosDoDia(dia); if (!saiu.length) return l;
+  const t = treinosDoDia(dia)[0]; const abrir = () => (t ? abrirTreino({ treino: t }) : abrirTreino({ dia }));
+  return l.concat({ titulo: 'Treinar', detalhe: saiu.map((p) => p.nome).join(' e ') + (saiu.length > 1 ? ' saíram deste dia' : saiu[0].pulado ? ' foi pulado' : ' foi adiado') + (t ? ', e você fez ' + nomeDoTreino(t) : ''), feito: !!t, marcar: abrir, abrir });
+}
+// ---------- Adiar, pular e tirar ----------
+const comDiaAdiado = (p, dia) => [...new Set(diasAdiados(p).concat(dia))].sort().join(',');
+// este treino e os seguintes do mesmo programa aplicado, ainda não feitos
+const daquiEmDiante = (p) => estado.planejados.filter((x) => x.dia >= p.dia && !x.pulado && !treinoDoPlano(x) && (p.programa_id ? x.programa_id === p.programa_id && x.id.split('@')[0] === p.id.split('@')[0] : x.id === p.id));
+// leva os treinos n dias para a frente. Dia que já chegou guarda a meta; dia futuro só muda de data
+function andarPlanos(planos, n) {
+  const agora = new Date().toISOString();
+  substituirVarios('TreinosPlanejados', planos.map((x) => Object.assign({}, x, { dia: somaDias(x.dia, n), adiado_de: x.dia <= hoje() ? comDiaAdiado(x, x.dia) : x.adiado_de || '', registrado_em: agora })));
+}
+// tira o planejado do programa, sem apagar a meta dos dias de onde ele já tinha sido adiado
+function tirarPlano(p) {
+  const dias = diasAdiados(p); if (!dias.length) { remover('TreinosPlanejados', p.id); return; }
+  const dia = dias.pop(); substituirVarios('TreinosPlanejados', [Object.assign({}, p, { dia, adiado_de: dias.join(','), pulado: 'sim', registrado_em: new Date().toISOString() })]);
+}
+function pularPlano(p) {
+  if (p.dia > hoje()) { tirarPlano(p); return; }
+  substituirVarios('TreinosPlanejados', [Object.assign({}, p, { pulado: 'sim', registrado_em: new Date().toISOString() })]);
+}
+// o mais antigo que passou sem treino: pede uma decisão no Início e no Treino
+const DIAS_PARA_RESOLVER = 7;
+function avisosDeTreino() {
+  const p = planosPendentes(somaDias(hoje(), -DIAS_PARA_RESOLVER), somaDias(hoje(), -1)).sort((a, b) => (a.dia < b.dia ? -1 : 1))[0];
+  return p ? [{ texto: p.nome + ' ficou sem fazer ' + (p.dia === somaDias(hoje(), -1) ? 'ontem' : 'em ' + diaCurto(p.dia)) + '.', acao: ['Resolver', () => resolverPlano(p)] }] : [];
+}
+// cartão em Metas (campo metaDoDia, em MODULOS)
+const META_DO_PROGRAMA = {
+  titulo: () => { const a = programaEmAndamento(); return a && a.programa ? 'Programa ' + a.programa : 'Treinos do programa'; },
+  descricao: () => { const a = programaEmAndamento(); return 'Treinar em cada dia do programa' + (a ? ' · até ' + diaCurto(a.ate) : ''); },
+  periodo: 'semana', tela: 'treino', abre: 'tr-programas',
+};
 
 // ---------- Textos que viram números: "8 a 10", "30 a 45 s", "20 m", "26 cada lado", "2 a 3 min" ----------
 // { repeticoes, repeticoes_max, medida }, ou null se não der para entender. Sem faixa, repeticoes_max fica vazio
@@ -453,30 +493,55 @@ function formularioTreino(d, o) {
       emLoteDe(() => {
         if (estado.treinos.some((x) => x.id === novo.id)) substituirVarios('Treinos', [novo]); else registrar('Treinos', novo);
         salvarExerciciosDe(novo.id, feitos());
-        if (plano && plano.dia !== novo.dia) substituirVarios('TreinosPlanejados', [Object.assign({}, plano, { dia: novo.dia, registrado_em: agora })]); // feito em outro dia: a tarefa vai junto
+        // feito em outro dia: o planejado vai junto. Se foi depois, o dia previsto continua com a meta de treinar
+        if (plano && plano.dia !== novo.dia) substituirVarios('TreinosPlanejados', [Object.assign({}, plano, { dia: novo.dia, adiado_de: (plano.dia < novo.dia ? comDiaAdiado(plano, plano.dia) : plano.adiado_de || '').split(',').filter((x) => x && x !== novo.dia).join(','), registrado_em: agora })]);
+        else if (plano && diasAdiados(plano).includes(novo.dia)) substituirVarios('TreinosPlanejados', [Object.assign({}, plano, { adiado_de: diasAdiados(plano).filter((x) => x !== novo.dia).join(','), registrado_em: agora })]);
         if (guardarModelo.checked && modelo) salvarExerciciosDe(modelo.id, itensParaModelo(d, modelo)); // o que não foi feito hoje continua no treino
         else if (guardarModelo.checked) { registrar('MeusTreinos', { id: novo.modelo_id, nome: nomeNovo, atividade: novo.atividade, minutos, obs: '', registrado_em: agora }); salvarExerciciosDe(novo.modelo_id, feitos()); }
         if (!t && pref('treino_kcal', '') !== d.kcal) definirPref('treino_kcal', d.kcal);
         if (!t && !relogio && pref('treino_kcal_por', '') !== d.kcal_por) definirPref('treino_kcal_por', d.kcal_por);
       });
-      descartarRascunho(chave); fecharFolha(); salvou('Treino salvo'); return undefined;
+      descartarRascunho(chave); fecharFolha(); salvou('Treino salvo');
+      // fez outro treino num dia que tinha um do programa: o programa precisa de uma decisão
+      const ficou = !t && !novo.plano_id && planejadosDoDia(novo.dia).find((x) => !treinoDoPlano(x));
+      if (ficou && $('folha').classList.contains('escondido')) resolverPlano(ficou, nomeDoTreino(novo));
+      return undefined;
     };
   }, aoSairDoRascunho);
 }
 
 // ---------- Um treino planejado ----------
-function acoesDoPlano(c, p) {
-  const det = el('details', 'registros'); det.appendChild(el('summary', '', 'Não vou fazer neste dia')); c.appendChild(det);
-  const box = el('div', 'formulario espaco-cima'); det.appendChild(box);
-  const dia = campo(box, 'Passar para', 'input', { type: 'date', min: hoje() }, p.dia >= hoje() ? somaDias(p.dia, 1) : hoje());
-  const ok = el('button', 'cinza largo', 'Mudar o dia'); ok.type = 'button'; box.appendChild(ok);
-  const soltar = () => { if (estado.rascunhoTreino && estado.rascunhoTreino.plano_id === p.id) descartarRascunho('rascunhoTreino'); };
-  ok.onclick = () => {
-    if (!ehDia(dia.value) || dia.value < hoje()) { avisar('Escolha um dia de hoje em diante'); return; }
-    substituirVarios('TreinosPlanejados', [Object.assign({}, p, { dia: dia.value, registrado_em: new Date().toISOString() })]); soltar(); fecharFolha(); salvou('Treino passou para ' + nomeDia(dia.value).toLowerCase());
+function acoesDoPlano(c, p, aberto) {
+  const h = hoje(); const det = el('details', 'registros'); det.open = !!aberto; det.appendChild(el('summary', '', p.dia < h ? 'Não fiz neste dia' : 'Não vou fazer neste dia')); if (!aberto) c.appendChild(det);
+  const box = el('div', 'formulario espaco-cima'); (aberto ? c : det).appendChild(box); const seguintes = daquiEmDiante(p), n = seguintes.length - 1;
+  const min = p.dia < h ? h : somaDias(p.dia, 1);
+  const dia = campo(box, 'Fazer em', 'input', { type: 'date', min }, min); const previa = el('p', 'previa-meta'); previa.setAttribute('role', 'status');
+  const andar = () => Math.round((dataDe(dia.value) - dataDe(p.dia)) / 86400000); const bom = () => ehDia(dia.value) && dia.value >= min;
+  const prever = () => {
+    if (!bom()) { previa.textContent = 'Escolha um dia a partir de ' + diaCurto(min) + '.'; return; }
+    const k = andar(), fim = somaDias(seguintes.reduce((m, x) => (x.dia > m ? x.dia : m), p.dia), k);
+    previa.textContent = (n ? 'Adiar o programa leva este treino e ' + (n === 1 ? 'o seguinte ' : 'os ' + n + ' seguintes ') + plural(k, 'dia', 'dias') + ' para a frente. O último passa para ' + diaCurto(fim) + '.' + (k % 7 ? ' Os dias da semana também mudam.' : '') : 'O treino passa para ' + nomeDia(dia.value).toLowerCase() + '.')
+      + (p.dia <= h ? ' A meta ' + (p.dia === h ? 'de hoje' : 'daquele dia') + ' continua: ela é cumprida com qualquer outro treino feito no dia.' : '');
   };
-  const tirar = el('button', 'link perigo centro-bloco', 'Tirar do programa só desta vez'); tirar.type = 'button'; box.appendChild(tirar);
-  tirar.onclick = () => { if (!confirm('Tirar "' + p.nome + '" deste dia? O programa e os outros dias não mudam.')) return; remover('TreinosPlanejados', p.id); soltar(); fecharFolha(); salvou('Treino tirado do dia'); };
+  dia.onchange = prever; box.appendChild(previa); prever();
+  const soltar = () => { if (estado.rascunhoTreino && estado.rascunhoTreino.plano_id === p.id) descartarRascunho('rascunhoTreino'); };
+  const passar = (planos, txt) => { if (!bom()) { avisar('Escolha um dia a partir de ' + diaCurto(min)); dia.focus(); return; } const k = andar(); andarPlanos(planos, k); soltar(); fecharFolha(); salvou(txt(k)); };
+  const botao = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.onclick = fn; box.appendChild(b); };
+  if (n) botao('primario largo', 'Adiar o programa', () => passar(seguintes, (k) => 'Programa adiado em ' + plural(k, 'dia', 'dias')));
+  botao('cinza largo', n ? 'Mudar só este treino' : 'Mudar o dia', () => passar([p], () => 'Treino passou para ' + nomeDia(dia.value).toLowerCase()));
+  botao('link perigo centro-bloco', 'Pular este treino', () => {
+    if (!confirm('Pular "' + p.nome + '"? Os outros dias do programa não mudam.')) return;
+    pularPlano(p); soltar(); fecharFolha(); salvou('Treino pulado');
+  });
+}
+// o treino do programa que ficou para trás, ou o do dia em que a pessoa fez outro (fez = nome dele)
+function resolverPlano(p, fez) {
+  const h = hoje();
+  abrirFolha(p.nome + ' · ' + nomeDia(p.dia), (c) => {
+    c.appendChild(el('p', 'muted', fez ? fez + ' foi salvo. ' + p.nome + ' era o treino do programa ' + (p.dia === h ? 'para hoje' : 'para este dia') + '. O que fazer com ele?' : 'Este treino do programa ficou sem registro. Registre, adie o programa ou pule.'));
+    const b = el('button', 'cinza largo', p.dia < h ? 'Eu fiz, vou registrar' : 'Ainda vou fazer hoje'); b.type = 'button'; b.onclick = () => { if (p.dia < h) abrirTreino({ plano: p }); else fecharFolha(); }; c.appendChild(b);
+    acoesDoPlano(c, p, true);
+  });
 }
 // hoje e dias passados: valida. Dia que ainda não chegou: mostra o que está previsto e deixa adiantar
 function abrirPlano(p) {
@@ -497,22 +562,26 @@ function sugerirPelaOms(box, nova, definir) {
 }
 const metaPossivelDeTreino = () => ({
   fonte: FONTE_TREINO, titulo: 'Treinar', tipo: 'tempo', unidade: '', periodos: ['semana', 'dia', 'mes'],
-  registros: () => estado.treinos.map((t) => ({ dia: t.dia, valor: t.minutos, registrado_em: t.registrado_em })),
+  medidas: [{ id: '', nome: 'Tempo' }, { id: 'vezes', nome: 'Quantidade de treinos', unidade: 'treinos' }, { id: 'dias', nome: 'Dias com treino' }, { id: 'kcal', nome: 'Calorias ativas', unidade: 'kcal' }, { id: 'km', nome: 'Distância', unidade: 'km' }],
+  filtro: { nome: 'Tipos de treino', opcoes: () => Object.keys(ATIVIDADES).map((x) => [x, x]) }, tela: 'treino',
+  registros: () => estado.treinos.map((t) => ({ dia: t.dia, valor: t.minutos, registrado_em: t.registrado_em, grupo: t.atividade, outros: { kcal: t.kcal_ativas, km: t.distancia_km } })),
   sugerir: sugerirPelaOms,
   // com treino planejado e ainda não feito no dia, a meta leva a ele
   abrir: (dia) => { const p = planejadosDoDia(dia).find((x) => !treinoDoPlano(x)); if (p) abrirPlano(p); else abrirTreino({ dia }); },
 });
-// a meta que vale no dia, a da semana primeiro: { m, alvo, feito } do período inteiro
+// a meta que vale no dia, a de tempo total e a da semana primeiro: { m, alvo, feito } do período inteiro
 function metaDeTreino(dia) {
-  const m = estado.metas.filter((x) => x.fonte === FONTE_TREINO && metaAtiva(x, dia) && (periodoDe(x).longo || diaEscolhido(x, dia))).sort((a, b) => ['semana', 'mes', 'dia'].indexOf(a.periodo) - ['semana', 'mes', 'dia'].indexOf(b.periodo))[0];
+  const m = estado.metas.filter((x) => x.fonte === FONTE_TREINO && metaAtiva(x, dia) && (periodoDe(x).longo || diaEscolhido(x, dia))).sort((a, b) => !!(a.medida || a.filtro) - !!(b.medida || b.filtro) || ['semana', 'mes', 'dia'].indexOf(a.periodo) - ['semana', 'mes', 'dia'].indexOf(b.periodo))[0];
   if (!m) return null;
   const per = periodoDe(m), de = per.de(dia); return { m, per, alvo: per.longo ? alvoDoPeriodo(m, de) : Number(m.alvo), feito: somaEntre(m, de, per.ate(dia)) };
 }
 
-// ---------- XP: treino planejado e feito. O avulso conta pela meta de tempo ----------
+// ---------- XP: treino planejado e feito. O avulso conta pelas metas cadastradas ----------
 evolucao.modulo('ginga', {
-  fatos: () => estado.treinos.filter((t) => t.plano_id).map((t) => ({ tipo: 'treino.planejado', ref: t.plano_id, dia: t.dia, marcado: t.registrado_em, motivo: nomeDoTreino(t), atrasada: iso(new Date(t.registrado_em)) > somaDias(t.dia, 1) })),
-  existe: (tipo, ref) => estado.planejados.some((p) => p.id === ref), // apagou o treino, e a tarefa continua lá
+  // avulso num dia de onde o treino do programa saiu: cumpre a meta do dia (ref dia@AAAA-MM-DD, uma vez por dia)
+  fatos: () => estado.treinos.map((t) => ({ t, ref: t.plano_id || (saidosDoDia(t.dia).length ? 'dia@' + t.dia : '') })).filter((x) => x.ref)
+    .map(({ t, ref }) => ({ tipo: 'treino.planejado', ref, dia: t.dia, marcado: t.registrado_em, motivo: nomeDoTreino(t), atrasada: iso(new Date(t.registrado_em)) > somaDias(t.dia, 1) })),
+  existe: (tipo, ref) => (ref.startsWith('dia@') ? saidosDoDia(ref.slice(4)).length > 0 : estado.planejados.some((p) => p.id === ref)), // apagou o treino, e o planejado continua lá
 });
 
 // ---------- Tela Treino ----------
@@ -521,12 +590,12 @@ function linhaTreino(t) {
   x.appendChild(el('small', '', [t.nome && t.atividade !== t.nome ? t.atividade : '', textoTempo(Number(t.minutos)), t.kcal_ativas ? textoNumero(t.kcal_ativas) + ' kcal' : '', t.distancia_km ? textoNumero(t.distancia_km) + ' km' : '', t.esforco ? 'esforço ' + t.esforco : '', contarExercicios(t.id)].filter(Boolean).join(' · ')));
   li.appendChild(x); li.appendChild(el('span', 'marca-escolha', '›')); li.onclick = () => abrirTreino({ treino: t }); return li;
 }
-const diaDeTreino = (dia) => { const p = planejadosDoDia(dia), feitos = p.filter(treinoDoPlano).length; const avulsos = treinosDoDia(dia).filter((t) => !p.some((x) => x.id === t.plano_id)).length; return { feitos: feitos + avulsos, total: p.length + avulsos }; };
+const diaDeTreino = (dia) => { const p = planejadosDoDia(dia), feitos = p.filter(treinoDoPlano).length; const avulsos = treinosDoDia(dia).filter((t) => !p.some((x) => x.id === t.plano_id)).length; const devendo = !treinosDoDia(dia).length && saidosDoDia(dia).length ? 1 : 0; return { feitos: feitos + avulsos, total: p.length + avulsos + devendo }; };
 function desenharTreino() {
   const h = hoje(), dia = diaTela.treino; desenharSeletorDia('treino');
   const planos = planejadosDoDia(dia), treinos = treinosDoDia(dia), x = metaDeTreino(dia), n = diaDeTreino(dia), min = minutosNoDia(dia);
   const topo = $('tr-anel'); topo.innerHTML = '';
-  topo.appendChild(x ? anel([{ valor: x.feito }], x.alvo, 'grande', [textoTempo(x.feito), 'de ' + textoTempo(x.alvo) + (x.per.longo ? (x.m.periodo === 'mes' ? ' no mês' : ' na semana') : '')])
+  topo.appendChild(x ? anel([{ valor: x.feito }], x.alvo, 'grande', [x.m.tipo === 'tempo' ? textoTempo(x.feito) : textoNumero(x.feito), 'de ' + valorMeta(x.m, x.alvo) + (x.per.longo ? (x.m.periodo === 'mes' ? ' no mês' : ' na semana') : '')])
     : n.total ? anel([{ valor: n.feitos }], n.total, 'grande', [n.feitos + ' de ' + n.total, n.total === 1 ? 'treino' : 'treinos']) : anel([{ valor: 0 }], 1, 'grande', ['—', 'sem treino']));
 
   const sem = $('tr-semana'); sem.innerHTML = '';
@@ -544,12 +613,13 @@ function desenharTreino() {
   if (dia === h) { const b = el('button', 'link', x ? 'Mudar a meta' : 'Definir minha meta'); b.type = 'button'; b.onclick = () => (x ? abrirMeta(x.m) : abrirMeta(null, FONTE_TREINO)); meta.appendChild(b); }
 
   const box = $('tr-lista'); box.innerHTML = ''; const r = estado.rascunhoTreino, ed = edicaoEmAndamento();
-  const abertos = [r && { texto: 'Em andamento: ' + (r.nome || r.atividade), acao: ['Continuar', continuarRascunho] }, ed && { texto: 'Edição não salva: ' + nomeDoTreino(ed) + ', ' + diaCurto(ed.dia), acao: ['Continuar', () => abrirTreino({ treino: ed })] }].filter(Boolean);
+  const abertos = (dia === h ? avisosDeTreino() : []).concat([r && { texto: 'Em andamento: ' + (r.nome || r.atividade), acao: ['Continuar', continuarRascunho] }, ed && { texto: 'Edição não salva: ' + nomeDoTreino(ed) + ', ' + diaCurto(ed.dia), acao: ['Continuar', () => abrirTreino({ treino: ed })] }].filter(Boolean));
   if (abertos.length) { const av = el('div'); desenharAvisos(av, abertos); box.appendChild(av); }
   grupo(box, 'Planejado', planos.filter((p) => !treinoDoPlano(p)).map((p) => itemLinha({
     titulo: p.nome, detalhe: [dia < h ? 'não cumprido' : '', detalheDoPlano(p)].filter(Boolean).join(' · '), feito: false, atrasado: dia < h, marcar: () => abrirPlano(p), abrir: () => abrirPlano(p),
   })));
   grupo(box, 'Feito', treinos.map(linhaTreino));
+  const saiu = saidosDoDia(dia); if (saiu.length) box.appendChild(el('p', 'muted pequeno centro-txt', saiu.map((p) => p.nome + (p.pulado ? ' foi pulado' : ' foi adiado para ' + diaCurto(p.dia))).join('. ') + '. ' + (treinos.length ? 'A meta ' + (dia === h ? 'de hoje' : 'deste dia') + ' foi cumprida com outro treino.' : dia === h ? 'Outro treino ainda cumpre a meta de hoje.' : 'A meta deste dia não foi cumprida.')));
   if (dia > h) { if (!planos.length) box.appendChild(el('p', 'muted pequeno centro-txt', 'Nenhum treino planejado para este dia.')); }
   else { const b = el('button', (planos.some((p) => !treinoDoPlano(p)) || treinos.length ? 'cinza' : 'primario') + ' largo espaco-cima', planos.length || treinos.length ? 'Registrar outro treino' : 'Registrar treino'); b.type = 'button'; b.onclick = () => abrirTreino({ dia }); box.appendChild(b); }
 

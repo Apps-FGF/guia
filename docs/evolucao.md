@@ -1,5 +1,7 @@
 # Evolução (XP e níveis)
 
+Na tela, é a aba **Game** do Painel (`nucleo/game.js`).
+
 `nucleo/evolucao.js` compara o que foi feito nos módulos com a aba `Evolucao` e grava só a diferença. Pode rodar quantas vezes for preciso, em qualquer aparelho, sem contar duas vezes.
 
 ## Regras
@@ -9,7 +11,7 @@
 | Tarefa urgente ou alta | 20 |
 | Tarefa média ou baixa | 10 |
 | Lembrete | 5 |
-| Treino do programa feito | 10 |
+| Treino do programa feito, ou outro treino no dia de onde ele foi adiado ou pulado (`dia@AAAA-MM-DD`) | 10 |
 | Conta ou fatura do G+iro paga até o dia seguinte ao vencimento | 10 |
 | Meta do dia cumprida | 10 |
 | Meta da semana cumprida | 50, fora do teto (na primeira semana, proporcional aos dias) |

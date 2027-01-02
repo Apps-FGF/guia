@@ -192,8 +192,8 @@ function planoDeImportacao(listas) {
   });
   // escolha já feita aqui continua valendo
   plano.Preferencias = { novos: plano.Preferencias.novos.filter((x) => !estado.prefs.some((p) => p.chave === x.chave)), trocar: [] };
-  // meta em andamento para a mesma coisa: fica a daqui, para a tarefa não aparecer duas vezes
-  plano.Metas.novos = plano.Metas.novos.filter((m) => m.fim || !m.fonte || !estado.metas.some((x) => !x.fim && x.fonte === m.fonte && x.periodo === m.periodo));
+  // meta em andamento para a mesma coisa: fica a daqui, para ela não aparecer duas vezes
+  plano.Metas.novos = plano.Metas.novos.filter((m) => m.fim || !m.fonte || !estado.metas.some((x) => !x.fim && mesmaMeta(x, m)));
   Object.keys(FILHOS).forEach((t) => {
     const { campo: c, pais } = FILHOS[t]; const vem = {}; pais.forEach((p) => plano[p].novos.concat(plano[p].trocar).forEach((x) => { vem[x.id] = 1; }));
     plano[t] = { novos: listas[t].filter((x) => vem[x[c]]), trocar: [], sair: listaDe(t).filter((x) => vem[x[c]]) };
