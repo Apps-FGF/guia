@@ -49,9 +49,10 @@ Ligar a nota de esforço aos níveis, os 3 s por repetição e os valores de "Ou
 
 - **Proteína:** peso × 1,6 g por dia. A pessoa pode mudar os gramas por quilo ou digitar outro valor.
 - **Fibra:** até 50 anos, 38 g (homens) e 25 g (mulheres); depois, 30 g e 21 g. Sem o sexo no Perfil, 25 g.
-- **Gasto estimado do dia:** gasto parado (Mifflin-St Jeor) × 1,2 + calorias ativas dos treinos. Não é meta e não vale XP.
+- **Gasto estimado do dia:** gasto parado (Mifflin-St Jeor) × 1,2 + calorias ativas dos treinos. Só vira meta se a pessoa criar uma.
+- **Açúcar adicionado:** a sugestão de limite é 10% do gasto estimado de um dia sem treino ÷ 4 kcal por grama. Alimento sem essa informação conta como zero.
 - O 1,2 é uma escolha do app, a mesma do G/inga, para somar os treinos à parte. A FAO usa de 1,40 a 1,69 para a vida sedentária, então o gasto real pode ser maior.
-- Alimentos prontos: TACO (4ª ed., NEPA/Unicamp, 2011); açúcar e leites, USDA FoodData Central. O app mostra o açúcar adicionado, mas não o limita.
+- Alimentos prontos: TACO (4ª ed., NEPA/Unicamp, 2011); açúcar e leites, USDA FoodData Central. O açúcar adicionado só tem limite se a pessoa criar a meta.
 
 | Fonte | O que diz |
 | --- | --- |

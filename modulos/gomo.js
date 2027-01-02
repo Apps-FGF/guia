@@ -251,7 +251,7 @@ MODULOS.push({
     const comido = somaNutri(comidoNoDia(hoje())); const comida = comido.n ? kcal(comido.kcal) + ' e ' + gr(comido.proteina_g) + ' de proteína' : '';
     return [comida, sups.length ? tomados + ' de ' + plural(sups.length, 'suplemento', 'suplementos') : ''].filter(Boolean).join(' · ') || 'Refeições e suplementos do seu dia';
   },
-  get metas() { return metasDeNutricao().concat(metasDeSuplemento()); },
+  get metas() { return metasDeNutricao().concat(metasLivresDeNutricao(), metasDeSuplemento()); },
   telas: [{ id: 'suplementacao', nome: 'Suplementação', icone: 'suplemento', criar: ['Novo suplemento', () => abrirSuplemento()] },
     { id: 'nutricao', nome: 'Nutrição', icone: 'nutricao', criar: ['Registrar alimento', () => abrirComida('', diaTela.nutricao)] }],
 });
