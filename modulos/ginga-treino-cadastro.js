@@ -246,14 +246,31 @@ function diasDoPrograma(q) {
   for (let n = 0, dia = primeiro; dia <= fim; n++, dia = somaDias(dia, 1)) if (dia >= q.inicio) (q.dias[(n % (q.modelo * 7)) + 1] || []).filter(modeloPorId).forEach((id, i) => l.push({ dia, ordem: i + 1, treino_id: id }));
   return { fim, treinos: l };
 }
-// o que vai para o calendário: de hoje em diante, sem o que já foi feito ou pulado
-const aCriar = (q) => diasDoPrograma(q).treinos.filter((x) => x.dia >= hoje() && !estado.planejados.some((y) => y.dia === x.dia && y.modelo_id === x.treino_id && (y.pulado || treinoDoPlano(y))));
+const doPrograma = (id) => estado.planejados.filter((x) => x.programa_id === id);
+const mesmoTreino = (a, b) => a.dia === b.dia && a.modelo_id === b.treino_id;
+/* O que muda nos dias ao ativar ou refazer: { criar, tirar }. O que já está certo fica como está.
+ * Dia que já passou, desde o começo, também entra, para a pessoa validar; menos o que já tem algo deste programa ou esse mesmo treino registrado.
+ * soPassado = só completa o que ficou para trás, sem mexer de hoje em diante. */
+function mudancasNosDias(id, q, soPassado) {
+  const h = hoje(), dele = doPrograma(id), pedidos = diasDoPrograma(q).treinos, pendentes = planosPendentes(h).filter((x) => x.programa_id === id);
+  const passado = pedidos.filter((x) => x.dia < h && !dele.some((y) => y.dia === x.dia || diasAdiados(y).includes(x.dia)) && !estado.treinos.some((t) => mesmoTreino(t, x)));
+  if (soPassado) return { criar: passado, tirar: [] };
+  return { criar: passado.concat(pedidos.filter((x) => x.dia >= h && !dele.some((y) => mesmoTreino(y, x)))), tirar: pendentes.filter((y) => !pedidos.some((x) => mesmoTreino(y, x))) };
+}
 // os treinos de outro programa no mesmo período
 const deOutroPrograma = (id, q) => planosPendentes(q.inicio > hoje() ? q.inicio : hoje(), diasDoPrograma(q).fim).filter((x) => x.programa_id !== id);
-// dentro de emLoteDe. Troca os que ainda não foram feitos deste programa e, com trocar, os dos outros
-function porNosDias(p, q, trocar) {
-  const aplicacao = novoId(), agora = new Date().toISOString(); if (trocar) deOutroPrograma(p.id, q).forEach(tirarPlano); tirarPendentes(p.id);
-  aCriar(q).forEach((x) => registrar('TreinosPlanejados', { id: aplicacao + '@' + x.dia + '@' + x.ordem, dia: x.dia, modelo_id: x.treino_id, nome: modeloPorId(x.treino_id).nome, programa_id: p.id, programa: p.nome, registrado_em: agora, ritmo: '' }));
+// dentro de emLoteDe. trocar = tira os dias de outro programa no mesmo período
+function porNosDias(p, q, trocar, soPassado) {
+  const { criar, tirar } = mudancasNosDias(p.id, q, soPassado), agora = new Date().toISOString(); if (trocar && !soPassado) deOutroPrograma(p.id, q).forEach(tirarPlano);
+  const atual = planosPendentes(hoje()).find((x) => x.programa_id === p.id), aplicacao = atual ? atual.id.split('@')[0] : novoId(); // a mesma aplicação: adiar leva todos juntos
+  tirar.forEach(tirarPlano);
+  criar.forEach((x) => { let ordem = x.ordem; while (estado.planejados.some((y) => y.id === aplicacao + '@' + x.dia + '@' + ordem)) ordem++; registrar('TreinosPlanejados', { id: aplicacao + '@' + x.dia + '@' + ordem, dia: x.dia, modelo_id: x.treino_id, nome: modeloPorId(x.treino_id).nome, programa_id: p.id, programa: p.nome, registrado_em: agora, ritmo: '' }); });
+}
+// programa ativado antes da 1.30.0, sem o começo guardado: o dia mais recente, até hoje, que explica os treinos que já estão no calendário
+function comecoProvavel(p, q) {
+  const l = planosPendentes(hoje()).filter((x) => x.programa_id === p.id).map((x) => ({ dia: ehDia(x.id.split('@')[1]) ? x.id.split('@')[1] : x.dia, modelo_id: x.modelo_id })); let melhor = hoje(), nota = -1;
+  for (let i = 0; i < q.modelo * 7; i++) { const inicio = somaDias(hoje(), -i), n = diasDoPrograma(Object.assign({}, q, { inicio, semanas: MAX_SEMANAS })).treinos, acertos = l.filter((x) => n.some((y) => mesmoTreino(x, y))).length; if (acertos > nota) { nota = acertos; melhor = inicio; } }
+  return melhor;
 }
 const SEMANAS_DE_COMECO = 4;
 const diasGuardados = (p) => { const d = {}; treinosDoPrograma(p.id).forEach((x) => { (d[x.dia_n] || (d[x.dia_n] = [])).push(x.treino_id); }); return d; };
@@ -261,7 +278,7 @@ const semanasPedidas = (p, modelo) => Math.max(modelo, Math.min(MAX_SEMANAS, Num
 // um toque: começa hoje, com os dias que já estão no programa
 function ativarPrograma(p) {
   const modelo = duracaoDe(p).semanas, q = { dias: diasGuardados(p), modelo, conta_de: p.conta_de || '', inicio: hoje(), semanas: semanasPedidas(p, modelo) };
-  if (!aCriar(q).length) { avisar('Coloque um treino neste programa antes de ativar'); abrirPrograma(p); return; }
+  if (!diasDoPrograma(q).treinos.length) { avisar('Coloque um treino neste programa antes de ativar'); abrirPrograma(p); return; }
   const outros = deOutroPrograma(p.id, q); if (outros.length && !confirm('Ativar "' + p.nome + '"? ' + plural(outros.length, 'treino já planejado sai', 'treinos já planejados saem') + ' dos dias, para dar lugar a este programa.')) return;
   emLoteDe(() => { porNosDias(p, q, true); substituirVarios('Programas', [Object.assign({}, p, { inicio: q.inicio, semanas: q.semanas, registrado_em: new Date().toISOString() })]); }); salvou('Programa ativo até ' + diaCurto(diasDoPrograma(q).fim));
 }
@@ -285,20 +302,24 @@ function abrirPrograma(p, sugestao) {
   const v = p || sugestao || { conta_de: 'segunda' }; const atual = p && programaEmAndamento(p.id); const q = { dias: p ? diasGuardados(p) : v.dias || {}, modelo: p ? duracaoDe(p).semanas : v.modelo || 1, conta_de: v.conta_de || '', inicio: hoje() };
   // ativo: continua de onde começou. Contado do Dia 1, o que foi adiado vem junto
   const prox = atual && planosPendentes(hoje()).filter((x) => x.programa_id === p.id).sort((a, b) => (a.dia < b.dia ? -1 : 1))[0], andou = prox && !q.conta_de && ehDia(prox.id.split('@')[1]) ? Math.round((dataDe(prox.dia) - dataDe(prox.id.split('@')[1])) / 86400000) : 0;
-  if (atual && ehDia(p.inicio)) q.inicio = somaDias(p.inicio, andou);
-  // aplicado antes da 1.30.0, sem o começo guardado: as semanas vão até onde ele já ia
-  q.semanas = atual && !p.semanas ? Math.min(MAX_SEMANAS, Math.max(q.modelo, Math.ceil((Math.round((dataDe(atual.ate) - dataDe(q.inicio)) / 86400000) + 1) / 7))) : semanasPedidas(v, q.modelo);
+  const semComeco = atual && !ehDia(p.inicio); if (atual) q.inicio = somaDias(semComeco ? comecoProvavel(p, q) : p.inicio, andou);
+  // sem as semanas guardadas: vão até onde ele já ia
+  q.semanas = semComeco || (atual && !p.semanas) ? Math.min(MAX_SEMANAS, Math.max(q.modelo, Math.ceil((Math.round((dataDe(atual.ate) - dataDe(q.inicio)) / 86400000) + 1) / 7))) : semanasPedidas(v, q.modelo);
   const limpos = () => { const d = {}; Object.keys(q.dias).map(Number).filter((n) => n <= q.modelo * 7).sort((a, b) => a - b).forEach((n) => { const l = q.dias[n].filter(Boolean); if (l.length) d[n] = l; }); return d; };
-  const retrato = () => JSON.stringify([limpos(), q.modelo, q.conta_de, q.inicio, q.semanas]), antes = retrato(); let conflito = 'trocar';
+  const retrato = () => JSON.stringify([limpos(), q.modelo, q.conta_de, q.inicio, q.semanas]), antes = retrato(), eraDesde = q.inicio; let conflito = 'trocar';
+  // só o começo foi para trás, e os dias continuam caindo nos mesmos treinos: completa o passado e não mexe no resto, nem no que foi ajustado ou adiado
+  const soPassado = () => { if (!atual || q.inicio > eraDesde) return false; const agora = JSON.parse(retrato()), era = JSON.parse(antes); agora[3] = era[3] = ''; if (JSON.stringify(agora) !== JSON.stringify(era)) return false;
+    const um = (d) => (q.conta_de ? segundaDe(d) : d); return Math.round((dataDe(um(eraDesde)) - dataDe(um(q.inicio))) / 86400000) % (q.modelo * 7) === 0; };
   const opcoes = [['', 'Descanso']].concat(estado.meusTreinos.slice().sort(porNome).map((m) => [m.id, m.nome]));
   abrirFolha(p ? 'Editar programa' : 'Novo programa', (c) => {
     const f = el('form', 'formulario'); f.noValidate = true;
     if (sugestao) f.appendChild(el('p', 'muted pequeno sem-margem', sugestao.daFicha ? 'Os treinos já estão nos dias da ficha. Confira e salve.' : 'Coloquei um treino por dia, na ordem. Troque os dias que precisar e salve.'));
-    if (atual) { f.appendChild(el('p', 'previa-meta', 'Ativo até ' + diaCurto(atual.ate) + '. Se você mudar os dias, os próximos treinos dele são refeitos.')); }
+    if (atual) { f.appendChild(el('p', 'previa-meta', 'Ativo até ' + diaCurto(atual.ate) + '. Se você mudar os dias, só o que for diferente é refeito.')); }
     const nome = campo(f, 'Programa', 'input', { maxlength: 60, autocomplete: 'off', placeholder: 'ex.: Até o carnaval' }, v.nome);
     const duas = el('div', 'duas'); f.appendChild(duas);
     const inicio = campo(duas, 'Começa em', 'input', { type: 'date' }, q.inicio), qtd = campo(duas, 'Por quantas semanas', 'select', { opcoes: Array.from({ length: MAX_SEMANAS }, (_, i) => String(i + 1)) }, String(q.semanas));
     inicio.onchange = () => { q.inicio = inicio.value; prever(); }; qtd.onchange = () => { q.semanas = Number(qtd.value); if (q.semanas < q.modelo) { q.modelo = q.semanas; desenharDias(); } prever(); };
+    f.appendChild(el('p', 'muted pequeno dica-campo', 'O começo pode ser antes de hoje. Os dias que já passaram também entram, para você validar.'));
     f.appendChild(segmentado([['segunda', 'Segunda a domingo'], ['', 'Dia 1, Dia 2…']], q.conta_de, (x) => { q.conta_de = x; desenharDias(); }));
     const box = el('div', 'tr-dias'); f.appendChild(box);
     let repetindo = 0; // o dia que está sendo copiado
@@ -338,9 +359,12 @@ function abrirPrograma(p, sugestao) {
     const previa = el('p', 'previa-meta'); previa.setAttribute('role', 'status'); f.appendChild(previa);
     const pronto = () => ({ dias: limpos(), modelo: q.modelo, conta_de: q.conta_de, inicio: q.inicio, semanas: q.semanas });
     function prever() {
-      const bom = ehDia(q.inicio), l = bom ? aCriar(pronto()) : [], n = bom && l.length ? deOutroPrograma(v.id, pronto()).length : 0; boxConf.classList.toggle('escondido', !n);
+      const bom = ehDia(q.inicio), so = bom && soPassado(), d = bom && pronto(), m = bom ? mudancasNosDias(v.id, d, so) : { criar: [], tirar: [] }, todos = bom ? diasDoPrograma(d).treinos : [], prox = todos.find((x) => x.dia >= hoje()); const n = bom && !so ? deOutroPrograma(v.id, d).length : 0; boxConf.classList.toggle('escondido', !n);
       if (n) txtConf.textContent = 'Já ' + (n === 1 ? 'há 1 treino planejado' : 'há ' + n + ' treinos planejados') + ' nesse período, fora deste programa.';
-      previa.textContent = !bom ? 'Confira a data do começo.' : !l.length ? 'Nenhum treino de hoje em diante. Coloque treinos nos dias ou mude as semanas.' : 'Até ' + nomeDia(diasDoPrograma(pronto()).fim).toLowerCase() + ', ' + plural(l.length, 'treino entra', 'treinos entram') + ' nos dias. O próximo é ' + modeloPorId(l[0].treino_id).nome + ', ' + nomeDia(l[0].dia).toLowerCase() + '.';
+      const passou = m.criar.filter((x) => x.dia < hoje()).length, novos = m.criar.length - passou;
+      previa.textContent = !bom ? 'Confira a data do começo.' : !todos.length ? 'Coloque um treino em pelo menos um dia.'
+        : [novos ? plural(novos, 'treino entra', 'treinos entram') + ' nos dias, até ' + nomeDia(diasDoPrograma(d).fim).toLowerCase() + '.' : '', passou ? plural(passou, 'treino', 'treinos') + ' de ' + (passou === 1 ? 'um dia que já passou entra' : 'dias que já passaram entram') + ' para você validar.' : '', m.tirar.length ? plural(m.tirar.length, 'treino sai', 'treinos saem') + ' dos próximos dias.' : '',
+          !atual && prox ? 'O próximo é ' + modeloPorId(prox.treino_id).nome + ', ' + nomeDia(prox.dia).toLowerCase() + '.' : '', atual && !m.criar.length && !m.tirar.length ? 'Os dias continuam como estão.' : ''].filter(Boolean).join(' ');
     }
     desenharDias();
     const ok = el('button', 'primario largo', atual ? 'Salvar' : 'Salvar e ativar'); ok.type = 'submit'; f.appendChild(ok);
@@ -358,17 +382,17 @@ function abrirPrograma(p, sugestao) {
       if (nomeRepetido(estado.programas, n, v.id)) { avisar('Já existe um programa com esse nome'); nome.focus(); return; }
       if (!l.length) { avisar('Coloque um treino em pelo menos um dia'); return; }
       if (!ehDia(d.inicio)) { avisar('Confira a data do começo'); inicio.focus(); return; }
-      const refazer = ativar && (!atual || retrato() !== antes); if (refazer && !aCriar(d).length) { avisar('Nenhum treino de hoje em diante. Mude o começo ou as semanas.', 4000); return; }
+      const so = soPassado(), refazer = ativar && (!atual || semComeco || retrato() !== antes); if (ativar && diasDoPrograma(d).fim < hoje()) { avisar('O programa terminaria antes de hoje. Mude o começo ou as semanas.', 4000); return; }
       enviado = true; const agora = new Date().toISOString();
       // inicio vazio = nunca foi ativado. Programa ativo que só mudou de nome continua com os mesmos dias
       const novo = { id: v.id || novoId(), nome: n, duracao: duracaoPorSemanas(d.modelo), registrado_em: agora, ritmos: v.ritmos || '', conta_de: d.conta_de, inicio: refazer ? d.inicio : v.inicio || '', semanas: refazer || !atual ? d.semanas : v.semanas || '' };
       emLoteDe(() => {
         if (p) substituirVarios('Programas', [novo]); else registrar('Programas', novo);
         if (!p || retrato() !== antes) { treinosDe(novo.id).forEach((x) => remover('ProgramasTreinos', x.id)); l.forEach((x) => registrar('ProgramasTreinos', Object.assign({ id: novoId(), programa_id: novo.id, registrado_em: agora }, x))); }
-        if (refazer) porNosDias(novo, d, conflito === 'trocar');
-        else if (atual && p.nome !== n) substituirVarios('TreinosPlanejados', planosPendentes(hoje()).filter((x) => x.programa_id === p.id).map((x) => Object.assign({}, x, { programa: n, registrado_em: agora })));
+        if (refazer) porNosDias(novo, d, conflito === 'trocar', so);
+        if (atual && p.nome !== n) substituirVarios('TreinosPlanejados', planosPendentes('').filter((x) => x.programa_id === p.id).map((x) => Object.assign({}, x, { programa: n, registrado_em: agora })));
       });
-      fecharFolha(); salvou(refazer ? 'Programa ativo até ' + diaCurto(diasDoPrograma(d).fim) : 'Programa salvo');
+      fecharFolha(); salvou(refazer && !so ? 'Programa ativo até ' + diaCurto(diasDoPrograma(d).fim) : 'Programa salvo');
     }
     f.onsubmit = (ev) => { ev.preventDefault(); guardar(true); };
     c.appendChild(f);
@@ -383,11 +407,14 @@ function pararPrograma(p) {
 
 // treinos salvos e nenhum programa: falta só dizer os dias
 function oferecerDias(box) {
-  if (!estado.meusTreinos.length || estado.programas.length) return; const av = el('div'); box.appendChild(av);
+  if (!estado.meusTreinos.length || estado.programas.length) return; const av = el('div', 'espaco-cima'); box.appendChild(av);
   desenharAvisos(av, [{ texto: 'Os seus treinos ainda não estão nos dias.', acao: ['Montar o programa', () => abrirPrograma(null, programaSugerido(estado.meusTreinos))] }]);
 }
 function desenharProgramasCad() {
   const box = $('tr-c-programas'); box.innerHTML = '';
+  // ativado antes da 1.30.0: os dias anteriores ao toque em Aplicar ficaram de fora
+  const em = programaEmAndamento(), velho = em && estado.programas.find((p) => p.id === em.programa_id && !p.inicio);
+  if (velho) { const av = el('div', 'espaco-cima'); box.appendChild(av); desenharAvisos(av, [{ texto: velho.nome + ' começou antes de hoje? Dá para incluir os dias que passaram.', acao: ['Incluir', () => abrirPrograma(velho)] }]); }
   grupo(box, 'Programas', estado.programas.slice().sort(porNome).map((p) => {
     const atual = programaEmAndamento(p.id); const n = treinosDoPrograma(p.id).length;
     const li = linhaCadastro(p.nome, duracaoDe(p).nome + ' · ' + plural(n, 'treino', 'treinos') + (atual ? ' · ativo até ' + diaCurto(atual.ate) : ' · não está ativo'), () => abrirPrograma(p));

@@ -77,7 +77,8 @@ const TABELAS = {
   // descanso (texto, como "2 a 3 min") e obs são do exercício e se repetem nas linhas dele
   TreinosExercicios: ['id', 'pai_id', 'item', 'ordem', 'exercicio_id', 'exercicio', 'grupo', 'tipo_serie', 'series', 'repeticoes', 'carga_kg', 'registrado_em', 'repeticoes_max', 'medida', 'lado', 'descanso', 'obs'],
   // duracao = semana (7 dias) | mes (28 dias) | quantidade de semanas (desde 1.24.0); ritmos = o último ritmo de cada semana, separados por vírgula;
-  // conta_de = vazio (Dia 1 é o do começo) | segunda (Dia 1 é segunda-feira)
+  // conta_de = vazio (Dia 1 é o do começo) | segunda (Dia 1 é segunda-feira);
+  // desde 1.30.0: inicio = o dia em que foi ativado para começar (vazio = nunca foi ativado, ou foi antes da 1.30.0); semanas = por quantas ele se repete
   Programas: ['id', 'nome', 'duracao', 'registrado_em', 'ritmos', 'conta_de', 'inicio', 'semanas'],
   ProgramasTreinos: ['id', 'programa_id', 'dia_n', 'ordem', 'treino_id', 'registrado_em'], // dia_n = 1, 2, 3…, contado do começo do programa
   // um treino num dia, criado ao aplicar um programa: é a meta do dia. Feito = existe um treino com o plano_id dele

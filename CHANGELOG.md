@@ -2,6 +2,17 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.30.0 · 02/01/2027
+
+**Programa ativo ao salvar, com os dias que já passaram**, no Treino.
+
+- **Começo antes de hoje:** os treinos dos dias que passaram também entram, para você validar.
+- Programa que já estava ativo: em Programas, toque em "Incluir" e diga quando ele começou. O que já entrou não muda.
+- **Uma tela só:** salvar o programa já o ativa e põe os treinos nos dias. Também dá para só salvar, ou ativar com um toque na lista.
+- **Depois da ficha**, o programa abre com os treinos já nos dias. Você confere e salva.
+- Mudar um programa ativo refaz só os dias diferentes, sem precisar aplicar de novo.
+- Duas colunas novas no fim de `Programas`.
+
 ## 1.29.0 · 02/01/2027
 
 **Metas de "no máximo" na Nutrição**, no G)omo.
