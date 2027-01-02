@@ -2,6 +2,17 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.24.0 · 02/01/2027
+
+**Ficha padrão e teimosinha**, no Treino.
+
+- **Subir uma ficha:** baixe o modelo (diário, semanal ou mensal), preencha na planilha e suba em Programas. Você confere os exercícios, associando a um do seu cadastro ou adicionando, e os treinos. O programa fica pronto.
+- **Teimosinha:** ao aplicar um programa, escolha por quantas semanas repetir e o ritmo de cada uma: normal, leve, metade ou mais uma série. Dá para trocar um dia só e entrar num programa que já começou.
+- **Faixa de repetições e tempo:** o treino salvo aceita `8 a 10` ou `30 a 45 s`. Ao treinar, você toca no número que fez, ou separa série por série.
+- **Descanso, observação e carga de cada lado** em cada exercício do treino. O descanso entra na conta da duração pelas séries.
+- Programa com 1 a 16 semanas diferentes, contado do dia do começo ou de segunda a domingo.
+- Colunas novas em `MeusTreinos`, `TreinosExercicios`, `Programas` e `TreinosPlanejados`. O que já existe continua igual.
+
 ## 1.23.0 · 01/01/2027
 
 Módulo novo: **G+iro**, de finanças. Faz o que o app G+iro faz, agora dentro do Gênese, e começa sem dados.

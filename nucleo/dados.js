@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.23.0';
+const VERSAO = '1.24.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -59,16 +59,22 @@ const TABELAS = {
   // treino (modulos/ginga-treino.js e ginga-treino-cadastro.js). Desde 1.19.0
   // variacao, nivel, pegada e favorito (sim | vazio) desde 1.21.0; só o nome é obrigatório
   Exercicios: ['id', 'nome', 'grupo', 'equipamento', 'obs', 'registrado_em', 'variacao', 'nivel', 'pegada', 'favorito'],
-  MeusTreinos: ['id', 'nome', 'atividade', 'minutos', 'obs', 'registrado_em'], // treinos salvos
+  // treinos salvos. Com minutos_max (desde 1.24.0), a duração é uma faixa: de minutos a minutos_max
+  MeusTreinos: ['id', 'nome', 'atividade', 'minutos', 'obs', 'registrado_em', 'minutos_max'],
   // o que foi feito num dia. nome = o do treino salvo, na época; plano_id = o planejado que ele cumpre; kcal_estimada = sim | nao;
   // kcal_por = de onde saiu a estimativa: tempo | exercicios | tempo+exercicios (desde 1.21.0)
   Treinos: ['id', 'dia', 'nome', 'atividade', 'minutos', 'esforco', 'kcal_ativas', 'kcal_totais', 'kcal_estimada', 'distancia_km', 'hora', 'local', 'fc_media', 'obs', 'modelo_id', 'plano_id', 'registrado_em', 'kcal_por'],
-  // séries de um treino salvo ou feito (pai_id): uma linha por bloco de séries iguais; item = qual exercício do treino; tipo_serie = aquecimento | trabalho
-  TreinosExercicios: ['id', 'pai_id', 'item', 'ordem', 'exercicio_id', 'exercicio', 'grupo', 'tipo_serie', 'series', 'repeticoes', 'carga_kg', 'registrado_em'],
-  Programas: ['id', 'nome', 'duracao', 'registrado_em'], // duracao = semana (7 dias) | mes (28 dias)
-  ProgramasTreinos: ['id', 'programa_id', 'dia_n', 'ordem', 'treino_id', 'registrado_em'], // dia_n = 1 a 28, contado do começo do programa
+  // séries de um treino salvo ou feito (pai_id): uma linha por bloco de séries iguais; item = qual exercício do treino; tipo_serie = aquecimento | trabalho;
+  // desde 1.24.0: repeticoes_max = fim da faixa (vazio = número certo); medida = vazio (repetições) | s | min; lado = sim quando a carga é de cada lado;
+  // descanso (texto, como "2 a 3 min") e obs são do exercício e se repetem nas linhas dele
+  TreinosExercicios: ['id', 'pai_id', 'item', 'ordem', 'exercicio_id', 'exercicio', 'grupo', 'tipo_serie', 'series', 'repeticoes', 'carga_kg', 'registrado_em', 'repeticoes_max', 'medida', 'lado', 'descanso', 'obs'],
+  // duracao = semana (7 dias) | mes (28 dias) | quantidade de semanas (desde 1.24.0); ritmos = o último ritmo de cada semana, separados por vírgula;
+  // conta_de = vazio (Dia 1 é o do começo) | segunda (Dia 1 é segunda-feira)
+  Programas: ['id', 'nome', 'duracao', 'registrado_em', 'ritmos', 'conta_de'],
+  ProgramasTreinos: ['id', 'programa_id', 'dia_n', 'ordem', 'treino_id', 'registrado_em'], // dia_n = 1, 2, 3…, contado do começo do programa
   // um treino num dia, criado ao aplicar um programa: é a tarefa do dia. Feito = existe um treino com o plano_id dele
-  TreinosPlanejados: ['id', 'dia', 'modelo_id', 'nome', 'programa_id', 'programa', 'registrado_em'],
+  // ritmo = vazio (normal) | leve | metade | mais: muda as séries só naquele dia (desde 1.24.0)
+  TreinosPlanejados: ['id', 'dia', 'modelo_id', 'nome', 'programa_id', 'programa', 'registrado_em', 'ritmo'],
   // finanças, do G+iro (modulos/giro*.js): as mesmas colunas do app G+iro, explicadas em docs/giro.md. Desde 1.23.0
   Contas: ['id', 'apelido', 'banco', 'agencia', 'conta', 'registrado_em', 'saldo_inicial', 'saldo_desde', 'tipo'], // tipo = vazio (corrente) | investimento
   Cartoes: ['id', 'apelido', 'bandeira', 'final', 'vencimento', 'registrado_em', 'conta_id'], // final = só os 4 últimos dígitos; vencimento = dia do mês
@@ -88,8 +94,8 @@ const TABELAS = {
 };
 // nome da lista no aparelho para cada aba
 const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Metas: 'metas', Agua: 'agua', Sono: 'sono', Perfil: 'perfil', Suplementos: 'suplementos', SuplementosDia: 'suplementosDia', EstoqueSuplementos: 'estoqueSup', Livros: 'livros', Leituras: 'leituras', Grifos: 'grifos', Fontes: 'fontes', Colecoes: 'colecoes', Pastas: 'pastas', Exercicios: 'exercicios', MeusTreinos: 'meusTreinos', Treinos: 'treinos', TreinosExercicios: 'treinosEx', Programas: 'programas', ProgramasTreinos: 'programasTreinos', TreinosPlanejados: 'planejados', Reunioes: 'reunioes', Contas: 'contas', Cartoes: 'cartoes', Categorias: 'categorias', Lancamentos: 'lancamentos', Faturas: 'faturas', Financiamentos: 'financiamentos', Evolucao: 'evolucao', Preferencias: 'prefs' };
-const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'], Metas: ['alvo'], Agua: ['quantidade_ml'], Sono: ['minutos', 'nota', 'despertares', 'nota_relogio'], Perfil: ['peso_kg', 'altura_cm', 'massa_gorda_kg', 'massa_magra_kg', 'massa_muscular_kg'], Suplementos: ['dose', 'avisar_dias'], SuplementosDia: ['quantidade'], EstoqueSuplementos: ['quantidade'], Livros: ['paginas', 'pagina_inicial'], Leituras: ['pagina'], Grifos: ['favorito'], MeusTreinos: ['minutos'], Treinos: ['minutos', 'esforco', 'kcal_ativas', 'kcal_totais', 'distancia_km', 'fc_media'], TreinosExercicios: ['item', 'ordem', 'series', 'repeticoes', 'carga_kg'], ProgramasTreinos: ['dia_n', 'ordem'], Contas: ['saldo_inicial'], Cartoes: ['vencimento'], Lancamentos: ['valor', 'valor_previsto', 'parcela', 'parcelas', 'juros'], Faturas: ['valor_fechado', 'valor_banco', 'valor_pago', 'restante'], Financiamentos: ['saldo_inicial', 'parcela_inicial', 'parcelas', 'valor_parcela', 'vencimento'] }; // colunas que são número
-const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Agua: ['dia'], Sono: ['dia', 'deitou', 'acordou', 'obs'], Perfil: ['dia', 'nome', 'apelido', 'nascimento'], Suplementos: ['nome'], SuplementosDia: ['dia'], Livros: ['titulo', 'autor'], Leituras: ['dia'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim'], Grifos: ['titulo', 'texto', 'fonte', 'pagina', 'colecao', 'tags', 'pasta'], Fontes: ['titulo', 'autor'], Colecoes: ['nome'], Pastas: ['nome'], Exercicios: ['nome', 'obs', 'variacao'], MeusTreinos: ['nome', 'obs'], Treinos: ['dia', 'nome', 'hora', 'local', 'obs'], TreinosExercicios: ['exercicio'], Programas: ['nome'], TreinosPlanejados: ['dia', 'nome', 'programa'], Reunioes: ['titulo', 'tipo', 'dia', 'hora', 'hora_fim', 'local', 'pessoas', 'obs', 'repete_ate', 'pular'], Contas: ['apelido', 'banco', 'agencia', 'conta', 'saldo_desde'], Cartoes: ['apelido', 'final'], Categorias: ['nome'], Lancamentos: ['dia', 'descricao', 'pago_em', 'fatura', 'tags', 'descricao_banco', 'obs'], Faturas: ['mes', 'fechada_em', 'pago_em'], Financiamentos: ['nome', 'credor', 'saldo_desde'] }; // continuam texto
+const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'], Metas: ['alvo'], Agua: ['quantidade_ml'], Sono: ['minutos', 'nota', 'despertares', 'nota_relogio'], Perfil: ['peso_kg', 'altura_cm', 'massa_gorda_kg', 'massa_magra_kg', 'massa_muscular_kg'], Suplementos: ['dose', 'avisar_dias'], SuplementosDia: ['quantidade'], EstoqueSuplementos: ['quantidade'], Livros: ['paginas', 'pagina_inicial'], Leituras: ['pagina'], Grifos: ['favorito'], MeusTreinos: ['minutos', 'minutos_max'], Treinos: ['minutos', 'esforco', 'kcal_ativas', 'kcal_totais', 'distancia_km', 'fc_media'], TreinosExercicios: ['item', 'ordem', 'series', 'repeticoes', 'carga_kg', 'repeticoes_max'], ProgramasTreinos: ['dia_n', 'ordem'], Contas: ['saldo_inicial'], Cartoes: ['vencimento'], Lancamentos: ['valor', 'valor_previsto', 'parcela', 'parcelas', 'juros'], Faturas: ['valor_fechado', 'valor_banco', 'valor_pago', 'restante'], Financiamentos: ['saldo_inicial', 'parcela_inicial', 'parcelas', 'valor_parcela', 'vencimento'] }; // colunas que são número
+const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Agua: ['dia'], Sono: ['dia', 'deitou', 'acordou', 'obs'], Perfil: ['dia', 'nome', 'apelido', 'nascimento'], Suplementos: ['nome'], SuplementosDia: ['dia'], Livros: ['titulo', 'autor'], Leituras: ['dia'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim'], Grifos: ['titulo', 'texto', 'fonte', 'pagina', 'colecao', 'tags', 'pasta'], Fontes: ['titulo', 'autor'], Colecoes: ['nome'], Pastas: ['nome'], Exercicios: ['nome', 'obs', 'variacao'], MeusTreinos: ['nome', 'obs'], Treinos: ['dia', 'nome', 'hora', 'local', 'obs'], TreinosExercicios: ['exercicio', 'descanso', 'obs'], Programas: ['nome', 'duracao', 'ritmos'], TreinosPlanejados: ['dia', 'nome', 'programa'], Reunioes: ['titulo', 'tipo', 'dia', 'hora', 'hora_fim', 'local', 'pessoas', 'obs', 'repete_ate', 'pular'], Contas: ['apelido', 'banco', 'agencia', 'conta', 'saldo_desde'], Cartoes: ['apelido', 'final'], Categorias: ['nome'], Lancamentos: ['dia', 'descricao', 'pago_em', 'fatura', 'tags', 'descricao_banco', 'obs'], Faturas: ['mes', 'fechada_em', 'pago_em'], Financiamentos: ['nome', 'credor', 'saldo_desde'] }; // continuam texto
 
 const cfg = window.GUIA_CONFIG || {};
 const temGoogle = !!cfg.googleClientId; // sem ID do Google, só existe a opção "sem conta"

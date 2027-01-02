@@ -12,7 +12,7 @@ Irmãos: G/inga (corpo: treino, hidratação e sono), G)omo (nutrição: dieta e
 - **Os dados são da pessoa.** Ficam no Google Drive dela ou no próprio aparelho. Não existe servidor nosso.
 - **Funciona sem internet.** Tudo é salvo no aparelho e sobe para o Drive quando der.
 
-## Situação atual (1.23.0)
+## Situação atual (1.24.0)
 
 | Pronto | Ainda não |
 | --- | --- |
