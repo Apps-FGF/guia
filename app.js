@@ -103,7 +103,7 @@ async function planilhaEmDia() {
   await sincronizar();
   return !sincronizando && !ultimoErro && !estado.fila.length;
 }
-const NOMES_ABA = { Perfil: 'Dados do perfil', Tarefas: 'Tarefas', Conclusoes: 'Tarefas marcadas como feitas', Lembretes: 'Lembretes', Metas: 'Metas', Agua: 'Registros de água', Sono: 'Noites de sono', Suplementos: 'Suplementos', SuplementosDia: 'Doses de suplemento', EstoqueSuplementos: 'Registros de estoque', Livros: 'Livros', Leituras: 'Marcações de leitura', Grifos: 'Grifos', Fontes: 'Fontes dos grifos', Colecoes: 'Coleções', Pastas: 'Pastas', Exercicios: 'Exercícios', MeusTreinos: 'Treinos salvos', Treinos: 'Treinos feitos', TreinosExercicios: 'Séries dos treinos', Programas: 'Programas de treino', ProgramasTreinos: 'Dias dos programas', TreinosPlanejados: 'Treinos planejados', Reunioes: 'Reuniões', Contas: 'Contas', Cartoes: 'Cartões', Categorias: 'Categorias de gastos', Lancamentos: 'Lançamentos', Faturas: 'Faturas fechadas', Financiamentos: 'Empréstimos e financiamentos', Fixas: 'Contas fixas', Orcamentos: 'Limites de gasto', Evolucao: 'Histórico de XP' };
+const NOMES_ABA = { Perfil: 'Dados do perfil', Tarefas: 'Tarefas', Conclusoes: 'Tarefas marcadas como feitas', Lembretes: 'Lembretes', Metas: 'Metas', Agua: 'Registros de água', Sono: 'Noites de sono', Suplementos: 'Suplementos', SuplementosDia: 'Doses de suplemento', EstoqueSuplementos: 'Registros de estoque', Alimentos: 'Alimentos cadastrados', Refeicoes: 'Alimentos das refeições', Livros: 'Livros', Leituras: 'Marcações de leitura', Grifos: 'Grifos', Fontes: 'Fontes dos grifos', Colecoes: 'Coleções', Pastas: 'Pastas', Exercicios: 'Exercícios', MeusTreinos: 'Treinos salvos', Treinos: 'Treinos feitos', TreinosExercicios: 'Séries dos treinos', Programas: 'Programas de treino', ProgramasTreinos: 'Dias dos programas', TreinosPlanejados: 'Treinos planejados', Reunioes: 'Reuniões', Contas: 'Contas', Cartoes: 'Cartões', Categorias: 'Categorias de gastos', Lancamentos: 'Lançamentos', Faturas: 'Faturas fechadas', Financiamentos: 'Empréstimos e financiamentos', Fixas: 'Contas fixas', Orcamentos: 'Limites de gasto', Evolucao: 'Histórico de XP' };
 function abrirRestauracao(b) {
   abrirFolha('Restaurar backup', (c) => {
     c.appendChild(el('p', 'muted pequeno', 'Backup' + (b.criado_em ? ' de ' + b.criado_em.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '') + (b.nome ? ' · ' + b.nome : '') +
@@ -215,6 +215,8 @@ function desenhar() {
   else if (TELAS_TREINO[secao]) TELAS_TREINO[secao]();
   else if (TELAS_GIRO[secao]) TELAS_GIRO[secao]();
   else if (secao === 'suplementacao') desenharSuplementacao();
+  else if (secao === 'nutricao') desenharNutricao();
+  else if (secao === 'alimentos') desenharAlimentos();
   else if (secao === 'biblioteca') desenharBiblioteca();
   else if (repositorio.telas.includes(secao)) repositorio.desenhar(secao);
   else if (secao === 'perfil') desenharPerfil();

@@ -45,6 +45,21 @@ Ligar a nota de esforço aos níveis, os 3 s por repetição e os valores de "Ou
 | [Mifflin e colegas. Am J Clin Nutr, 1990; 51(2):241-247](https://pubmed.ncbi.nlm.nih.gov/2305711/) | Gasto em repouso por peso, altura, idade e sexo |
 | [ACSM. Med Sci Sports Exerc, 2009; 41(3):687-708](https://doi.org/10.1249/MSS.0b013e3181915670) | 1 a 2 min de descanso entre séries para hipertrofia |
 
+## Nutrição
+
+- **Proteína:** peso × 1,6 g por dia. A pessoa pode mudar os gramas por quilo ou digitar outro valor.
+- **Fibra:** até 50 anos, 38 g (homens) e 25 g (mulheres); depois, 30 g e 21 g. Sem o sexo no Perfil, 25 g.
+- **Gasto estimado do dia:** gasto parado (Mifflin-St Jeor) × 1,2 + calorias ativas dos treinos. Não é meta e não vale XP.
+- O 1,2 é uma escolha do app, a mesma do G/inga, para somar os treinos à parte. A FAO usa de 1,40 a 1,69 para a vida sedentária, então o gasto real pode ser maior.
+- Alimentos prontos: TACO (4ª ed., NEPA/Unicamp, 2011); açúcar e leites, USDA FoodData Central. O app mostra o açúcar adicionado, mas não o limita.
+
+| Fonte | O que diz |
+| --- | --- |
+| [Morton e colegas. Br J Sports Med, 2018; 52(6):376-384](https://doi.org/10.1136/bjsports-2017-097608) | Acima de cerca de 1,6 g/kg por dia (margem de 1,0 a 2,2), a proteína não trouxe mais massa magra no treino de força |
+| [Institute of Medicine (EUA), 2002](https://www.nationalacademies.org/news/2002/09/report-offers-new-eating-and-physical-activity-targets-to-reduce-chronic-disease-risk) | Fibra: 38 g e 25 g até 50 anos, 30 g e 21 g depois. Proteína: 0,8 g/kg para adultos |
+| [FAO, OMS e UNU. Human energy requirements, 2004](https://www.fao.org/4/y5686e/y5686e07.htm) | Gasto do dia = gasto em repouso × nível de atividade: 1,40 a 1,69 na vida sedentária ou leve |
+| [OMS. Sugars intake, 2015](https://who.int/news/item/04-03-2015-who-calls-on-countries-to-reduce-sugars-intake-among-adults-and-children) | Açúcar livre abaixo de 10% das calorias do dia |
+
 ## Sono
 
 - **18 a 64 anos:** 7 a 9 horas por noite. **65 anos ou mais:** 7 a 8 horas.

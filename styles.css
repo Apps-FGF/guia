@@ -923,3 +923,21 @@ input.imp-check { width: 22px; height: 22px; flex: none; accent-color: var(--acc
 .fi-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .fi-botoes button { white-space: normal; font-size: 14px; }
 #tr-c-programas .nada-hoje { margin-top: 14px; }
+
+/* ===== G)omo: nutrição ===== */
+button.nt-meta { width: 100%; display: block; padding: 10px 0; background: none; color: var(--text); text-align: left; border-radius: 0; font-weight: 400; }
+.nt-meta-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.nt-meta-topo b { font-size: 16px; font-weight: 600; }
+.nt-meta-topo small { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.nt-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; margin: 14px 0 20px; text-align: center; }
+.formulario .nt-nums { margin: 4px 0; }
+.nt-nums div { display: flex; flex-direction: column; gap: 2px; }
+.nt-nums b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.nt-nums small { color: var(--muted); font-size: 13px; }
+.nt-nome { font-size: 19px; font-weight: 600; }
+button.nt-mais { color: var(--accent); padding: 10px 0; min-height: 44px; }
+.nt-novas { margin: 8px 0 24px; }
+button.nt-repetir { width: 100%; display: flex; flex-direction: column; gap: 3px; margin-top: 14px; padding: 12px 16px; text-align: left; border-radius: 16px; }
+.nt-repetir small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.nt-sem { padding: 8px 0 16px; }
+#folha-corpo .rp-busca { margin-top: 16px; }
