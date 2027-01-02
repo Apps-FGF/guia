@@ -24,7 +24,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `Fontes` | id, titulo, tipo, autor, link, registrado_em | 1.17.0 |
 | `Colecoes` | id, nome, registrado_em, icone | 1.17.0 |
 | `Pastas` | id, nome, colecao_id, icone, registrado_em | 1.17.0 |
-| `Exercicios` | id, nome, grupo, equipamento, obs, registrado_em, variacao, nivel, pegada, favorito, acessorio, secundarios, mede | 1.19.0 (variacao em diante: 1.21.0; acessorio em diante: 1.25.0) |
+| `Exercicios` | id, nome, grupo, equipamento, obs, registrado_em, variacao, nivel, pegada, favorito, acessorio, secundarios, mede | 1.19.0 (variacao em diante: 1.21.0; acessorio em diante: 1.28.0) |
 | `MeusTreinos` | id, nome, atividade, minutos, obs, registrado_em, minutos_max | 1.19.0 (minutos_max: 1.24.0) |
 | `Treinos` | id, dia, nome, atividade, minutos, esforco, kcal_ativas, kcal_totais, kcal_estimada, distancia_km, hora, local, fc_media, obs, modelo_id, plano_id, registrado_em, kcal_por | 1.19.0 (kcal_por: 1.21.0) |
 | `TreinosExercicios` | id, pai_id, item, ordem, exercicio_id, exercicio, grupo, tipo_serie, series, repeticoes, carga_kg, registrado_em, repeticoes_max, medida, lado, descanso, obs | 1.19.0 (repeticoes_max em diante: 1.24.0) |

@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.25.0';
+const VERSAO = '1.28.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -57,8 +57,8 @@ const TABELAS = {
   Colecoes: ['id', 'nome', 'registrado_em', 'icone'],
   Pastas: ['id', 'nome', 'colecao_id', 'icone', 'registrado_em'], // um nível só, dentro de uma coleção
   // treino (modulos/ginga-treino.js e ginga-treino-cadastro.js). Desde 1.19.0
-  // variacao, nivel, pegada e favorito (sim | vazio) desde 1.21.0; só o nome é obrigatório. Desde 1.25.0: acessorio, variacao e secundarios são textos com vírgulas;
-  // mede = vazio (repetições) | s | m; até a 1.24.0 o equipamento levava o acessório junto, e é lido por arrumarEquipamento
+  // variacao, nivel, pegada e favorito (sim | vazio) desde 1.21.0; só o nome é obrigatório. Desde 1.28.0: acessorio, variacao e secundarios são textos com vírgulas;
+  // mede = vazio (repetições) | s | m; até a 1.27.0 o equipamento levava o acessório junto, e é lido por arrumarEquipamento
   Exercicios: ['id', 'nome', 'grupo', 'equipamento', 'obs', 'registrado_em', 'variacao', 'nivel', 'pegada', 'favorito', 'acessorio', 'secundarios', 'mede'],
   // treinos salvos. Com minutos_max (desde 1.24.0), a duração é uma faixa: de minutos a minutos_max
   MeusTreinos: ['id', 'nome', 'atividade', 'minutos', 'obs', 'registrado_em', 'minutos_max'],
@@ -66,7 +66,7 @@ const TABELAS = {
   // kcal_por = de onde saiu a estimativa: tempo | exercicios | tempo+exercicios (desde 1.21.0)
   Treinos: ['id', 'dia', 'nome', 'atividade', 'minutos', 'esforco', 'kcal_ativas', 'kcal_totais', 'kcal_estimada', 'distancia_km', 'hora', 'local', 'fc_media', 'obs', 'modelo_id', 'plano_id', 'registrado_em', 'kcal_por'],
   // séries de um treino salvo ou feito (pai_id): uma linha por bloco de séries iguais; item = qual exercício do treino; tipo_serie = aquecimento | trabalho;
-  // desde 1.24.0: repeticoes_max = fim da faixa (vazio = número certo); medida = vazio (repetições) | s | min | m (metros, desde 1.25.0); lado = sim quando a carga é de cada lado;
+  // desde 1.24.0: repeticoes_max = fim da faixa (vazio = número certo); medida = vazio (repetições) | s | min | m (metros, desde 1.28.0); lado = sim quando a carga é de cada lado;
   // descanso (texto, como "2 a 3 min") e obs são do exercício e se repetem nas linhas dele
   TreinosExercicios: ['id', 'pai_id', 'item', 'ordem', 'exercicio_id', 'exercicio', 'grupo', 'tipo_serie', 'series', 'repeticoes', 'carga_kg', 'registrado_em', 'repeticoes_max', 'medida', 'lado', 'descanso', 'obs'],
   // duracao = semana (7 dias) | mes (28 dias) | quantidade de semanas (desde 1.24.0); ritmos = o último ritmo de cada semana, separados por vírgula;

@@ -2,7 +2,7 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
-## 1.25.0 · 02/01/2027
+## 1.28.0 · 02/01/2027
 
 **Cadastro de exercícios mais fácil, e a ficha agora cadastra os treinos**, no Treino.
 

@@ -34,7 +34,7 @@ const NOMES_ANTIGOS = { Peito: 'Peitoral', Costas: 'Dorsal', Ombros: 'Ombro', 'P
 const nomeAtual = (v) => NOMES_ANTIGOS[v] || v || '';
 const ehFavorito = (e) => e.favorito === 'sim';
 const juntar = (l) => l.filter(Boolean).join(', '), separar = (txt) => String(txt || '').split(/\s*,\s*/).filter(Boolean);
-/* Até a 1.24.0 o equipamento e o acessório eram um texto só ("Cross Over + Corda"). O que está gravado não muda: é lido assim, e só é regravado se a pessoa editar.
+/* Até a 1.27.0 o equipamento e o acessório eram um texto só ("Cross Over + Corda"). O que está gravado não muda: é lido assim, e só é regravado se a pessoa editar.
  * Serve também para os nomes do app G/inga. Devolve { equipamento, acessorio }; o que não reconhece fica como está. */
 const EQUIPAMENTO_ANTIGO = [[/cross over|polia|^puxador|^triangulo/, 'Polia / cabo'], [/smith/, 'Smith'], [/maquina|hammer|peck deck|graviton/, 'Máquina'], [/halter/, 'Halteres'], [/barra fixa|paralelas/, 'Barra fixa / paralelas'], [/barra/, 'Barra'], [/kettlebell/, 'Kettlebell'],
   [/elastic/, 'Elástico'], [/trx|suspensao/, 'TRX / argolas'], [/caneleira/, 'Caneleira'], [/anilha/, 'Anilha'], [/bola|bosu|instavel|equilibrio/, 'Bola / Bosu'], [/banco scott/, 'Outro'], [/solo|banco|step|apoio|parede/, 'Peso do corpo']];
