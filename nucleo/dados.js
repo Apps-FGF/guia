@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.26.0';
+const VERSAO = '1.27.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -30,7 +30,7 @@ const TABELAS = {
   // metas (nucleo/metas.js): tipo = tempo (minutos) | quantidade | feito; periodo = dia | semana | mes (desde 1.16.0); dias_semana vazio = todos;
   // fonte = qual registro do módulo conta para ela, e é ela que diz de qual módulo a meta é (modulo é só o de quando foi criada); fim vazio = em andamento; seguinte = id da versão nova. Desde 1.3.0
   // medida = o que se conta (vazio = o da fonte; vezes | dias | outra que a fonte declare); filtro = só estes grupos, separados por | (vazio = todos);
-  // sentido = vazio (chegar ao alvo) | max (não passar dele). As três desde 1.26.0
+  // sentido = vazio (chegar ao alvo) | max (não passar dele). As três desde 1.27.0
   Metas: ['id', 'titulo', 'modulo', 'fonte', 'tipo', 'periodo', 'alvo', 'unidade', 'dias_semana', 'inicio', 'fim', 'seguinte', 'registrado_em', 'medida', 'filtro', 'sentido'],
   // água bebida (modulos/ginga.js): uma linha por registro; o dia soma todas. Desde 1.6.0
   Agua: ['id', 'dia', 'quantidade_ml', 'registrado_em'],
@@ -81,7 +81,7 @@ const TABELAS = {
   ProgramasTreinos: ['id', 'programa_id', 'dia_n', 'ordem', 'treino_id', 'registrado_em'], // dia_n = 1, 2, 3…, contado do começo do programa
   // um treino num dia, criado ao aplicar um programa: é a meta do dia. Feito = existe um treino com o plano_id dele
   // ritmo = vazio (normal) | leve | metade | mais: muda as séries só naquele dia (desde 1.24.0)
-  // adiado_de = dias de onde ele foi adiado, separados por vírgula: a meta daqueles dias continua valendo; pulado = sim: não vai ser feito (desde 1.26.0)
+  // adiado_de = dias de onde ele foi adiado, separados por vírgula: a meta daqueles dias continua valendo; pulado = sim: não vai ser feito (desde 1.27.0)
   TreinosPlanejados: ['id', 'dia', 'modelo_id', 'nome', 'programa_id', 'programa', 'registrado_em', 'ritmo', 'adiado_de', 'pulado'],
   // finanças, do G+iro (modulos/giro*.js): as mesmas colunas do app G+iro, explicadas em docs/giro.md. Desde 1.23.0
   Contas: ['id', 'apelido', 'banco', 'agencia', 'conta', 'registrado_em', 'saldo_inicial', 'saldo_desde', 'tipo'], // tipo = vazio (corrente) | investimento

@@ -1,6 +1,6 @@
 /* Game: os resultados da pessoa no jogo do Gênese. É uma aba do Painel (nucleo/painel.js) e junta todos os módulos.
  * Nível, XP e histórico saem de nucleo/evolucao.js, que tem as regras. As medalhas ainda não têm regra: a tela só guarda o lugar delas.
- * Até a 1.25.0 era a tela Evolução, no G•uia. Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html.
+ * Até a 1.26.0 era a tela Evolução, no G•uia. Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html.
  */
 'use strict';
 

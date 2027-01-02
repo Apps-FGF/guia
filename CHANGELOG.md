@@ -2,7 +2,7 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
-## 1.26.0 · 02/01/2027
+## 1.27.0 · 02/01/2027
 
 **Metas separadas de tarefas**, e o Painel como central de acompanhamento.
 

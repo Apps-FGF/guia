@@ -9,7 +9,7 @@ Meta não é tarefa. **Tarefa** é o que a pessoa cria na tela Tarefas do G•ui
 - Fazer a parte do dia tira a meta das pendências do dia, mas ela só é cumprida com o alvo da semana. No último dia, a parte é tudo o que falta.
 - Meta semanal criada no meio da semana: a primeira semana é proporcional aos dias que restam.
 - **Mensal** (ex.: 600 páginas; desde a 1.16.0): a mesma conta da semanal, do dia 1 ao último dia do mês. Criada no meio do mês, o primeiro é proporcional.
-- **No máximo** (`sentido` = `max`, desde a 1.26.0): não passar do alvo. Passou, falhou na hora. Não passou, só é cumprida quando o período fecha, e só se houve registro nele. Antes disso não entra no anel. O XP sai no último dia do período.
+- **No máximo** (`sentido` = `max`, desde a 1.27.0): não passar do alvo. Passou, falhou na hora. Não passou, só é cumprida quando o período fecha, e só se houve registro nele. Antes disso não entra no anel. O XP sai no último dia do período.
 - O que se conta, o filtro e o período não mudam depois de criada a meta. Para contar outra coisa, cria-se outra. Duas metas iguais (`mesmaMeta`) não são aceitas.
 - Mudar o alvo ou os dias vale do período atual em diante.
 
@@ -25,7 +25,7 @@ metas: [{
 }]
 ```
 
-Para a meta ser personalizável (desde a 1.26.0), tudo opcional:
+Para a meta ser personalizável (desde a 1.27.0), tudo opcional:
 
 ```js
 medidas: [{ id: '', nome: 'Tempo' }, { id: 'vezes', nome: 'Treinos', unidade: 'treinos' }, { id: 'dias' }, { id: 'kcal', nome: 'Calorias', unidade: 'kcal' }],

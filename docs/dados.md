@@ -11,7 +11,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `Lembretes` | id, titulo, dia, hora, obs, feito_em, registrado_em, despertador | 0.2.0 (despertador: 0.3.0) |
 | `Tarefas` | id, titulo, frequencia, dias_semana, dia_mes, hora, obs, inicio, ativa, registrado_em, prioridade, data | 0.2.0 (prioridade: 0.3.0; data: 0.4.0) |
 | `Conclusoes` | id, tarefa_id, dia, registrado_em | 0.2.0 |
-| `Metas` | id, titulo, modulo, fonte, tipo, periodo, alvo, unidade, dias_semana, inicio, fim, seguinte, registrado_em, medida, filtro, sentido | 1.3.0 (as três últimas: 1.26.0) |
+| `Metas` | id, titulo, modulo, fonte, tipo, periodo, alvo, unidade, dias_semana, inicio, fim, seguinte, registrado_em, medida, filtro, sentido | 1.3.0 (as três últimas: 1.27.0) |
 | `Agua` | id, dia, quantidade_ml, registrado_em | 1.6.0 |
 | `Sono` | id, dia, deitou, acordou, minutos, nota, despertares, nota_relogio, obs, registrado_em | 1.11.0 |
 | `Perfil` | id, dia, nome, apelido, sexo, nascimento, peso_kg, altura_cm, tempo_treino, condicionamento, massa_gorda_kg, massa_magra_kg, registrado_em, massa_muscular_kg | 1.8.0 (massa_muscular_kg: 1.10.0) |
@@ -32,7 +32,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `TreinosExercicios` | id, pai_id, item, ordem, exercicio_id, exercicio, grupo, tipo_serie, series, repeticoes, carga_kg, registrado_em, repeticoes_max, medida, lado, descanso, obs | 1.19.0 (repeticoes_max em diante: 1.24.0) |
 | `Programas` | id, nome, duracao, registrado_em, ritmos, conta_de | 1.19.0 (ritmos em diante: 1.24.0) |
 | `ProgramasTreinos` | id, programa_id, dia_n, ordem, treino_id, registrado_em | 1.19.0 |
-| `TreinosPlanejados` | id, dia, modelo_id, nome, programa_id, programa, registrado_em, ritmo, adiado_de, pulado | 1.19.0 (ritmo: 1.24.0; adiado_de e pulado: 1.26.0) |
+| `TreinosPlanejados` | id, dia, modelo_id, nome, programa_id, programa, registrado_em, ritmo, adiado_de, pulado | 1.19.0 (ritmo: 1.24.0; adiado_de e pulado: 1.27.0) |
 | `Contas` | id, apelido, banco, agencia, conta, registrado_em, saldo_inicial, saldo_desde, tipo | 1.23.0 |
 | `Cartoes` | id, apelido, bandeira, final, vencimento, registrado_em, conta_id | 1.23.0 |
 | `Categorias` | id, nome, tipo, registrado_em | 1.23.0 |
