@@ -137,7 +137,7 @@ MODULOS.push({
   progresso(dia) { const m = metasQueContam(dia, 'ginga'), t = tarefasDeTreino(dia); return { feitos: m.filter((x) => x.e.pronta).length + t.filter((x) => x.feito).length, total: m.length + t.length }; },
   // média do dia: a água conta pela parte já bebida
   parte(dia) { const m = metasQueContam(dia, 'ginga').length, t = tarefasDeTreino(dia); return m + t.length ? ((parteDasMetas(dia, 'ginga') || 0) * m + t.filter((x) => x.feito).length) / (m + t.length) : null; },
-  tarefas: tarefasDeTreino, metaDoDia: META_DO_PROGRAMA, avisos: avisosDeTreino,
+  legenda: 'Treino', tarefas: tarefasDeTreino, metaDoDia: META_DO_PROGRAMA, avisos: avisosDeTreino,
   resumo() {
     const t = totalAgua(hoje()), x = metaDeAgua(hoje());
     const agua = x ? textoNumero(t) + ' de ' + ml(x.e.alvo) + ' de água' : t ? ml(t) + ' de água hoje' : '';

@@ -42,7 +42,7 @@ function linhaMeta(m, e, dia, extra) {
     titulo: m.titulo, detalhe: [extra, t, f.detalhe ? f.detalhe() : ''].filter(Boolean).join(' · '), feito: e.pronta, atrasado: e.falhou,
     marcar: () => registrarMeta(m, dia, true), abrir: () => registrarMeta(m, dia),
   });
-  li.classList.add('da-meta');
+  li.classList.add('da-meta'); li.dataset.modulo = moduloDaMeta(m);
   const parte = e.pronta || e.limite || !e.alvo ? 0 : Math.min(1, e.feito / e.alvo);
   if (parte) { const b = li.querySelector('.marcar'); b.classList.add('parcial'); b.style.setProperty('--parte', Math.round(parte * 360) + 'deg'); }
   if (!f.marcar) li.querySelector('.marcar').setAttribute('aria-label', 'Registrar em ' + m.titulo);

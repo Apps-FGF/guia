@@ -366,11 +366,11 @@ function grupoPerdidas(box, linhas, nomes) {
   box.appendChild(det);
 }
 // o que os outros módulos colocam no dia (campo tarefas, em MODULOS), como o treino do programa. Aparece na Agenda e em Metas. Quem marca é o módulo
-const tarefasDosModulos = (dia) => MODULOS.flatMap((m) => (m.tarefas ? m.tarefas(dia) : []));
+const tarefasDosModulos = (dia) => MODULOS.flatMap((m) => (m.tarefas ? m.tarefas(dia) : []).map((x) => Object.assign({ modulo: m.id }, x)));
 function linhaDoModulo(x, dia, extra) {
   const perdida = dia < hoje() && !x.feito;
   const li = itemLinha({ titulo: x.titulo, detalhe: [perdida ? 'não cumprida' : '', extra, x.detalhe].filter(Boolean).join(' · '), feito: x.feito, atrasado: perdida, marcar: x.marcar, abrir: x.abrir });
-  li.querySelector('.marcar').setAttribute('aria-label', 'Abrir ' + x.titulo); return li;
+  li.querySelector('.marcar').setAttribute('aria-label', 'Abrir ' + x.titulo); li.dataset.modulo = x.modulo; return li;
 }
 // só o que a pessoa criou aqui: meta, treino do programa e conta a pagar ficam em Metas e na Agenda
 function desenharTarefasDoDia() {
@@ -486,6 +486,7 @@ MODULOS.push({
     if (!ativas && !lemb) return 'Tarefas e lembretes do seu dia';
     return plural(ativas, 'tarefa ativa', 'tarefas ativas') + ' · ' + plural(lemb, 'lembrete pendente', 'lembretes pendentes');
   },
+  legenda: 'Tarefas e lembretes',
   telas: [
     { id: 'tarefas', nome: 'Tarefas', icone: 'tarefa', criar: ['Nova tarefa', () => abrirTarefa()] },
     { id: 'lembretes', nome: 'Lembretes', icone: 'lembrete', criar: ['Novo lembrete', () => abrirLembrete()] },
