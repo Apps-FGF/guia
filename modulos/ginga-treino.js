@@ -35,20 +35,20 @@ const tarefasDeTreino = (dia) => planejadosDoDia(dia).map((p) => {
   return { titulo: p.nome, detalhe: detalheDoPlano(p), feito: !!t, marcar: abrir, abrir };
 });
 
-// ---------- Textos que viram números: "8 a 10", "30 a 45 s", "26 cada lado", "2 a 3 min" ----------
+// ---------- Textos que viram números: "8 a 10", "30 a 45 s", "20 m", "26 cada lado", "2 a 3 min" ----------
 // { repeticoes, repeticoes_max, medida }, ou null se não der para entender. Sem faixa, repeticoes_max fica vazio
 function lerFaixa(txt) {
-  const un = '(s|seg|segs|segundos?|min|mins|minutos?|x|rep|reps|repeticoes|repeticao)?\\.?';
+  const un = '(s|seg|segs|segundos?|min|mins|minutos?|m|mts?|metros?|x|rep|reps|repeticoes|repeticao)?\\.?';
   const m = new RegExp('^(\\d{1,4})\\s*' + un + '(?:\\s*(?:a|ate|-|–|—)\\s*(\\d{1,4})\\s*' + un + ')?$').exec(semAcento(txt).trim()); if (!m) return null;
   const de = Number(m[1]), ate = m[3] ? Number(m[3]) : de; const u = m[4] || m[2] || ''; if (!de || ate < de || ate > 1000) return null;
-  return { repeticoes: de, repeticoes_max: ate > de ? ate : '', medida: /^s/.test(u) ? 's' : /^min/.test(u) ? 'min' : '' };
+  return { repeticoes: de, repeticoes_max: ate > de ? ate : '', medida: /^s/.test(u) ? 's' : /^min/.test(u) ? 'min' : /^m/.test(u) ? 'm' : '' };
 }
 const textoDaFaixa = (l) => (l.repeticoes ? l.repeticoes + (l.repeticoes_max ? ' a ' + l.repeticoes_max : '') + (l.medida ? ' ' + l.medida : '') : '');
 // descanso: sem unidade, até 9 são minutos. Devolve o texto arrumado, ou null
 function lerDescanso(txt) {
   const t = semAcento(txt).trim().replace(/\s+/g, ' '); if (!t) return '';
   const r = /^(\d{1,2})[:'](\d{2})"?$/.exec(t); if (r) return Number(r[1]) * 60 + Number(r[2]) + ' s';
-  const q = lerFaixa(t); if (q) return textoDaFaixa(Object.assign(q, { medida: q.medida || (q.repeticoes < 10 ? 'min' : 's') }));
+  const q = lerFaixa(t); if (q) return textoDaFaixa(Object.assign(q, { medida: (q.medida === 'm' ? 'min' : q.medida) || (q.repeticoes < 10 ? 'min' : 's') }));
   const d = /^(\d),5 ?min/.exec(t.replace('.', ',')); return d ? Number(d[1]) * 60 + 30 + ' s' : null;
 }
 function segundosDeDescanso(txt) { const q = txt && lerFaixa(txt); return q ? (q.repeticoes + (q.repeticoes_max || q.repeticoes)) / 2 * (q.medida === 'min' ? 60 : 1) : 90; }
@@ -120,16 +120,16 @@ function editorExercicios(box, itens, mudou, menos, modelo) {
   };
   // no treino salvo, "10", "8 a 10" ou "30 a 45 s"
   const faixa = (onde, l) => {
-    const i = campo(onde, l.medida ? 'Tempo' : 'Repetições', 'input', { autocomplete: 'off', placeholder: l.medida ? '30 a 45 s' : '8 a 10' }, textoDaFaixa(l));
+    const i = campo(onde, l.medida === 'm' ? 'Distância' : l.medida ? 'Tempo' : 'Repetições', 'input', { autocomplete: 'off', placeholder: l.medida === 'm' ? '20 m' : l.medida ? '30 a 45 s' : '8 a 10' }, textoDaFaixa(l));
     i.oninput = () => { const q = lerFaixa(i.value); if (q) Object.assign(l, q, { medida: q.medida || l.medida }); else if (!i.value.trim()) Object.assign(l, { repeticoes: '', repeticoes_max: '' }); mudou(); };
-    i.onchange = () => { if (i.value.trim() && !lerFaixa(i.value)) avisar('Escreva como 10, 8 a 10 ou 30 a 45 s', 4000); i.value = textoDaFaixa(l); };
+    i.onchange = () => { if (i.value.trim() && !lerFaixa(i.value)) avisar('Escreva como 10, 8 a 10, 30 a 45 s ou 20 m', 4000); i.value = textoDaFaixa(l); };
   };
   // os números da faixa prevista, para dizer com um toque quanto fez. De 5 em 5 quando são muitos
   const botoesDaFaixa = (g, refazer) => {
     const p = linhasDeTrabalho(g.previsto), feitas = linhasDeTrabalho(g.linhas), q = p[0]; if (!q || !q.repeticoes_max || !p.every((l) => textoDaFaixa(l) === textoDaFaixa(q))) return null;
     const de = Number(q.repeticoes), ate = Number(q.repeticoes_max), passo = ate - de > 10 ? 5 : 1; const unico = feitas.every((l) => l.repeticoes === feitas[0].repeticoes) ? Number(feitas[0].repeticoes) : 0;
     const ns = new Set([ate]); for (let n = de; n <= ate; n += passo) ns.add(n); if (unico >= de && unico <= ate) ns.add(unico);
-    const d = el('div', 'tr-faixa'); d.appendChild(el('small', '', q.medida === 's' ? 'Quantos segundos?' : q.medida === 'min' ? 'Quantos minutos?' : 'Quantas fez?'));
+    const d = el('div', 'tr-faixa'); d.appendChild(el('small', '', q.medida === 's' ? 'Quantos segundos?' : q.medida === 'min' ? 'Quantos minutos?' : q.medida === 'm' ? 'Quantos metros?' : 'Quantas fez?'));
     const bs = el('div', 'escolhas'); d.appendChild(bs);
     [...ns].sort((a, b) => a - b).forEach((n) => { const b = el('button', '', String(n)); b.type = 'button'; b.setAttribute('aria-pressed', String(n === unico)); b.onclick = () => { feitas.forEach((l) => { l.repeticoes = n; }); g.ok = true; refazer(); }; bs.appendChild(b); });
     return d;
@@ -167,10 +167,10 @@ function editorExercicios(box, itens, mudou, menos, modelo) {
           const b = el('button', '', txt); b.type = 'button'; b.setAttribute('aria-pressed', String(l.tipo === v)); b.onclick = () => { l.tipo = v; refazer(); }; tipos.appendChild(b);
         });
         if (g.linhas.length > 1) { const x = el('button', 'link', 'Tirar'); x.type = 'button'; x.setAttribute('aria-label', 'Tirar estas séries'); x.onclick = () => { g.linhas.splice(j, 1); refazer(); }; cab.appendChild(x); }
-        const n = el('div', 'tr-nums'); num(n, l, 'series', 'Séries', 50); if (modelo) faixa(n, l); else num(n, l, 'repeticoes', l.medida === 's' ? 'Segundos' : l.medida === 'min' ? 'Minutos' : 'Repetições', 1000); num(n, l, 'carga_kg', l.lado ? 'Kg cada lado' : 'Carga (kg)', 2000);
+        const n = el('div', 'tr-nums'); num(n, l, 'series', 'Séries', 50); if (modelo) faixa(n, l); else num(n, l, 'repeticoes', l.medida === 's' ? 'Segundos' : l.medida === 'min' ? 'Minutos' : l.medida === 'm' ? 'Metros' : 'Repetições', 1000); num(n, l, 'carga_kg', l.lado ? 'Kg cada lado' : 'Carga (kg)', 2000);
         caixa.appendChild(cab); caixa.appendChild(n); li.appendChild(caixa);
         const trocas = el('div', 'tr-mais tr-trocas'); caixa.appendChild(trocas);
-        trocas.appendChild(link(l.medida ? 'Contar repetições' : 'Contar segundos', () => { l.medida = l.medida ? '' : 's'; refazer(); }));
+        [['', 'Contar repetições'], ['s', 'Contar segundos'], ['m', 'Contar metros']].filter(([v]) => v !== (l.medida === 'min' ? 's' : l.medida || '')).forEach(([v, txt]) => trocas.appendChild(link(txt, () => { l.medida = v; refazer(); })));
         trocas.appendChild(link(l.lado ? 'Carga total' : 'Carga cada lado', () => { l.lado = l.lado ? '' : 'sim'; refazer(); }));
         // para anotar 10, 9 e 8: cada série vira um bloco
         if (!modelo && l.series > 1 && l.series <= 10) trocas.appendChild(link('Uma por série', () => { g.linhas.splice(j, 1, ...Array.from({ length: l.series }, () => Object.assign({}, l, { series: 1 }))); refazer(); }));
@@ -203,7 +203,7 @@ function editorExercicios(box, itens, mudou, menos, modelo) {
   const achados = el('ul'); det.appendChild(achados);
   const incluir = (e) => {
     const u = vezesDoExercicio(e.id, menos)[0];
-    itens.push({ exercicio_id: e.id, exercicio: e.nome, grupo: e.grupo, linhas: u ? copiaLinhas(u.linhas) : [linhaNova('trabalho')] });
+    itens.push({ exercicio_id: e.id, exercicio: e.nome, grupo: e.grupo, linhas: u ? copiaLinhas(u.linhas) : [linhaNova('trabalho', e.mede === 's' ? { repeticoes: 30, medida: 's' } : e.mede === 'm' ? { repeticoes: 20, medida: 'm' } : null)] });
     busca.value = ''; filtro = ''; det.open = false; mudou(); desenharEditor();
   };
   // as mesmas opções do cadastro, todas opcionais, sem sair do treino
@@ -218,8 +218,9 @@ function editorExercicios(box, itens, mudou, menos, modelo) {
     filtro = filtrosDeExercicio(chips, filtro, (v) => { filtro = v; procurar(); });
     const l = exerciciosFiltrados(filtro).filter((e) => q.split(' ').every((x) => semAcento(e.nome + ' ' + detalheDoExercicio(e)).includes(x))).sort(porNome);
     const linha = (txt, det2, fn) => { const li = el('li', 'item-clica'); const t = el('div', 'item-txt'); t.appendChild(el('span', 'ml', txt)); if (det2) t.appendChild(el('small', '', det2)); li.appendChild(t); li.appendChild(el('span', 'marca-escolha', '+')); li.onclick = fn; achados.appendChild(li); };
-    if (q && !estado.exercicios.some((e) => semAcento(e.nome) === q)) { const nome = umaLinha(busca); linha('Criar "' + nome + '"', 'entra no seu cadastro de exercícios', () => criarAqui(nome)); }
-    l.slice(0, 30).forEach((e) => linha((ehFavorito(e) ? '★ ' : '') + e.nome, detalheDoExercicio(e), () => incluir(e)));
+    const jaTem = estado.exercicios.some((e) => semAcento(e.nome) === q), criar = () => { const nome = umaLinha(busca); linha('Criar ' + (jaTem ? 'outro ' : '') + '"' + nome + '"', jaTem ? 'com equipamento, variação ou pegada diferente' : 'entra no seu cadastro de exercícios', () => criarAqui(nome)); };
+    if (q && !jaTem) criar();
+    l.slice(0, 30).forEach((e) => linha((ehFavorito(e) ? '★ ' : '') + e.nome, detalheDoExercicio(e), () => incluir(e))); if (jaTem) criar();
     if (!achados.children.length) achados.appendChild(el('li', 'vazio', estado.exercicios.length ? 'Nada encontrado.' : 'Nenhum exercício cadastrado. Escreva o nome para criar.'));
   }
   busca.oninput = procurar; det.ontoggle = () => { if (det.open) { procurar(); busca.focus(); } };
