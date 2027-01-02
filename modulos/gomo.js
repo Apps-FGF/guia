@@ -1,4 +1,5 @@
-/* Módulo G)omo: nutrição. Por enquanto só a suplementação e o estoque dela; a tela Nutrição (dieta) já existe, ainda vazia.
+/* Módulo G)omo: nutrição. Aqui, a suplementação, o estoque dela e a apresentação do módulo; as refeições estão em
+ * modulos/gomo-nutricao.js e os alimentos, em modulos/gomo-alimentos.js.
  *
  * Até a 1.12.0 a suplementação ficava no G/inga. Nada do que já estava gravado foi reescrito: as abas são as mesmas,
  * e as metas continuam com a fonte 'ginga.suplemento.<id>'. Quem diz que elas são do Gomo é a fonte (moduloDaMeta).
@@ -241,12 +242,16 @@ MODULOS.push({
   id: 'gomo', nome: 'G)omo', icone: 'gomo', tela: 'suplementacao',
   marca: '<span class="wordmark">G<span class="simbolo barra">)</span>omo</span>',
   progresso(dia) { const m = metasQueContam(dia, 'gomo'); return { feitos: m.filter((x) => x.e.pronta).length, total: m.length }; },
+  // média do dia: a proteína e a fibra contam pela parte já comida
+  parte: (dia) => parteDasMetas(dia, 'gomo'),
   avisos: avisosDeEstoque,
+  perfilMudou() { acertarMetasDeNutricao(); },
   resumo() {
     const sups = supsDoDia(hoje()); const tomados = sups.filter((s) => s.feito).length;
-    return sups.length ? tomados + ' de ' + plural(sups.length, 'suplemento', 'suplementos') : supsAtivos().length ? 'Nenhum suplemento para hoje' : 'Suplementos e estoque';
+    const comido = somaNutri(comidoNoDia(hoje())); const comida = comido.n ? kcal(comido.kcal) + ' e ' + gr(comido.proteina_g) + ' de proteína' : '';
+    return [comida, sups.length ? tomados + ' de ' + plural(sups.length, 'suplemento', 'suplementos') : ''].filter(Boolean).join(' · ') || 'Refeições e suplementos do seu dia';
   },
-  get metas() { return metasDeSuplemento(); },
+  get metas() { return metasDeNutricao().concat(metasDeSuplemento()); },
   telas: [{ id: 'suplementacao', nome: 'Suplementação', icone: 'suplemento', criar: ['Novo suplemento', () => abrirSuplemento()] },
-    { id: 'nutricao', nome: 'Nutrição', icone: 'nutricao' }],
+    { id: 'nutricao', nome: 'Nutrição', icone: 'nutricao', criar: ['Registrar alimento', () => abrirComida('', diaTela.nutricao)] }],
 });
