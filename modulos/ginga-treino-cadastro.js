@@ -1,26 +1,62 @@
 /* Cadastros do Treino, no módulo G/inga: exercícios, treinos salvos e programas. O treino do dia está em ginga-treino.js.
  *
  * O programa é um modelo: diz qual treino cai em cada dia, por uma ou mais semanas. O Dia 1 é o do começo ou, se a pessoa quiser, segunda-feira.
- * Aplicar repete essas semanas pelo tempo escolhido (a teimosinha), com um ritmo em cada uma, e cria os treinos planejados, um por dia. Mudar o programa depois não mexe no que
- * já foi aplicado: vale na próxima vez. Parar tira só o que ainda não foi feito, de hoje em diante.
+ * Aplicar repete essas semanas pelo tempo escolhido e cria os treinos planejados, um por dia. Mudar o programa depois não mexe no que já foi aplicado: vale na próxima vez. Parar tira só o que ainda não foi feito, de hoje em diante.
  *
  * Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html.
  */
 'use strict';
 
-// as mesmas listas do app G/inga
-const GRUPOS_MUSCULARES = ['Peitoral', 'Dorsal', 'Ombro', 'Trapézio', 'Bíceps', 'Tríceps', 'Antebraço', 'Abdômen', 'Lombar', 'Quadríceps', 'Posteriores', 'Glúteos', 'Adutores', 'Abdutores', 'Panturrilhas', 'Corpo inteiro', 'Aeróbico', 'Mobilidade'];
-const EQUIPAMENTOS = ['Peso do corpo', 'Halteres', 'Barra Reta', 'Barra W', 'Barra H', 'Barra Fixa', 'Paralelas', 'Máquina', 'Máquina Articulada', 'Máquina Hack', 'Hammer', 'Smith', 'Peck Deck', 'Graviton', 'Polia / cabo', 'Cross Over',
-  'Cross Over + Puxador Simples', 'Cross Over + Barra Reta', 'Cross Over + Barra W', 'Cross Over + Barra V', 'Cross Over + Corda', 'Cross Over + Tornozeleira', 'Banco', 'Banco + Halteres', 'Banco + Barra Reta', 'Banco + Barra W', 'Banco Scott', 'Banco Romano',
-  'Anilha', 'Caneleira', 'Kettlebell', 'Elástico', 'TRX / suspensão', 'Bola', 'Bosu', 'Step', 'Solo', 'Outro'];
+// os grupos do app G/inga, mais Pescoço. Os equipamentos são poucos de propósito: o que vai junto (banco, corda, tipo de barra) é o acessório
+const GRUPOS_MUSCULARES = ['Peitoral', 'Dorsal', 'Ombro', 'Trapézio', 'Pescoço', 'Bíceps', 'Tríceps', 'Antebraço', 'Abdômen', 'Lombar', 'Quadríceps', 'Posteriores', 'Glúteos', 'Adutores', 'Abdutores', 'Panturrilhas', 'Corpo inteiro', 'Aeróbico', 'Mobilidade'];
+const EQUIPAMENTOS = ['Peso do corpo', 'Halteres', 'Barra', 'Máquina', 'Polia / cabo', 'Smith', 'Barra fixa / paralelas', 'Kettlebell', 'Anilha', 'Caneleira', 'Elástico', 'TRX / argolas', 'Bola / Bosu', 'Aparelho de cardio', 'Trenó / pneu / corda naval', 'Outro'];
+const ACESSORIOS = {
+  'Peso do corpo': ['Banco', 'Banco romano', 'Step', 'Caixote'], Halteres: ['Banco', 'Banco inclinado', 'Banco Scott'], Smith: ['Banco', 'Banco inclinado', 'Caixote'],
+  Barra: ['Barra reta', 'Barra W', 'Barra H', 'Barra hexagonal', 'Banco', 'Banco inclinado', 'Banco Scott'], 'Máquina': ['Articulada', 'Hack', 'Peck Deck', 'Graviton', 'Hammer'],
+  'Polia / cabo': ['Corda', 'Barra reta', 'Barra W', 'Barra V', 'Triângulo', 'Puxador', 'Tornozeleira', 'Banco'], 'Barra fixa / paralelas': ['Barra fixa', 'Paralelas'],
+  'TRX / argolas': ['TRX', 'Argolas'], 'Bola / Bosu': ['Bola', 'Bosu'], 'Aparelho de cardio': ['Esteira', 'Bicicleta', 'Elíptico', 'Remo', 'Escada'], 'Trenó / pneu / corda naval': ['Trenó', 'Pneu', 'Corda naval'],
+};
+// de cada grupo só vale uma. mostra(grupo, equipamento) diz quando ela faz sentido
+const SEM_ABERTURA = ['Abdômen', 'Pescoço', 'Panturrilhas', 'Aeróbico', 'Mobilidade'], COM_INCLINACAO = ['', 'Peitoral', 'Dorsal', 'Ombro', 'Bíceps', 'Tríceps', 'Abdômen'], COM_PEGADA = ['', 'Peitoral', 'Dorsal', 'Ombro', 'Trapézio', 'Bíceps', 'Tríceps', 'Antebraço', 'Lombar', 'Posteriores', 'Corpo inteiro'];
+const VARIACOES = [
+  { opcoes: ['Reto', 'Inclinado', 'Declinado'], mostra: (g) => COM_INCLINACAO.includes(g) },
+  { opcoes: ['Em pé', 'Sentado', 'Deitado', '4 apoios'], mostra: (g) => g !== 'Aeróbico' },
+  { opcoes: ['Unilateral', 'Alternado'], mostra: (g) => g !== 'Aeróbico' },
+  { opcoes: ['Aberta', 'Fechada'], mostra: (g) => !SEM_ABERTURA.includes(g) },
+  { opcoes: ['Polia alta', 'Polia média', 'Polia baixa'], mostra: (g, e) => e === 'Polia / cabo' },
+];
 const NIVEIS_EXERCICIO = ['Iniciante', 'Intermediário', 'Avançado'];
-const PEGADAS = ['Pronada', 'Supinada', 'Neutra'];
+const PEGADAS = ['Pronada', 'Supinada', 'Neutra', 'Mista'];
+const DICAS_PEGADA = { Pronada: 'palma para baixo ou para a frente', Supinada: 'palma para cima ou para você', Neutra: 'palmas frente a frente', Mista: 'uma de cada' };
+const MEDIDAS = [['', 'Repetições'], ['s', 'Tempo'], ['m', 'Distância']]; // como o exercício é medido
 // nomes usados até a 1.20.0: o que já foi cadastrado continua valendo e aparece com o nome novo
 const NOMES_ANTIGOS = { Peito: 'Peitoral', Costas: 'Dorsal', Ombros: 'Ombro', 'Posterior de coxa': 'Posteriores', Panturrilha: 'Panturrilhas', Polia: 'Polia / cabo' };
 const nomeAtual = (v) => NOMES_ANTIGOS[v] || v || '';
 const ehFavorito = (e) => e.favorito === 'sim';
-// "Peitoral · Alto · pegada neutra · Cross Over"
-const detalheDoExercicio = (e) => [nomeAtual(e.grupo), e.variacao, e.pegada ? 'pegada ' + e.pegada.toLowerCase() : '', nomeAtual(e.equipamento)].filter(Boolean).join(' · ');
+const juntar = (l) => l.filter(Boolean).join(', '), separar = (txt) => String(txt || '').split(/\s*,\s*/).filter(Boolean);
+/* Até a 1.25.0 o equipamento e o acessório eram um texto só ("Cross Over + Corda"). O que está gravado não muda: é lido assim, e só é regravado se a pessoa editar.
+ * Serve também para os nomes do app G/inga. Devolve { equipamento, acessorio }; o que não reconhece fica como está. */
+const EQUIPAMENTO_ANTIGO = [[/cross over|polia|^puxador|^triangulo/, 'Polia / cabo'], [/smith/, 'Smith'], [/maquina|hammer|peck deck|graviton/, 'Máquina'], [/halter/, 'Halteres'], [/barra fixa|paralelas/, 'Barra fixa / paralelas'], [/barra/, 'Barra'], [/kettlebell/, 'Kettlebell'],
+  [/elastic/, 'Elástico'], [/trx|suspensao/, 'TRX / argolas'], [/caneleira/, 'Caneleira'], [/anilha/, 'Anilha'], [/bola|bosu|instavel|equilibrio/, 'Bola / Bosu'], [/banco scott/, 'Outro'], [/solo|banco|step|apoio|parede/, 'Peso do corpo']];
+const ACESSORIO_ANTIGO = { 'barra hexagonal': 'Barra hexagonal', 'maquina articulada': 'Articulada', 'maquina hack': 'Hack', 'puxador simples': 'Puxador', 'puxador reto': 'Puxador', 'banco/caixa': 'Banco' };
+function arrumarEquipamento(txt) {
+  const t = nomeAtual(txt); if (!t || EQUIPAMENTOS.includes(t)) return { equipamento: t, acessorio: '' };
+  const regra = EQUIPAMENTO_ANTIGO.find(([re]) => re.test(semAcento(t))); if (!regra) return { equipamento: t, acessorio: '' };
+  const conhecidos = Object.values(ACESSORIOS).flat(), eh = (a, b) => semAcento(a) === semAcento(b);
+  const partes = t.split(/\s*\+\s*/).filter((p) => !/^(cross over|polia \/ cabo|maquina|smith|halter(es)?|solo|trx \/ suspensao|elastico|faixa elastica|caneleira|anilhas?|kettlebell)$/.test(semAcento(p)))
+    .map((p) => ACESSORIO_ANTIGO[semAcento(p)] || conhecidos.find((c) => eh(c, p)) || p);
+  return { equipamento: regra[1], acessorio: juntar(partes.filter((p, i) => partes.indexOf(p) === i)) };
+}
+const equipamentoDe = (e) => (e.acessorio ? { equipamento: nomeAtual(e.equipamento), acessorio: e.acessorio } : arrumarEquipamento(e.equipamento));
+const textoEquipamento = (e) => { const q = equipamentoDe(e); return q.equipamento + (q.acessorio ? ' (' + q.acessorio.toLowerCase().replace(/\b(w|h|v|trx)\b/g, (x) => x.toUpperCase()) + ')' : ''); };
+const textoPegada = (e) => (e.pegada ? 'pegada ' + e.pegada.toLowerCase() : '');
+// "Peitoral · Inclinado · pegada neutra · Halteres (banco)"
+const detalheDoExercicio = (e) => [nomeAtual(e.grupo), e.variacao, textoPegada(e), textoEquipamento(e)].filter(Boolean).join(' · ');
+// o mesmo nome pode se repetir, se algo que muda o exercício for diferente: Supino reto com halteres e no Smith são dois
+const chaveDoExercicio = (e) => { const q = equipamentoDe(e); return [e.nome, q.equipamento, q.acessorio, e.variacao, e.pegada].map((x) => semAcento(x || '').trim()).join('|'); };
+const exercicioIgual = (lista, e) => lista.find((x) => x.id !== e.id && chaveDoExercicio(x) === chaveDoExercicio(e));
+// para listas em que só o nome não basta
+const rotuloDoExercicio = (e) => { const d = nomeRepetido(estado.exercicios, e.nome, e.id) && [e.variacao, textoPegada(e), textoEquipamento(e)].filter(Boolean).join(', '); return e.nome + (d ? ' · ' + d : ''); };
 const MAX_SEMANAS = 16;
 const semanasDaDuracao = (d) => (d === 'mes' ? 4 : Math.min(MAX_SEMANAS, Math.max(1, Math.round(Number(d)) || 1))); // semana, mes ou a quantidade
 const duracaoPorSemanas = (n) => (n === 1 ? 'semana' : n === 4 ? 'mes' : String(n));
@@ -34,23 +70,67 @@ function linhaCadastro(nome, detalhe, abrir) {
 }
 
 // ---------- Exercícios ----------
-// os campos de um exercício; só o nome é obrigatório. ler() devolve os valores, ou null depois de avisar o que falta
+// botões de marcar. valor = lista do que está marcado. aoMudar recebe a lista nova
+function botoesDeMarcar(onde, rotulo, opcoes, valor, aoMudar) {
+  const box = el('div', 'ex-botoes'); onde.appendChild(box); box.appendChild(el('span', 'rot-campo', rotulo)); const bs = el('div', 'escolhas'); box.appendChild(bs); bs.setAttribute('role', 'group'); bs.setAttribute('aria-label', rotulo);
+  const pintar = () => { bs.innerHTML = ''; opcoes.forEach((o) => {
+    const [v, txt] = Array.isArray(o) ? o : [o, o]; const b = el('button', '', txt); b.type = 'button'; const tem = valor.includes(v); b.setAttribute('aria-pressed', String(tem));
+    b.onclick = () => { valor = tem ? valor.filter((x) => x !== v) : valor.concat(v); pintar(); aoMudar(valor); }; bs.appendChild(b);
+  }); }; pintar(); return box;
+}
+/* Os campos de um exercício: nome, grupo, equipamento e variação; o resto fica em "Mais detalhes". Só o nome é obrigatório.
+ * Num exercício novo, grupo e equipamento vêm sugeridos pelo nome (ginga-sugestao.js) até a pessoa mexer neles.
+ * ler() devolve os valores, ou null depois de avisar o que falta. */
 function camposDoExercicio(f, v) {
-  const lista = (l, atual) => ({ opcoes: [['', '—']].concat(l, atual && !l.includes(atual) ? [atual] : []) });
+  const q = equipamentoDe(v), lista = (l, atual) => ({ opcoes: [['', '—']].concat(l, atual && !l.includes(atual) ? [atual] : []) });
   const nome = campo(f, 'Nome do exercício', 'input', { maxlength: 80, autocomplete: 'off', placeholder: 'ex.: Supino reto' }, v.nome);
-  const par = () => { const d = el('div', 'duas'); f.appendChild(d); return d; }; const escolha = (onde, rotulo, l, valor) => campo(onde, rotulo, 'select', lista(l, nomeAtual(valor)), nomeAtual(valor));
-  const a = par(), b = par(), c = par();
-  const g = escolha(a, 'Grupo muscular', GRUPOS_MUSCULARES, v.grupo), equipamento = escolha(a, 'Equipamento', EQUIPAMENTOS, v.equipamento);
-  const variacao = campo(b, 'Variação / posição', 'input', { maxlength: 60, autocomplete: 'off', placeholder: 'ex.: Inclinado' }, v.variacao), nivel = escolha(b, 'Nível', NIVEIS_EXERCICIO, v.nivel);
-  const pegada = escolha(c, 'Pegada', PEGADAS, v.pegada);
-  const obs = campo(f, 'Observação', 'input', { maxlength: 200, autocomplete: 'off', placeholder: 'dicas de execução, ajuste da máquina…' }, v.obs);
+  const duas = el('div', 'duas'); f.appendChild(duas);
+  const g = campo(duas, 'Grupo muscular', 'select', lista(GRUPOS_MUSCULARES, nomeAtual(v.grupo)), nomeAtual(v.grupo)), equipamento = campo(duas, 'Equipamento', 'select', lista(EQUIPAMENTOS, q.equipamento), q.equipamento);
+  const sugerido = el('p', 'muted pequeno dica-campo escondido', 'Sugestão do app, pelo nome. Confira.'); f.appendChild(sugerido);
+
+  // a variação é um texto só, com vírgulas: o que é botão fica marcado, e o resto aparece em "Outra"
+  const semGenero = (t) => semAcento(t).trim().replace(/[oa]$/, ''), botoes = VARIACOES.flatMap((x) => x.opcoes); const marcadas = new Set(), outras = [];
+  separar(v.variacao).forEach((t) => { const b = botoes.find((x) => semGenero(x) === semGenero(t)), grupo = b && VARIACOES.find((x) => x.opcoes.includes(b)); if (b && !grupo.opcoes.some((x) => marcadas.has(x))) marcadas.add(b); else outras.push(t); });
+  const boxVar = el('div', 'ex-variacoes'); f.appendChild(boxVar);
+  const outra = campo(f, 'Outra variação', 'input', { maxlength: 60, autocomplete: 'off', placeholder: 'ex.: Diamante' }, outras.join(', '));
+
+  const mais = el('details', 'ex-mais'); f.appendChild(mais); mais.appendChild(el('summary', '', 'Mais detalhes'));
+  const boxAc = el('div'); mais.appendChild(boxAc); let acessorios = separar(q.acessorio);
+  const rotPegada = campo(mais, 'Pegada', 'select', { opcoes: [['', '—']].concat(PEGADAS.map((p) => [p, p + ' (' + DICAS_PEGADA[p] + ')'])) }, v.pegada || '');
+  let mede = MEDIDAS.some(([m]) => m === v.mede) ? v.mede : ''; mais.appendChild(el('span', 'rot-campo', 'Como medir cada série')); const medir = segmentado(MEDIDAS, mede, (m) => { mede = m; }); medir.classList.add('tres'); mais.appendChild(medir);
+  let secundarios = separar(v.secundarios); const boxSec = el('div'); mais.appendChild(boxSec);
+  const nivel = campo(mais, 'Nível', 'select', lista(NIVEIS_EXERCICIO, v.nivel), v.nivel || '');
+  const obs = campo(mais, 'Observação', 'input', { maxlength: 200, autocomplete: 'off', placeholder: 'dicas de execução, ajuste da máquina…' }, v.obs);
+  mais.open = !!v.id && !!(q.acessorio || v.pegada || v.mede || v.secundarios || v.nivel || v.obs);
   const rot = el('label', 'linha-chave'); rot.appendChild(el('span', '', '★ Favorito')); const fav = el('input', 'chave'); fav.type = 'checkbox'; fav.checked = ehFavorito(v); rot.appendChild(fav); f.appendChild(rot);
   f.appendChild(el('p', 'muted pequeno dica-campo', 'Só o nome é obrigatório.'));
+
+  // mostra só o que combina com o grupo e o equipamento. O que já está marcado continua à vista
+  function adaptar() {
+    const grupos = VARIACOES.filter((x) => x.mostra(g.value, equipamento.value) || x.opcoes.some((o) => marcadas.has(o)));
+    boxVar.innerHTML = ''; botoesDeMarcar(boxVar, 'Variação', grupos.flatMap((x) => x.opcoes), [...marcadas], (l) => {
+      const nova = l.find((o) => !marcadas.has(o)), rivais = nova ? VARIACOES.find((x) => x.opcoes.includes(nova)).opcoes : []; // inclinado tira o reto
+      marcadas.clear(); l.filter((o) => o === nova || !rivais.includes(o)).forEach((o) => marcadas.add(o)); adaptar();
+    });
+    boxAc.innerHTML = ''; const ops = ACESSORIOS[equipamento.value] || [], todos = ops.concat(acessorios.filter((a) => !ops.includes(a))); if (todos.length) botoesDeMarcar(boxAc, 'Acessório', todos, acessorios, (l) => { acessorios = l; });
+    boxSec.innerHTML = ''; botoesDeMarcar(boxSec, 'Músculos secundários', GRUPOS_MUSCULARES.slice(0, -3).filter((x) => x !== g.value), secundarios, (l) => { secundarios = l; });
+    rotPegada.parentElement.classList.toggle('escondido', !COM_PEGADA.includes(g.value) && !rotPegada.value);
+  }
+  const livre = { g: !v.id && !g.value, e: !v.id && !equipamento.value };
+  const sugerir = () => {
+    if (!livre.g && !livre.e) return; const s = sugerirPeloNome(nome.value, v.id); if (livre.g) g.value = s.grupo; if (livre.e) equipamento.value = s.equipamento;
+    sugerido.classList.toggle('escondido', !((livre.g && s.grupo) || (livre.e && s.equipamento))); adaptar();
+  };
+  nome.addEventListener('input', sugerir);
+  g.addEventListener('change', () => { livre.g = false; secundarios = secundarios.filter((x) => x !== g.value); adaptar(); });
+  equipamento.addEventListener('change', () => { livre.e = false; const ops = ACESSORIOS[equipamento.value] || []; acessorios = acessorios.filter((a) => ops.includes(a)); adaptar(); });
+  adaptar(); sugerir();
   return { ler() {
-    const n = umaLinha(nome);
-    if (!n) { avisar('Dê um nome ao exercício'); nome.focus(); return null; }
-    if (nomeRepetido(estado.exercicios, n, v.id)) { avisar('Já existe um exercício com esse nome'); nome.focus(); return null; }
-    return { nome: n, grupo: g.value, equipamento: equipamento.value, variacao: umaLinha(variacao), nivel: nivel.value, pegada: pegada.value, obs: obs.value.trim(), favorito: fav.checked ? 'sim' : '', registrado_em: new Date().toISOString() };
+    const n = umaLinha(nome); if (!n) { avisar('Dê um nome ao exercício'); nome.focus(); return null; }
+    const novo = { nome: n, grupo: g.value, equipamento: equipamento.value, variacao: juntar(botoes.filter((b) => marcadas.has(b)).concat(separar(umaLinha(outra)))), nivel: nivel.value, pegada: rotPegada.value, obs: obs.value.trim(), favorito: fav.checked ? 'sim' : '', registrado_em: new Date().toISOString(),
+      acessorio: juntar(acessorios), secundarios: juntar(secundarios), mede };
+    if (exercicioIgual(estado.exercicios, Object.assign({ id: v.id }, novo))) { avisar('Você já tem um "' + n + '" igual a este. Mude o equipamento, a variação ou a pegada.', 5000); nome.focus(); return null; }
+    return novo;
   } };
 }
 // filtros: todos, favoritos e os grupos que têm exercício. Devolve o que vale (um grupo que esvaziou volta para todos)
@@ -68,7 +148,7 @@ function abrirExercicio(e) {
     const f = el('form', 'formulario'); f.noValidate = true; const v = e || {}; const campos = camposDoExercicio(f, v);
     botoesForm(f, !!e, () => { if (!confirm('Apagar "' + e.nome + '" do cadastro? Ele continua nos treinos em que já está.')) return; remover('Exercicios', e.id); fecharFolha(); salvou('Exercício apagado'); });
     f.onsubmit = (ev) => {
-      ev.preventDefault(); const lido = campos.ler(); if (!lido) return; const novo = Object.assign({ id: v.id || novoId() }, lido);
+      ev.preventDefault(); const lido = campos.ler(); if (!lido) return; const novo = Object.assign({}, v, { id: v.id || novoId() }, lido);
       if (e) substituirVarios('Exercicios', [novo]); else registrar('Exercicios', novo);
       fecharFolha(); salvou(e ? 'Exercício salvo' : 'Exercício criado');
     };
@@ -82,7 +162,7 @@ function desenharExerciciosCad() {
   filtroExercicios = filtrosDeExercicio(chips, filtroExercicios, (v) => { filtroExercicios = v; desenhar(); });
   const l = exerciciosFiltrados(filtroExercicios).sort(porNome); const grupoDe = (e) => { const g = nomeAtual(e.grupo); return GRUPOS_MUSCULARES.includes(g) ? g : ''; };
   const linha = (e) => {
-    const li = linhaCadastro(e.nome, [e.variacao, e.pegada ? 'pegada ' + e.pegada.toLowerCase() : '', nomeAtual(e.equipamento), e.nivel, e.obs].filter(Boolean).join(' · '), () => abrirExercicio(e));
+    const li = linhaCadastro(e.nome, [e.variacao, textoPegada(e), textoEquipamento(e), e.nivel, e.obs].filter(Boolean).join(' · '), () => abrirExercicio(e));
     const b = el('button', 'tr-estrela', ehFavorito(e) ? '★' : '☆'); b.type = 'button'; b.setAttribute('aria-pressed', String(ehFavorito(e))); b.setAttribute('aria-label', 'Favorito: ' + e.nome);
     b.onclick = (ev) => { ev.stopPropagation(); substituirVarios('Exercicios', [Object.assign({}, e, { favorito: ehFavorito(e) ? '' : 'sim', registrado_em: new Date().toISOString() })]); salvou(ehFavorito(e) ? 'Tirado dos favoritos' : 'Nos favoritos'); };
     li.lastChild.replaceWith(b); return li;
@@ -114,9 +194,10 @@ function abrirModelo(m, aoSalvar) {
       emLoteDe(() => { removerExerciciosDe(m.id); estado.programasTreinos.filter((x) => x.treino_id === m.id).forEach((x) => remover('ProgramasTreinos', x.id)); pend.forEach(tirarPlano); remover('MeusTreinos', m.id); });
       descartarRascunho('rascunhoModelo'); fecharFolha(); salvou('Treino apagado');
     });
+    if (m) { const b = el('button', 'link centro-bloco', 'Duplicar este treino'); b.type = 'button'; b.onclick = () => duplicarModelo(m); f.appendChild(b); }
     f.appendChild(descartar);
     f.onsubmit = (ev) => {
-      ev.preventDefault(); const n = umaLinha(nome); const txt = min.value.trim(), q = lerFaixa(txt) || {}, minutos = q.medida === 's' ? 0 : q.repeticoes, ate = q.repeticoes_max || '';
+      ev.preventDefault(); const n = umaLinha(nome); const txt = min.value.trim(), q = lerFaixa(txt) || {}, minutos = q.medida && q.medida !== 'min' ? 0 : q.repeticoes, ate = q.repeticoes_max || '';
       if (!n) { avisar('Dê um nome ao treino'); nome.focus(); return; }
       if (nomeRepetido(estado.meusTreinos, n, v.id)) { avisar('Já existe um treino com esse nome'); nome.focus(); return; }
       if (txt && !(minutos >= 1 && (ate || minutos) <= 600)) { avisar('Duração de 1 a 600 minutos, como 60 ou 30 a 45'); min.focus(); return; }
@@ -131,12 +212,20 @@ function abrirModelo(m, aoSalvar) {
     c.appendChild(f);
   }, aoSairDoRascunho);
 }
+// uma cópia para mudar só o que for diferente, como menos séries numa semana leve. Vale o que está salvo, não o que está aberto
+const nomeLivre = (nome, lista) => { let n = nome; for (let i = 2; nomeRepetido(lista, n); i++) n = nome.slice(0, 56) + ' ' + i; return n; };
+function duplicarModelo(m) {
+  if (estado.rascunhoModelo) { avisar('Salve ou descarte as alterações antes de duplicar', 4000); return; }
+  const novo = Object.assign({}, m, { id: novoId(), nome: nomeLivre(m.nome, estado.meusTreinos), registrado_em: new Date().toISOString() });
+  emLoteDe(() => { registrar('MeusTreinos', novo); salvarExerciciosDe(novo.id, exerciciosDe(m.id)); }); salvou('Cópia criada'); abrirModelo(novo);
+}
 function desenharModelosCad() {
+  $('tr-subir-ficha').textContent = fichaAberta ? 'Continuar a ficha' : 'Subir uma ficha';
   const box = $('tr-c-modelos'); box.innerHTML = ''; const r = estado.rascunhoModelo, dele = r && r.id ? modeloPorId(r.id) : null;
   if (r && r.id && !dele) descartarRascunho('rascunhoModelo'); // o treino foi apagado em outro aparelho
   else if (r) { const av = el('div'); desenharAvisos(av, [{ texto: 'Em andamento: ' + (r.nome || 'treino sem nome'), acao: ['Continuar', () => abrirModelo(dele)] }]); box.appendChild(av); }
   grupo(box, 'Treinos salvos', estado.meusTreinos.slice().sort(porNome).map((m) => linhaCadastro(m.nome, [m.atividade, textoMinutos(m), contarExercicios(m.id)].filter(Boolean).join(' · '), () => abrirModelo(m))));
-  if (!estado.meusTreinos.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum treino ainda. Junte os exercícios que você faz no mesmo dia e dê um nome, como "Superiores completo".'));
+  if (!estado.meusTreinos.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum treino ainda. Junte os exercícios que você faz no mesmo dia e dê um nome, como "Superiores completo". Ou suba uma ficha pronta.'));
 }
 
 // ---------- Programas ----------
@@ -167,6 +256,13 @@ function abrirPrograma(p) {
     f.appendChild(segmentado([['', 'Dia 1, Dia 2…'], ['segunda', 'Segunda a domingo']], contaDe, (x) => { contaDe = x; explicar(); desenharDias(); }));
     const dica = el('p', 'muted pequeno dica-campo'); f.appendChild(dica); const explicar = () => { dica.textContent = (contaDe ? 'Cada treino fica no dia da semana que você escolher.' : 'O Dia 1 é o dia em que você começar.') + ' A data e por quantas semanas repetir, você escolhe ao aplicar.'; }; explicar();
     const box = el('div', 'tr-dias'); f.appendChild(box);
+    let repetindo = 0; // o dia que está sendo copiado
+    const iguais = (a, b) => (a || []).filter(Boolean).join() === (b || []).filter(Boolean).join();
+    // os outros dias da mesma semana: marcar copia os treinos, desmarcar deixa em descanso
+    function repetirEm(col, n, doDia) {
+      const de = n - ((n - 1) % 7), outros = Array.from({ length: 7 }, (_, i) => de + i).filter((d) => d !== n); const nomeCurto = (d) => (contaDe ? DIAS_DA_SEMANA[(d - 1) % 7].slice(0, 3) : 'Dia ' + d);
+      botoesDeMarcar(col, 'Repetir em', outros.map((d) => [d, nomeCurto(d)]), outros.filter((d) => iguais(dias[d], doDia)), (l) => { outros.forEach((d) => { if (l.includes(d)) dias[d] = doDia.slice(); else if (iguais(dias[d], doDia)) dias[d] = []; }); desenharDias(); });
+    }
     function desenharDias() {
       box.innerHTML = '';
       for (let n = 1; n <= semanas * 7; n++) {
@@ -181,7 +277,12 @@ function abrirPrograma(p) {
         };
         for (let k = 0; k < Math.max(1, doDia.length); k++) escolha(k);
         if (doDia.length === 1) { const b = el('button', 'link pequeno', '+ outro no mesmo dia'); b.type = 'button'; b.onclick = () => { b.remove(); escolha(1); }; col.appendChild(b); }
+        if (doDia.length) { const b = el('button', 'link pequeno', repetindo === n ? 'Pronto' : 'Repetir em outros dias'); b.type = 'button'; b.onclick = () => { repetindo = repetindo === n ? 0 : n; desenharDias(); }; col.appendChild(b); if (repetindo === n) repetirEm(col, n, doDia); }
         box.appendChild(l);
+      }
+      if (semanas < MAX_SEMANAS) {
+        const b = el('button', 'cinza largo espaco-cima', semanas > 1 ? 'Duplicar a semana ' + semanas : 'Duplicar a semana'); b.type = 'button'; box.appendChild(b);
+        b.onclick = () => { const de = semanas * 7 - 6; for (let i = 0; i < 7; i++) dias[de + 7 + i] = (dias[de + i] || []).slice(); semanas++; qtd.value = String(semanas); desenharDias(); };
       }
     }
     desenharDias();
@@ -217,13 +318,12 @@ function pararPrograma(p) {
   emLoteDe(() => tirarPendentes(p.id)); fecharFolha(); salvou('Programa parado');
 }
 
-/* Aplicar: a teimosinha. As semanas do programa se repetem pelo tempo escolhido, e cada uma tem um ritmo (RITMOS, em ginga-treino.js).
- * Tocar num dia troca o treino ou o ritmo só nele. Dia que já passou não vira meta: dá para entrar num programa já começado. */
+/* Aplicar: as semanas do programa se repetem pelo tempo escolhido. Tocar num dia troca o treino só nele. Dia que já passou não vira meta: dá para entrar num programa já começado. */
 function aplicarPrograma(p) {
   const dur = duracaoDe(p), treinos = treinosDoPrograma(p.id);
   if (!treinos.length) { avisar('Coloque um treino neste programa antes de aplicar'); abrirPrograma(p); return; }
-  const ritmos = String(p.ritmos || '').split(',').map((r) => (RITMOS[r] ? r : '')); const ajustes = {}; // ajustes: dia -> [{ treino_id, ritmo }]
-  let conflito = 'trocar', semanas = p.ritmos ? Math.min(MAX_SEMANAS, ritmos.length) : dur.semanas, aberta = -1;
+  const ajustes = {}; // dia -> [id do treino]
+  let conflito = 'trocar', semanas = Math.max(dur.semanas, p.ritmos ? Math.min(MAX_SEMANAS, String(p.ritmos).split(',').length) : 1), aberta = -1;
   abrirFolha('Aplicar ' + p.nome, (c) => {
     const f = el('form', 'formulario'); f.noValidate = true; const duas = el('div', 'duas'); f.appendChild(duas);
     const inicio = campo(duas, 'Começa em', 'input', { type: 'date' }, hoje());
@@ -232,38 +332,34 @@ function aplicarPrograma(p) {
     const boxConf = el('div', 'campo-extra'); f.appendChild(boxConf); const txtConf = el('p', 'muted pequeno sem-margem'); boxConf.appendChild(txtConf);
     boxConf.appendChild(segmentado([['trocar', 'Trocar por este'], ['somar', 'Ficar com os dois']], conflito, (x) => { conflito = x; }));
     const previa = el('p', 'previa-meta'); f.appendChild(previa);
-    f.appendChild(el('span', 'rot-campo', 'Ritmo de cada semana')); f.appendChild(el('p', 'muted pequeno dica-campo', 'Leve: uma série a menos, com mínimo de 2. Metade: metade das séries. Mais uma: uma série a mais.'));
     const lista = el('div'); f.appendChild(lista);
 
     const primeiro = () => (p.conta_de === 'segunda' ? segundaDe(inicio.value) : inicio.value); const ultimo = () => somaDias(primeiro(), semanas * 7 - 1);
     const valido = () => ehDia(inicio.value) && ehDia(fim.value) && fim.value >= hoje() && inicio.value <= fim.value && fim.value <= ultimo();
-    // os treinos de um dia, com o ritmo; n = dias desde o primeiro
-    const doDia = (n) => { const dia = somaDias(primeiro(), n); return ajustes[dia] || treinos.filter((x) => x.dia_n === (n % dur.dias) + 1).map((x) => ({ treino_id: x.treino_id, ritmo: ritmos[Math.floor(n / 7)] || '' })); };
-    const todos = () => { const l = []; for (let n = 0; n < semanas * 7; n++) { const dia = somaDias(primeiro(), n); if (dia >= inicio.value && dia <= fim.value) doDia(n).forEach((x, i) => l.push({ dia, ordem: i + 1, treino_id: x.treino_id, ritmo: x.ritmo })); } return l; };
+    // os treinos de um dia; n = dias desde o primeiro
+    const doDia = (n) => { const dia = somaDias(primeiro(), n); return ajustes[dia] || treinos.filter((x) => x.dia_n === (n % dur.dias) + 1).map((x) => x.treino_id); };
+    const todos = () => { const l = []; for (let n = 0; n < semanas * 7; n++) { const dia = somaDias(primeiro(), n); if (dia >= inicio.value && dia <= fim.value) doDia(n).forEach((id, i) => l.push({ dia, ordem: i + 1, treino_id: id })); } return l; };
     const jaFeito = (x) => estado.planejados.some((y) => y.dia === x.dia && y.modelo_id === x.treino_id && treinoDoPlano(y));
     const criar = () => todos().filter((x) => x.dia >= hoje() && !jaFeito(x)); const emConflito = () => planosPendentes(inicio.value > hoje() ? inicio.value : hoje(), fim.value);
 
     function mudarDia(box, n, dia) {
-      box.innerHTML = ''; const atual = doDia(n).map((x) => Object.assign({}, x)); const e = el('div', 'formulario campo-extra'); box.appendChild(e); e.appendChild(el('b', '', nomeDia(dia)));
+      box.innerHTML = ''; const atual = doDia(n); const e = el('div', 'formulario campo-extra'); box.appendChild(e); e.appendChild(el('b', '', nomeDia(dia)));
       const op = [['', 'Descanso']].concat(estado.meusTreinos.slice().sort(porNome).map((m) => [m.id, m.nome]));
-      const ts = [0, 1].filter((k) => !k || atual.length > 1).map((k) => campo(e, k ? 'E também' : 'Treino', 'select', { opcoes: op }, atual[k] ? atual[k].treino_id : ''));
-      const r = campo(e, 'Ritmo', 'select', { opcoes: Object.keys(RITMOS).map((x) => [x, RITMOS[x].nome]) }, atual.length ? atual[0].ritmo : ritmos[Math.floor(n / 7)] || '');
+      const ts = [0, 1].filter((k) => !k || atual.length > 1).map((k) => campo(e, k ? 'E também' : 'Treino', 'select', { opcoes: op }, atual[k] || ''));
       const ok = el('button', 'cinza largo', 'Pronto'); ok.type = 'button'; e.appendChild(ok);
-      ok.onclick = () => { ajustes[dia] = ts.map((t) => t.value).filter(Boolean).map((id) => ({ treino_id: id, ritmo: r.value })); desenharSemanas(); };
+      ok.onclick = () => { ajustes[dia] = ts.map((t) => t.value).filter(Boolean); desenharSemanas(); };
     }
     function desenharSemanas() {
       lista.innerHTML = ''; atualizar(); if (!ehDia(inicio.value)) return;
       for (let s = 0; s < semanas; s++) {
         const de = somaDias(primeiro(), s * 7); const box = el('div', 'tr-sem'); const topo = el('div', 'tr-sem-topo'); box.appendChild(topo);
         const t = el('div', '', 'Semana ' + (s + 1)); t.appendChild(el('small', '', diaCurto(de) + ' a ' + diaCurto(somaDias(de, 6)))); topo.appendChild(t);
-        const r = el('select'); r.setAttribute('aria-label', 'Ritmo da semana ' + (s + 1)); Object.keys(RITMOS).forEach((k) => { const o = el('option', '', RITMOS[k].nome); o.value = k; r.appendChild(o); }); r.value = ritmos[s] || ''; topo.appendChild(r);
-        r.onchange = () => { ritmos[s] = r.value; desenharSemanas(); };
         const det = el('details'); det.open = aberta === s; det.appendChild(el('summary', '', 'Ver e ajustar os dias')); det.ontoggle = () => { if (det.open) aberta = s; else if (aberta === s) aberta = -1; }; box.appendChild(det);
         for (let n = s * 7; n < s * 7 + 7; n++) {
           const dia = somaDias(primeiro(), n), fora = dia < inicio.value || dia > fim.value, x = doDia(n); const linha = el('div'); det.appendChild(linha);
           const b = el('button', 'tr-sem-dia' + (fora || dia < hoje() ? ' passou' : '')); b.type = 'button'; b.disabled = fora; linha.appendChild(b);
           b.appendChild(el('span', '', NOMES_DIA[dataDe(dia).getDay()].slice(0, 3) + ', ' + diaCurto(dia)));
-          b.appendChild(el('span', '', fora ? '—' : x.length ? x.map((y) => (modeloPorId(y.treino_id) || {}).nome + (y.ritmo && contarExercicios(y.treino_id) ? ' · ' + ritmoDe(y.ritmo).nome.toLowerCase() : '')).join(' + ') : 'Descanso'));
+          b.appendChild(el('span', '', fora ? '—' : x.length ? x.map((id) => (modeloPorId(id) || {}).nome).join(' + ') : 'Descanso'));
           b.onclick = () => mudarDia(linha, n, dia);
         }
         lista.appendChild(box);
@@ -282,11 +378,10 @@ function aplicarPrograma(p) {
       ev.preventDefault(); if (enviado) return;
       if (!valido()) { avisar('O último dia fica entre hoje e o fim das semanas', 4000); fim.focus(); return; }
       const l = criar(); if (!l.length) { avisar('Nenhum treino de hoje em diante nesse período'); return; }
-      enviado = true; const aplicacao = novoId(), agora = new Date().toISOString(); const usados = Array.from({ length: semanas }, (_, i) => ritmos[i] || 'normal').join(',');
+      enviado = true; const aplicacao = novoId(), agora = new Date().toISOString();
       emLoteDe(() => {
         if (conflito === 'trocar') emConflito().forEach(tirarPlano);
-        l.forEach((x) => registrar('TreinosPlanejados', { id: aplicacao + '@' + x.dia + '@' + x.ordem, dia: x.dia, modelo_id: x.treino_id, nome: modeloPorId(x.treino_id).nome, programa_id: p.id, programa: p.nome, registrado_em: agora, ritmo: x.ritmo }));
-        const atual = estado.programas.find((x) => x.id === p.id); if (atual && atual.ritmos !== usados) substituirVarios('Programas', [Object.assign({}, atual, { ritmos: usados, registrado_em: agora })]);
+        l.forEach((x) => registrar('TreinosPlanejados', { id: aplicacao + '@' + x.dia + '@' + x.ordem, dia: x.dia, modelo_id: x.treino_id, nome: modeloPorId(x.treino_id).nome, programa_id: p.id, programa: p.nome, registrado_em: agora, ritmo: '' }));
       });
       fecharFolha(); salvou('Programa aplicado');
     };
@@ -295,18 +390,17 @@ function aplicarPrograma(p) {
 }
 function desenharProgramasCad() {
   const box = $('tr-c-programas'); box.innerHTML = '';
-  $('tr-subir-ficha').textContent = fichaAberta ? 'Continuar a ficha ' + fichaAberta.nome : 'Subir uma ficha';
   grupo(box, 'Programas', estado.programas.slice().sort(porNome).map((p) => {
     const atual = programaEmAndamento(p.id); const n = treinosDoPrograma(p.id).length;
     const li = linhaCadastro(p.nome, duracaoDe(p).nome + ' · ' + plural(n, 'treino', 'treinos') + (atual ? ' · em andamento até ' + diaCurto(atual.ate) : ''), () => abrirPrograma(p));
     const b = el('button', 'editar', 'Aplicar'); b.type = 'button'; b.setAttribute('aria-label', 'Aplicar ' + p.nome); b.onclick = (ev) => { ev.stopPropagation(); aplicarPrograma(p); }; li.lastChild.replaceWith(b); return li;
   }));
-  if (!estado.programas.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum programa ainda. Coloque os seus treinos nos dias da semana, ou suba uma ficha pronta, e escolha quando começar: eles vão para as metas do dia.'));
+  if (!estado.programas.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum programa ainda. Coloque os seus treinos nos dias da semana e escolha quando começar: eles vão para as metas do dia.'));
 }
 
 // ---------- Exemplo, só se a pessoa pedir. Os ids são fixos: pedir em dois aparelhos não cria dois ----------
 function criarExemplo() {
-  const agora = new Date().toISOString(); const ex = [['supino', 'Supino inclinado', 'Peitoral', 'Halteres', 12], ['remada', 'Remada curvada', 'Dorsal', 'Barra Reta', 20], ['agachamento', 'Agachamento livre', 'Quadríceps', 'Barra Reta', 30]];
+  const agora = new Date().toISOString(); const ex = [['supino', 'Supino inclinado', 'Peitoral', 'Halteres', 12], ['remada', 'Remada curvada', 'Dorsal', 'Barra', 20], ['agachamento', 'Agachamento livre', 'Quadríceps', 'Barra', 30]];
   emLoteDe(() => {
     ex.forEach(([id, nome, g, equipamento]) => registrar('Exercicios', { id: 'exemplo-' + id, nome, grupo: g, equipamento, variacao: '', nivel: '', pegada: '', obs: '', favorito: '', registrado_em: agora }));
     registrar('MeusTreinos', { id: 'exemplo-treino', nome: 'Corpo inteiro (exemplo)', atividade: 'Musculação', minutos: 45, obs: '', registrado_em: agora });

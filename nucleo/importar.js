@@ -112,14 +112,7 @@ function deGinga(d) {
   // o G/inga já vem com centenas de exercícios e vários suplementos prontos (id "base-"): desses, só os que a pessoa usou ou marcou
   const usados = {}; lista('Treino Exercicios').forEach((x) => { usados[x.exercicio_id] = 1; });
   const meu = (x, uso) => !/^base-/.test(x.id) || uso[x.id] || x.favorito === 'sim';
-  const nomes = {};
-  s.Exercicios = lista('Cad Exercicios').filter((x) => meu(x, usados)).map((x) => {
-    // lá o nome pode se repetir, com outra variação, equipamento ou pegada; aqui, não
-    let nome = x.nome; const repetido = () => nomes[semAcento(nome)];
-    if (repetido() && x.variacao && !semAcento(nome).includes(semAcento(x.variacao))) nome += ', ' + x.variacao;
-    [x.equipamento, x.pegada && 'pegada ' + x.pegada].forEach((d) => { if (d && repetido()) nome += ' (' + String(d).toLowerCase() + ')'; });
-    nomes[semAcento(nome)] = 1; return Object.assign({}, x, { nome });
-  });
+  s.Exercicios = lista('Cad Exercicios').filter((x) => meu(x, usados)).map((x) => Object.assign({}, x, arrumarEquipamento(x.equipamento)));
 
   // suplementos: lá a dose é em unidades de tantos mg; aqui, direto em gramas, cápsulas, comprimidos ou doses
   const tomados = {}; lista('Suplementos Dia').concat(lista('Estoque Suplementos')).forEach((x) => { tomados[x.suplemento_id] = 1; });
@@ -178,7 +171,10 @@ function unirCadastros(listas) {
     });
     return troca;
   };
-  const ex = de('Exercicios'), ali = de('Alimentos'); const sup = de('Suplementos', (x, y) => x.unidade === y.unidade);
+  const todosEx = listas.Exercicios.slice();
+  // exercício: igual em tudo ou, se o nome só aparece uma vez de cada lado, sem nada diferente
+  const umSo = (l, nome) => l.filter((y) => semAcento(y.nome).trim() === semAcento(nome).trim()).length === 1;
+  const ex = de('Exercicios', (x, y) => chaveDoExercicio(x) === chaveDoExercicio(y) || (umSo(todosEx, x.nome) && umSo(estado.exercicios, y.nome) && combina(x, y))); const ali = de('Alimentos'); const sup = de('Suplementos', (x, y) => x.unidade === y.unidade);
   listas.TreinosExercicios.forEach((x) => { x.exercicio_id = ex[x.exercicio_id] || x.exercicio_id; });
   listas.Refeicoes.forEach((x) => { x.alimento_id = ali[x.alimento_id] || x.alimento_id; });
   listas.SuplementosDia.forEach((x) => { const id = sup[x.suplemento_id]; if (id) { x.suplemento_id = id; x.id = id + '@' + x.dia; } });

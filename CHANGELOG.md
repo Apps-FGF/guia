@@ -15,6 +15,18 @@ Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão ap
 - Treino que ficou para trás aparece no Início e no Treino até você resolver. Ao registrar outro treino num dia de programa, o app pergunta o que fazer com o previsto.
 - Colunas novas no fim de `Metas` e de `TreinosPlanejados`. O que já existe continua igual.
 
+## 1.26.0 · 02/01/2027
+
+**Cadastro de exercícios mais fácil, e a ficha agora cadastra os treinos**, no Treino.
+
+- **Sugestão pelo nome:** escreva o exercício e o app sugere o grupo e o equipamento. Você confere.
+- **Equipamento** com 16 opções, e o acessório (banco, corda, tipo de barra) à parte. **Variação** em botões, conforme o grupo e o equipamento. O resto fica em "Mais detalhes".
+- O **mesmo nome** vale para mais de um exercício, se o equipamento, a variação ou a pegada forem diferentes.
+- Novos: músculos secundários, pegada mista, grupo Pescoço e séries por **distância**, como `20 m`.
+- **Ficha de treinos:** foi para Treinos salvos, com um modelo só e menos colunas. Cadastra exercícios e treinos, e ao salvar o app oferece montar o programa.
+- **Programa:** repetir um dia em outros, duplicar a semana e duplicar um treino salvo. Saiu a teimosinha (o ritmo de cada semana); os dias já aplicados com ela não mudam.
+- O que já estava cadastrado continua igual, com os nomes antigos lidos como os novos. Três colunas novas em `Exercicios`. As fichas da 1.24.0 ainda abrem.
+
 ## 1.25.0 · 02/01/2027
 
 **Nutrição**, no G)omo.
