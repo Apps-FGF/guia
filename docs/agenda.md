@@ -4,8 +4,10 @@
 
 Junta o que tem data, sem gravar nada: cada linha abre o registro na tela de origem.
 
-- **Semana:** o anel de cada dia é o que foi feito das tarefas, metas e lembretes. O ponto embaixo diz que há compromisso.
-- **Mês:** ponto cheio = compromisso; ponto vazado = lembrete ou tarefa. Tarefas de todo dia e metas não ganham ponto, para não encher o mês.
+- **Semana e mês** (desde a 1.31.0): cada dia tem um anel, dividido em partes iguais entre os módulos que têm algo nele, na cor de cada um. Cor forte = feito; apagada = previsto. Reunião que já passou conta como feita.
+- Tarefas de todo dia e metas não entram no anel, para não colorir todos os dias. Ficam na lista.
+- **Legenda:** só os módulos que aparecem na semana ou no mês. O nome vem de `legenda`, em `MODULOS`; sem ele, de `agenda.nome`.
+- **Barra na lista:** a cor do módulo. A linha diz de qual é em `data-modulo`; sem isso, é do G•uia.
 - **Lista:** com hora, em ordem; depois, o que não tem hora. Em hoje entram também os atrasados e os lembretes sem data.
 
 Um módulo põe compromissos na Agenda com o campo `agenda`, em `MODULOS`:

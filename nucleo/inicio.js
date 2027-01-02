@@ -13,6 +13,7 @@
  *                                         Não vai para a tela Tarefas, que é só do que a pessoa cria nela
  *   metaDoDia      -> { titulo(), descricao(), periodo: semana | mes, tela, abre }   cartão pronto em Metas: fazer tudo o que veio em tarefas(dia) (opcional)
  *   agenda         -> { nome, itens(dia) }   compromissos com data, para a Agenda do G•uia (opcional; veja modulos/guia-agenda.js)
+ *   legenda        -> nome do que o módulo põe na Agenda, na legenda do calendário (opcional; sem ele, vale agenda.nome ou o nome do módulo)
  *   perfilMudou()  -> roda quando os dados do Perfil mudam (opcional)
  *   dadosProntos() -> roda quando os dados estão em dia: depois de sincronizar ou, sem conta, ao abrir (opcional)
  *   telas          -> [{ id, nome, icone, criar: [texto, função] }]   menu do módulo (até 4); criar = o + do topo (opcional)

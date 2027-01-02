@@ -7,7 +7,7 @@
  *       itens: (dia) => [{ titulo, hora, hora_fim, detalhe, feito, marcar, abrir, passou }] }
  *     hora e hora_fim: 'HH:MM' ou ''. Com marcar, a linha ganha o círculo; sem ele, é só um compromisso. passou apaga a linha.
  *     O que já vai em tarefas(dia) não se repete aqui.
- * No lugar do anel grande, cada dia da semana tem o seu anel. Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html.
+ * No lugar do anel grande, cada dia do calendário tem o seu, com as cores dos módulos. Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html.
  */
 'use strict';
 
@@ -34,16 +34,34 @@ function itensDaAgenda(dia) {
   lembretesDoDia(dia).forEach((x) => l.push({ de: 'lembretes', hora: x.hora, linha: () => linhaLembrete(x, 'Lembrete') }));
   modulosDaAgenda().forEach((m) => m.agenda.itens(dia).forEach((x) => l.push({ de: m.id, hora: x.hora, linha: () => {
     const o = Object.assign({}, x, { detalhe: [x.detalhe, x.hora_fim ? 'até ' + x.hora_fim : ''].filter(Boolean).join(' · ') });
-    return x.marcar ? itemLinha(o) : linhaCompromisso(o);
+    const li = x.marcar ? itemLinha(o) : linhaCompromisso(o); li.dataset.modulo = m.id; return li;
   } })));
   return l.sort(porHora);
 }
-// quanto do que se marca já foi feito no dia: tarefas, metas e lembretes
-function feitoNoDia(dia) {
-  const l = tarefasDoDia(dia).concat(tarefasDosModulos(dia)).map((x) => x.feito).concat(metasQueContam(dia).map((x) => x.e.pronta), lembretesDoDia(dia).map((x) => !!x.feito_em));
-  return { feitos: l.filter(Boolean).length, total: l.length };
+// o que cada módulo tem no dia, para o anel do calendário: [{ m, feitos, total }], na ordem de MODULOS.
+// A tarefa de todo dia e as metas encheriam o mês de cor: ficam só na lista. Compromisso que já passou conta como feito
+function modulosNoDia(dia) {
+  return MODULOS.map((m) => {
+    const l = (m.tarefas ? m.tarefas(dia) : []).concat(m.agenda ? m.agenda.itens(dia) : []).map((x) => !!(x.feito || x.passou))
+      .concat(m.id === 'guia' ? tarefasDoDia(dia).filter((x) => x.t.frequencia !== 'diaria').map((x) => x.feito).concat(lembretesDoDia(dia).map((x) => !!x.feito_em)) : []);
+    return { m, feitos: l.filter(Boolean).length, total: l.length };
+  }).filter((x) => x.total);
 }
-const compromissosDoDia = (dia) => modulosDaAgenda().reduce((n, m) => n + m.agenda.itens(dia).length, 0);
+const nomeNaLegenda = (m) => m.legenda || (m.agenda ? m.agenda.nome : m.nome);
+// o anel de um dia: um pedaço igual para cada módulo, na cor dele. Cor forte = feito; apagada = previsto
+function anelDosModulos(dia, partes) {
+  const tam = 100 / (partes.length || 1), vao = partes.length > 1 ? 5 : 0; let arcos = '';
+  partes.forEach((p, i) => {
+    const arco = (n, cls) => '<circle class="cor-' + p.m.id + cls + '" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="' + n.toFixed(2) + ' 200" stroke-dashoffset="' + (-(i * tam + vao / 2)).toFixed(2) + '"/>';
+    arcos += arco(tam - vao, ' previsto') + (p.feitos ? arco((tam - vao) * p.feitos / p.total, '') : '');
+  });
+  const box = el('div', 'anel mini'); box.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + arcos + '</svg>';
+  const n = el('div', 'anel-n'); n.appendChild(el('b', '', String(Number(dia.slice(8))))); box.appendChild(n); return box;
+}
+// a barra na cor do módulo, em cada linha da lista. A linha diz de qual módulo é em data-modulo; sem isso, é do G•uia
+function comCor(li) {
+  li.classList.add('cor-' + (li.dataset.modulo || 'guia')); li.insertBefore(el('span', 'faixa'), li.firstChild); return li;
+}
 
 // o que já passou e ficou sem fazer
 function atrasadosDaAgenda() {
@@ -97,22 +115,25 @@ function desenharCalendario() {
   const de = segundaDe(mes ? d.slice(0, 8) + '01' : d); const ate = mes ? somaDias(segundaDe(fimDoMes(d)), 6) : somaDias(de, 6);
   const grade = el('div', mes ? 'agd-mes' : 'semana agd-semana');
   if (mes) ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].forEach((n) => grade.appendChild(el('small', '', n)));
+  const naTela = [];
   diasEntre(de, ate).forEach((dia) => {
-    const comp = compromissosDoDia(dia); let col;
+    const partes = modulosNoDia(dia); let col;
+    partes.forEach((p) => { if (!naTela.includes(p.m)) naTela.push(p.m); });
+    const descricao = partes.map((p) => nomeNaLegenda(p.m) + ' ' + p.feitos + ' de ' + p.total).join(', ') || 'nada marcado';
     if (mes) {
-      // a tarefa de todo dia encheria o mês de pontos: aqui contam os lembretes e as tarefas que não são diárias
-      const outros = lembretesDoDia(dia).length + tarefasDosModulos(dia).length + tarefasDoDia(dia).filter((x) => x.t.frequencia !== 'diaria').length;
-      col = el('button', 'agd-dia' + (dia === h ? ' hoje' : '') + (dia.slice(0, 7) !== d.slice(0, 7) ? ' fora-do-mes' : ''), String(Number(dia.slice(8))));
-      const p = el('span', 'agd-pontos'); if (comp) p.appendChild(el('i', 'cheio')); if (outros) p.appendChild(el('i')); col.appendChild(p);
-      col.setAttribute('aria-label', nomeDia(dia) + ' ' + diaCurto(dia) + (comp ? ', com compromisso' : '') + (outros ? ', com tarefa, meta ou lembrete' : ''));
+      col = el('button', 'agd-dia' + (dia === h ? ' hoje' : '') + (dia.slice(0, 7) !== d.slice(0, 7) ? ' fora-do-mes' : ''));
+      col.appendChild(anelDosModulos(dia, partes)); col.setAttribute('aria-label', (nomeDia(dia).includes('/') ? nomeDia(dia) : nomeDia(dia) + ', ' + diaCurto(dia)) + ': ' + descricao);
     } else {
-      const f = feitoNoDia(dia);
-      col = colunaDia('button', dia, f.feitos, f.total, (f.total ? f.feitos + ' de ' + f.total + ' feitos' : 'nada para fazer') + (comp ? ', com compromisso' : ''));
-      const p = el('span', 'agd-pontos'); if (comp) p.appendChild(el('i', 'cheio')); col.appendChild(p);
+      col = colunaDia('button', dia, 0, 0, descricao); col.classList.remove('livre'); col.querySelector('.anel').replaceWith(anelDosModulos(dia, partes));
     }
     col.type = 'button'; col.setAttribute('aria-pressed', String(dia === d)); col.onclick = () => escolherDia(dia); grade.appendChild(col);
   });
   box.appendChild(grade);
+  if (naTela.length) {
+    const leg = el('div', 'agd-legenda');
+    MODULOS.filter((m) => naTela.includes(m)).forEach((m) => { const s = el('span'); s.appendChild(el('i', 'cor-' + m.id)); s.appendChild(document.createTextNode(nomeNaLegenda(m))); leg.appendChild(s); });
+    box.appendChild(leg);
+  }
   const pe = el('div', 'agd-pe'); const lado = el('button', 'link', mes ? 'Ver a semana' : 'Ver o mês'); lado.type = 'button';
   lado.onclick = () => { vistaAgenda = mes ? 'semana' : 'mes'; desenharAgenda(); };
   if (d !== h) { const v = el('button', 'link', 'Voltar para hoje'); v.type = 'button'; v.onclick = () => escolherDia(h); pe.appendChild(v); }
@@ -127,13 +148,13 @@ function desenharAgenda() {
     b.onclick = () => { filtroAgenda = v; desenharAgenda(); }; filtros.appendChild(b);
   });
   const box = $('agd-dia-lista'); box.innerHTML = '';
-  if (d === h) grupoPerdidas(box, atrasadosDaAgenda(), ['atrasado', 'atrasados']);
+  if (d === h) grupoPerdidas(box, atrasadosDaAgenda().map(comCor), ['atrasado', 'atrasados']);
   const itens = itensDaAgenda(d).filter((x) => filtroAgenda === 'tudo' || x.de === filtroAgenda);
   const comHora = itens.filter((x) => ehHora(x.hora)), semHora = itens.filter((x) => !ehHora(x.hora));
   const titulo = nomeDia(d) + (d === h || Math.abs(Math.round((dataDe(d) - dataDe(h)) / 86400000)) === 1 ? ', ' + diaCurto(d) : '');
   if (!itens.length) { box.appendChild(el('div', 'rotulo', titulo)); box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nada neste dia. Toque no + para adicionar.')); }
-  else { grupo(box, titulo, comHora.map((x) => x.linha())); grupo(box, comHora.length ? 'Sem hora' : titulo + ' · sem hora', semHora.map((x) => x.linha())); }
+  else { grupo(box, titulo, comHora.map((x) => comCor(x.linha()))); grupo(box, comHora.length ? 'Sem hora' : titulo + ' · sem hora', semHora.map((x) => comCor(x.linha()))); }
   if (d === h && (filtroAgenda === 'tudo' || filtroAgenda === 'lembretes')) {
-    grupo(box, 'Lembretes sem data', estado.lembretes.filter((x) => !x.feito_em && !ehDia(x.dia)).sort(ordenarTitulo).map((x) => linhaLembrete(x)));
+    grupo(box, 'Lembretes sem data', estado.lembretes.filter((x) => !x.feito_em && !ehDia(x.dia)).sort(ordenarTitulo).map((x) => comCor(linhaLembrete(x))));
   }
 }
