@@ -92,6 +92,7 @@ const SECOES = {
   suplementacao: ['Suplementação', '', 'gomo'],
   nutricao: ['Nutrição', '', 'gomo'],
   alimentos: ['Alimentos', 'nutricao', 'gomo'],
+  marmitas: ['Marmitas', '', 'gomo'],
   repositorio: ['Repositório', '', 'grifo'],
   grifos: ['Todos os grifos', 'repositorio', 'grifo'],
   colecoes: ['Coleções', 'repositorio', 'grifo'],
