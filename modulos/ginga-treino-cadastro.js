@@ -1,7 +1,8 @@
 /* Cadastros do Treino, no módulo G/inga: exercícios, treinos salvos e programas. O treino do dia está em ginga-treino.js.
  *
- * O programa é um modelo: diz qual treino cai em cada dia, por uma ou mais semanas. O Dia 1 é o do começo ou, se a pessoa quiser, segunda-feira.
- * Aplicar repete essas semanas pelo tempo escolhido e cria os treinos planejados, um por dia. Mudar o programa depois não mexe no que já foi aplicado: vale na próxima vez. Parar tira só o que ainda não foi feito, de hoje em diante.
+ * O programa diz qual treino cai em cada dia, por uma ou mais semanas, desde quando e por quanto tempo. O Dia 1 é o do começo ou, se a pessoa quiser, segunda-feira.
+ * Salvar já ativa: cria os treinos planejados, um por dia, de hoje em diante. Mudar os dias de um programa ativo refaz só o que ainda não foi feito.
+ * Parar tira só o que ainda não foi feito, de hoje em diante.
  *
  * Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html.
  */
@@ -224,6 +225,7 @@ function desenharModelosCad() {
   const box = $('tr-c-modelos'); box.innerHTML = ''; const r = estado.rascunhoModelo, dele = r && r.id ? modeloPorId(r.id) : null;
   if (r && r.id && !dele) descartarRascunho('rascunhoModelo'); // o treino foi apagado em outro aparelho
   else if (r) { const av = el('div'); desenharAvisos(av, [{ texto: 'Em andamento: ' + (r.nome || 'treino sem nome'), acao: ['Continuar', () => abrirModelo(dele)] }]); box.appendChild(av); }
+  oferecerDias(box);
   grupo(box, 'Treinos salvos', estado.meusTreinos.slice().sort(porNome).map((m) => linhaCadastro(m.nome, [m.atividade, textoMinutos(m), contarExercicios(m.id)].filter(Boolean).join(' · '), () => abrirModelo(m))));
   if (!estado.meusTreinos.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum treino ainda. Junte os exercícios que você faz no mesmo dia e dê um nome, como "Superiores completo". Ou suba uma ficha pronta.'));
 }
@@ -237,7 +239,42 @@ function programaEmAndamento(id) {
   const l = planosPendentes(hoje()).filter((p) => p.programa_id && (!id || p.programa_id === id)).sort((a, b) => (a.dia < b.dia ? -1 : 1)); if (!l.length) return null;
   const do1 = l.filter((p) => p.programa_id === l[0].programa_id); return { programa_id: l[0].programa_id, programa: l[0].programa, ate: do1[do1.length - 1].dia };
 }
-function abrirPrograma(p) {
+/* Os treinos nos dias. n = dias desde o Dia 1; as semanas do programa se repetem até o fim. Com uma semana só, conta do começo, mesmo no meio da semana.
+ * q = { dias: { dia_n: [id do treino] }, modelo: semanas diferentes, conta_de, inicio, semanas } */
+function diasDoPrograma(q) {
+  const primeiro = q.conta_de === 'segunda' ? segundaDe(q.inicio) : q.inicio, fim = somaDias(q.modelo === 1 ? q.inicio : primeiro, q.semanas * 7 - 1); const l = [];
+  for (let n = 0, dia = primeiro; dia <= fim; n++, dia = somaDias(dia, 1)) if (dia >= q.inicio) (q.dias[(n % (q.modelo * 7)) + 1] || []).filter(modeloPorId).forEach((id, i) => l.push({ dia, ordem: i + 1, treino_id: id }));
+  return { fim, treinos: l };
+}
+// o que vai para o calendário: de hoje em diante, sem o que já foi feito ou pulado
+const aCriar = (q) => diasDoPrograma(q).treinos.filter((x) => x.dia >= hoje() && !estado.planejados.some((y) => y.dia === x.dia && y.modelo_id === x.treino_id && (y.pulado || treinoDoPlano(y))));
+// os treinos de outro programa no mesmo período
+const deOutroPrograma = (id, q) => planosPendentes(q.inicio > hoje() ? q.inicio : hoje(), diasDoPrograma(q).fim).filter((x) => x.programa_id !== id);
+// dentro de emLoteDe. Troca os que ainda não foram feitos deste programa e, com trocar, os dos outros
+function porNosDias(p, q, trocar) {
+  const aplicacao = novoId(), agora = new Date().toISOString(); if (trocar) deOutroPrograma(p.id, q).forEach(tirarPlano); tirarPendentes(p.id);
+  aCriar(q).forEach((x) => registrar('TreinosPlanejados', { id: aplicacao + '@' + x.dia + '@' + x.ordem, dia: x.dia, modelo_id: x.treino_id, nome: modeloPorId(x.treino_id).nome, programa_id: p.id, programa: p.nome, registrado_em: agora, ritmo: '' }));
+}
+const SEMANAS_DE_COMECO = 4;
+const diasGuardados = (p) => { const d = {}; treinosDoPrograma(p.id).forEach((x) => { (d[x.dia_n] || (d[x.dia_n] = [])).push(x.treino_id); }); return d; };
+const semanasPedidas = (p, modelo) => Math.max(modelo, Math.min(MAX_SEMANAS, Number(p.semanas) || SEMANAS_DE_COMECO));
+// um toque: começa hoje, com os dias que já estão no programa
+function ativarPrograma(p) {
+  const modelo = duracaoDe(p).semanas, q = { dias: diasGuardados(p), modelo, conta_de: p.conta_de || '', inicio: hoje(), semanas: semanasPedidas(p, modelo) };
+  if (!aCriar(q).length) { avisar('Coloque um treino neste programa antes de ativar'); abrirPrograma(p); return; }
+  const outros = deOutroPrograma(p.id, q); if (outros.length && !confirm('Ativar "' + p.nome + '"? ' + plural(outros.length, 'treino já planejado sai', 'treinos já planejados saem') + ' dos dias, para dar lugar a este programa.')) return;
+  emLoteDe(() => { porNosDias(p, q, true); substituirVarios('Programas', [Object.assign({}, p, { inicio: q.inicio, semanas: q.semanas, registrado_em: new Date().toISOString() })]); }); salvou('Programa ativo até ' + diaCurto(diasDoPrograma(q).fim));
+}
+// depois da ficha, ou com treinos que ainda não estão em programa nenhum: um por dia, na ordem. Com dias na ficha, valem os dela
+const DIAS_SUGERIDOS = { 1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5] };
+function programaSugerido(treinos) {
+  const dias = {}, por = (n, id) => (dias[n] || (dias[n] = [])).push(id);
+  if (treinos.some((t) => (t.dias || []).length)) treinos.forEach((t) => (t.dias || []).forEach((n) => por(n, t.id)));
+  else treinos.slice(0, MAX_SEMANAS * 7).forEach((t, i) => por(treinos.length < 5 ? DIAS_SUGERIDOS[treinos.length][i] : i + 1, t.id));
+  return { nome: nomeLivre('Meu programa', estado.programas), dias, modelo: Math.ceil(Math.max(...Object.keys(dias).map(Number)) / 7), conta_de: 'segunda', daFicha: treinos.some((t) => (t.dias || []).length) };
+}
+// p = programa salvo; sugestao = um novo, já preenchido (programaSugerido)
+function abrirPrograma(p, sugestao) {
   if (!estado.meusTreinos.length) {
     abrirFolha('Novo programa', (c) => {
       c.appendChild(el('p', 'muted', 'O programa coloca os seus treinos nos dias. Crie primeiro um treino, como "Superiores completo".'));
@@ -245,69 +282,95 @@ function abrirPrograma(p) {
     });
     return;
   }
-  const v = p || {}; let semanas = duracaoDe(v).semanas, contaDe = v.conta_de || ''; const dias = {};
-  if (p) treinosDoPrograma(p.id).forEach((x) => { (dias[x.dia_n] || (dias[x.dia_n] = [])).push(x.treino_id); });
+  const v = p || sugestao || { conta_de: 'segunda' }; const atual = p && programaEmAndamento(p.id); const q = { dias: p ? diasGuardados(p) : v.dias || {}, modelo: p ? duracaoDe(p).semanas : v.modelo || 1, conta_de: v.conta_de || '', inicio: hoje() };
+  // ativo: continua de onde começou. Contado do Dia 1, o que foi adiado vem junto
+  const prox = atual && planosPendentes(hoje()).filter((x) => x.programa_id === p.id).sort((a, b) => (a.dia < b.dia ? -1 : 1))[0], andou = prox && !q.conta_de && ehDia(prox.id.split('@')[1]) ? Math.round((dataDe(prox.dia) - dataDe(prox.id.split('@')[1])) / 86400000) : 0;
+  if (atual && ehDia(p.inicio)) q.inicio = somaDias(p.inicio, andou);
+  // aplicado antes da 1.30.0, sem o começo guardado: as semanas vão até onde ele já ia
+  q.semanas = atual && !p.semanas ? Math.min(MAX_SEMANAS, Math.max(q.modelo, Math.ceil((Math.round((dataDe(atual.ate) - dataDe(q.inicio)) / 86400000) + 1) / 7))) : semanasPedidas(v, q.modelo);
+  const limpos = () => { const d = {}; Object.keys(q.dias).map(Number).filter((n) => n <= q.modelo * 7).sort((a, b) => a - b).forEach((n) => { const l = q.dias[n].filter(Boolean); if (l.length) d[n] = l; }); return d; };
+  const retrato = () => JSON.stringify([limpos(), q.modelo, q.conta_de, q.inicio, q.semanas]), antes = retrato(); let conflito = 'trocar';
   const opcoes = [['', 'Descanso']].concat(estado.meusTreinos.slice().sort(porNome).map((m) => [m.id, m.nome]));
   abrirFolha(p ? 'Editar programa' : 'Novo programa', (c) => {
     const f = el('form', 'formulario'); f.noValidate = true;
-    const nome = campo(f, 'Programa', 'input', { maxlength: 60, autocomplete: 'off', placeholder: 'ex.: Semana 1' }, v.nome);
-    const qtd = campo(f, 'Semanas diferentes', 'select', { opcoes: Array.from({ length: MAX_SEMANAS }, (_, i) => [String(i + 1), i ? (i + 1) + ' semanas' : '1 semana, que se repete']) }, String(semanas));
-    qtd.onchange = () => { semanas = Number(qtd.value); desenharDias(); };
-    f.appendChild(segmentado([['', 'Dia 1, Dia 2…'], ['segunda', 'Segunda a domingo']], contaDe, (x) => { contaDe = x; explicar(); desenharDias(); }));
-    const dica = el('p', 'muted pequeno dica-campo'); f.appendChild(dica); const explicar = () => { dica.textContent = (contaDe ? 'Cada treino fica no dia da semana que você escolher.' : 'O Dia 1 é o dia em que você começar.') + ' A data e por quantas semanas repetir, você escolhe ao aplicar.'; }; explicar();
+    if (sugestao) f.appendChild(el('p', 'muted pequeno sem-margem', sugestao.daFicha ? 'Os treinos já estão nos dias da ficha. Confira e salve.' : 'Coloquei um treino por dia, na ordem. Troque os dias que precisar e salve.'));
+    if (atual) { f.appendChild(el('p', 'previa-meta', 'Ativo até ' + diaCurto(atual.ate) + '. Se você mudar os dias, os próximos treinos dele são refeitos.')); }
+    const nome = campo(f, 'Programa', 'input', { maxlength: 60, autocomplete: 'off', placeholder: 'ex.: Até o carnaval' }, v.nome);
+    const duas = el('div', 'duas'); f.appendChild(duas);
+    const inicio = campo(duas, 'Começa em', 'input', { type: 'date' }, q.inicio), qtd = campo(duas, 'Por quantas semanas', 'select', { opcoes: Array.from({ length: MAX_SEMANAS }, (_, i) => String(i + 1)) }, String(q.semanas));
+    inicio.onchange = () => { q.inicio = inicio.value; prever(); }; qtd.onchange = () => { q.semanas = Number(qtd.value); if (q.semanas < q.modelo) { q.modelo = q.semanas; desenharDias(); } prever(); };
+    f.appendChild(segmentado([['segunda', 'Segunda a domingo'], ['', 'Dia 1, Dia 2…']], q.conta_de, (x) => { q.conta_de = x; desenharDias(); }));
     const box = el('div', 'tr-dias'); f.appendChild(box);
     let repetindo = 0; // o dia que está sendo copiado
-    const iguais = (a, b) => (a || []).filter(Boolean).join() === (b || []).filter(Boolean).join();
+    const dias = q.dias, iguais = (a, b) => (a || []).filter(Boolean).join() === (b || []).filter(Boolean).join();
     // os outros dias da mesma semana: marcar copia os treinos, desmarcar deixa em descanso
     function repetirEm(col, n, doDia) {
-      const de = n - ((n - 1) % 7), outros = Array.from({ length: 7 }, (_, i) => de + i).filter((d) => d !== n); const nomeCurto = (d) => (contaDe ? DIAS_DA_SEMANA[(d - 1) % 7].slice(0, 3) : 'Dia ' + d);
+      const de = n - ((n - 1) % 7), outros = Array.from({ length: 7 }, (_, i) => de + i).filter((d) => d !== n); const nomeCurto = (d) => (q.conta_de ? DIAS_DA_SEMANA[(d - 1) % 7].slice(0, 3) : 'Dia ' + d);
       botoesDeMarcar(col, 'Repetir em', outros.map((d) => [d, nomeCurto(d)]), outros.filter((d) => iguais(dias[d], doDia)), (l) => { outros.forEach((d) => { if (l.includes(d)) dias[d] = doDia.slice(); else if (iguais(dias[d], doDia)) dias[d] = []; }); desenharDias(); });
     }
     function desenharDias() {
       box.innerHTML = '';
-      for (let n = 1; n <= semanas * 7; n++) {
-        if (semanas > 1 && n % 7 === 1) {
-          const s = (n - 1) / 7; const r = el('div', 'rotulo', 'Semana ' + (s + 1)); box.appendChild(r);
-          if (s) { const b = el('button', 'link', 'Copiar a anterior'); b.type = 'button'; b.onclick = () => { for (let i = 0; i < 7; i++) dias[n + i] = (dias[n + i - 7] || []).slice(); desenharDias(); }; r.appendChild(b); }
+      for (let n = 1; n <= q.modelo * 7; n++) {
+        const s = (n - 1) / 7;
+        if (q.modelo > 1 && n % 7 === 1) {
+          const r = el('div', 'rotulo', 'Semana ' + (s + 1)); box.appendChild(r);
+          if (s === q.modelo - 1) { const b = el('button', 'link', 'Tirar'); b.type = 'button'; b.setAttribute('aria-label', 'Tirar a semana ' + (s + 1)); b.onclick = () => { for (let i = 0; i < 7; i++) delete dias[n + i]; q.modelo--; desenharDias(); }; r.appendChild(b); }
         }
-        const l = el('div', 'tr-dia'); l.appendChild(el('span', '', nomeDoDiaN(n, contaDe))); const col = el('div'); l.appendChild(col); const doDia = (dias[n] || []).filter(Boolean);
+        const rot = nomeDoDiaN(n, q.conta_de), l = el('div', 'tr-dia'); l.appendChild(el('span', '', rot)); const col = el('div'); l.appendChild(col); const doDia = (dias[n] || []).filter(Boolean);
         const escolha = (k) => {
-          const s = el('select'); s.setAttribute('aria-label', nomeDoDiaN(n, contaDe) + (k ? ', treino ' + (k + 1) : '')); opcoes.forEach(([id, t]) => { const o = el('option', '', k && !id ? 'Nenhum' : t); o.value = id; s.appendChild(o); });
-          s.value = doDia[k] || ''; s.onchange = () => { doDia[k] = s.value; dias[n] = doDia.filter(Boolean); desenharDias(); }; col.appendChild(s);
+          const e = el('select'); e.setAttribute('aria-label', rot + (k ? ', treino ' + (k + 1) : '')); opcoes.forEach(([id, t]) => { const o = el('option', '', k && !id ? 'Nenhum' : t); o.value = id; e.appendChild(o); });
+          e.value = doDia[k] || ''; e.onchange = () => { doDia[k] = e.value; dias[n] = doDia.filter(Boolean); desenharDias(); }; col.appendChild(e);
         };
         for (let k = 0; k < Math.max(1, doDia.length); k++) escolha(k);
         if (doDia.length === 1) { const b = el('button', 'link pequeno', '+ outro no mesmo dia'); b.type = 'button'; b.onclick = () => { b.remove(); escolha(1); }; col.appendChild(b); }
         if (doDia.length) { const b = el('button', 'link pequeno', repetindo === n ? 'Pronto' : 'Repetir em outros dias'); b.type = 'button'; b.onclick = () => { repetindo = repetindo === n ? 0 : n; desenharDias(); }; col.appendChild(b); if (repetindo === n) repetirEm(col, n, doDia); }
         box.appendChild(l);
       }
-      if (semanas < MAX_SEMANAS) {
-        const b = el('button', 'cinza largo espaco-cima', semanas > 1 ? 'Duplicar a semana ' + semanas : 'Duplicar a semana'); b.type = 'button'; box.appendChild(b);
-        b.onclick = () => { const de = semanas * 7 - 6; for (let i = 0; i < 7; i++) dias[de + 7 + i] = (dias[de + i] || []).slice(); semanas++; qtd.value = String(semanas); desenharDias(); };
+      if (q.modelo < MAX_SEMANAS) {
+        const b = el('button', 'cinza largo espaco-cima', 'Ter uma semana diferente'); b.type = 'button'; box.appendChild(b);
+        b.onclick = () => { const de = q.modelo * 7 - 6; for (let i = 0; i < 7; i++) dias[de + 7 + i] = (dias[de + i] || []).slice(); q.modelo++; if (q.semanas < q.modelo) { q.semanas = q.modelo; qtd.value = String(q.semanas); } desenharDias(); };
+        box.appendChild(el('p', 'muted pequeno dica-campo', 'Copia ' + (q.modelo > 1 ? 'a última' : 'esta') + ' para você mudar. As semanas se revezam até o fim do programa.'));
       }
+      prever();
+    }
+    const boxConf = el('div', 'campo-extra'); f.appendChild(boxConf); const txtConf = el('p', 'muted pequeno sem-margem'); boxConf.appendChild(txtConf);
+    boxConf.appendChild(segmentado([['trocar', 'Trocar por este'], ['somar', 'Ficar com os dois']], conflito, (x) => { conflito = x; }));
+    const previa = el('p', 'previa-meta'); previa.setAttribute('role', 'status'); f.appendChild(previa);
+    const pronto = () => ({ dias: limpos(), modelo: q.modelo, conta_de: q.conta_de, inicio: q.inicio, semanas: q.semanas });
+    function prever() {
+      const bom = ehDia(q.inicio), l = bom ? aCriar(pronto()) : [], n = bom && l.length ? deOutroPrograma(v.id, pronto()).length : 0; boxConf.classList.toggle('escondido', !n);
+      if (n) txtConf.textContent = 'Já ' + (n === 1 ? 'há 1 treino planejado' : 'há ' + n + ' treinos planejados') + ' nesse período, fora deste programa.';
+      previa.textContent = !bom ? 'Confira a data do começo.' : !l.length ? 'Nenhum treino de hoje em diante. Coloque treinos nos dias ou mude as semanas.' : 'Até ' + nomeDia(diasDoPrograma(pronto()).fim).toLowerCase() + ', ' + plural(l.length, 'treino entra', 'treinos entram') + ' nos dias. O próximo é ' + modeloPorId(l[0].treino_id).nome + ', ' + nomeDia(l[0].dia).toLowerCase() + '.';
     }
     desenharDias();
-    const atual = p && programaEmAndamento(p.id);
-    if (atual) {
-      f.appendChild(el('p', 'previa-meta', 'Em andamento até ' + diaCurto(atual.ate) + '. O que você mudar aqui vale na próxima vez que aplicar.'));
-      const b = el('button', 'link perigo', 'Parar o programa'); b.type = 'button'; b.onclick = () => pararPrograma(p); f.appendChild(b);
-    }
-    botoesForm(f, !!p, () => {
-      if (!confirm('Apagar o programa "' + p.nome + '"?' + (atual ? ' Os próximos treinos dele saem das metas do dia.' : '') + ' O que você já treinou continua.')) return;
+    const ok = el('button', 'primario largo', atual ? 'Salvar' : 'Salvar e ativar'); ok.type = 'submit'; f.appendChild(ok);
+    const link = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.onclick = fn; f.appendChild(b); };
+    if (!atual) link('link centro-bloco', 'Só salvar, sem ativar', () => guardar(false));
+    if (atual) link('link perigo centro-bloco', 'Parar o programa', () => pararPrograma(p));
+    if (p) link('link perigo centro-bloco', 'Apagar o programa', () => {
+      if (!confirm('Apagar o programa "' + p.nome + '"?' + (atual ? ' Os próximos treinos dele saem dos dias.' : '') + ' O que você já treinou continua.')) return;
       emLoteDe(() => { treinosDe(p.id).forEach((x) => remover('ProgramasTreinos', x.id)); tirarPendentes(p.id); remover('Programas', p.id); }); fecharFolha(); salvou('Programa apagado');
     });
-    f.onsubmit = (ev) => {
-      ev.preventDefault(); const n = umaLinha(nome); const max = semanas * 7;
-      const l = Object.keys(dias).map(Number).filter((d) => d <= max).sort((a, b) => a - b).flatMap((d) => dias[d].filter(Boolean).map((t, i) => ({ dia_n: d, ordem: i + 1, treino_id: t })));
+    let enviado = false;
+    function guardar(ativar) {
+      if (enviado) return; const n = umaLinha(nome), d = pronto(), l = Object.keys(d.dias).map(Number).flatMap((dia_n) => d.dias[dia_n].map((t, i) => ({ dia_n, ordem: i + 1, treino_id: t })));
       if (!n) { avisar('Dê um nome ao programa'); nome.focus(); return; }
       if (nomeRepetido(estado.programas, n, v.id)) { avisar('Já existe um programa com esse nome'); nome.focus(); return; }
       if (!l.length) { avisar('Coloque um treino em pelo menos um dia'); return; }
-      const agora = new Date().toISOString(); const novo = { id: v.id || novoId(), nome: n, duracao: duracaoPorSemanas(semanas), registrado_em: agora, ritmos: v.ritmos || '', conta_de: contaDe };
+      if (!ehDia(d.inicio)) { avisar('Confira a data do começo'); inicio.focus(); return; }
+      const refazer = ativar && (!atual || retrato() !== antes); if (refazer && !aCriar(d).length) { avisar('Nenhum treino de hoje em diante. Mude o começo ou as semanas.', 4000); return; }
+      enviado = true; const agora = new Date().toISOString();
+      // inicio vazio = nunca foi ativado. Programa ativo que só mudou de nome continua com os mesmos dias
+      const novo = { id: v.id || novoId(), nome: n, duracao: duracaoPorSemanas(d.modelo), registrado_em: agora, ritmos: v.ritmos || '', conta_de: d.conta_de, inicio: refazer ? d.inicio : v.inicio || '', semanas: refazer || !atual ? d.semanas : v.semanas || '' };
       emLoteDe(() => {
         if (p) substituirVarios('Programas', [novo]); else registrar('Programas', novo);
-        treinosDe(novo.id).forEach((x) => remover('ProgramasTreinos', x.id)); l.forEach((x) => registrar('ProgramasTreinos', Object.assign({ id: novoId(), programa_id: novo.id, registrado_em: agora }, x)));
+        if (!p || retrato() !== antes) { treinosDe(novo.id).forEach((x) => remover('ProgramasTreinos', x.id)); l.forEach((x) => registrar('ProgramasTreinos', Object.assign({ id: novoId(), programa_id: novo.id, registrado_em: agora }, x))); }
+        if (refazer) porNosDias(novo, d, conflito === 'trocar');
+        else if (atual && p.nome !== n) substituirVarios('TreinosPlanejados', planosPendentes(hoje()).filter((x) => x.programa_id === p.id).map((x) => Object.assign({}, x, { programa: n, registrado_em: agora })));
       });
-      fecharFolha(); salvou(p ? 'Programa salvo' : 'Programa criado'); if (!p) aplicarPrograma(novo);
-    };
+      fecharFolha(); salvou(refazer ? 'Programa ativo até ' + diaCurto(diasDoPrograma(d).fim) : 'Programa salvo');
+    }
+    f.onsubmit = (ev) => { ev.preventDefault(); guardar(true); };
     c.appendChild(f);
   });
 }
@@ -318,84 +381,20 @@ function pararPrograma(p) {
   emLoteDe(() => tirarPendentes(p.id)); fecharFolha(); salvou('Programa parado');
 }
 
-/* Aplicar: as semanas do programa se repetem pelo tempo escolhido. Tocar num dia troca o treino só nele. Dia que já passou não vira meta: dá para entrar num programa já começado. */
-function aplicarPrograma(p) {
-  const dur = duracaoDe(p), treinos = treinosDoPrograma(p.id);
-  if (!treinos.length) { avisar('Coloque um treino neste programa antes de aplicar'); abrirPrograma(p); return; }
-  const ajustes = {}; // dia -> [id do treino]
-  let conflito = 'trocar', semanas = Math.max(dur.semanas, p.ritmos ? Math.min(MAX_SEMANAS, String(p.ritmos).split(',').length) : 1), aberta = -1;
-  abrirFolha('Aplicar ' + p.nome, (c) => {
-    const f = el('form', 'formulario'); f.noValidate = true; const duas = el('div', 'duas'); f.appendChild(duas);
-    const inicio = campo(duas, 'Começa em', 'input', { type: 'date' }, hoje());
-    const qtd = campo(duas, 'Por quantas semanas', 'select', { opcoes: Array.from({ length: MAX_SEMANAS }, (_, i) => String(i + 1)) }, String(semanas));
-    const fim = campo(f, 'Último dia', 'input', { type: 'date' });
-    const boxConf = el('div', 'campo-extra'); f.appendChild(boxConf); const txtConf = el('p', 'muted pequeno sem-margem'); boxConf.appendChild(txtConf);
-    boxConf.appendChild(segmentado([['trocar', 'Trocar por este'], ['somar', 'Ficar com os dois']], conflito, (x) => { conflito = x; }));
-    const previa = el('p', 'previa-meta'); f.appendChild(previa);
-    const lista = el('div'); f.appendChild(lista);
-
-    const primeiro = () => (p.conta_de === 'segunda' ? segundaDe(inicio.value) : inicio.value); const ultimo = () => somaDias(primeiro(), semanas * 7 - 1);
-    const valido = () => ehDia(inicio.value) && ehDia(fim.value) && fim.value >= hoje() && inicio.value <= fim.value && fim.value <= ultimo();
-    // os treinos de um dia; n = dias desde o primeiro
-    const doDia = (n) => { const dia = somaDias(primeiro(), n); return ajustes[dia] || treinos.filter((x) => x.dia_n === (n % dur.dias) + 1).map((x) => x.treino_id); };
-    const todos = () => { const l = []; for (let n = 0; n < semanas * 7; n++) { const dia = somaDias(primeiro(), n); if (dia >= inicio.value && dia <= fim.value) doDia(n).forEach((id, i) => l.push({ dia, ordem: i + 1, treino_id: id })); } return l; };
-    const jaFeito = (x) => estado.planejados.some((y) => y.dia === x.dia && y.modelo_id === x.treino_id && treinoDoPlano(y));
-    const criar = () => todos().filter((x) => x.dia >= hoje() && !jaFeito(x)); const emConflito = () => planosPendentes(inicio.value > hoje() ? inicio.value : hoje(), fim.value);
-
-    function mudarDia(box, n, dia) {
-      box.innerHTML = ''; const atual = doDia(n); const e = el('div', 'formulario campo-extra'); box.appendChild(e); e.appendChild(el('b', '', nomeDia(dia)));
-      const op = [['', 'Descanso']].concat(estado.meusTreinos.slice().sort(porNome).map((m) => [m.id, m.nome]));
-      const ts = [0, 1].filter((k) => !k || atual.length > 1).map((k) => campo(e, k ? 'E também' : 'Treino', 'select', { opcoes: op }, atual[k] || ''));
-      const ok = el('button', 'cinza largo', 'Pronto'); ok.type = 'button'; e.appendChild(ok);
-      ok.onclick = () => { ajustes[dia] = ts.map((t) => t.value).filter(Boolean); desenharSemanas(); };
-    }
-    function desenharSemanas() {
-      lista.innerHTML = ''; atualizar(); if (!ehDia(inicio.value)) return;
-      for (let s = 0; s < semanas; s++) {
-        const de = somaDias(primeiro(), s * 7); const box = el('div', 'tr-sem'); const topo = el('div', 'tr-sem-topo'); box.appendChild(topo);
-        const t = el('div', '', 'Semana ' + (s + 1)); t.appendChild(el('small', '', diaCurto(de) + ' a ' + diaCurto(somaDias(de, 6)))); topo.appendChild(t);
-        const det = el('details'); det.open = aberta === s; det.appendChild(el('summary', '', 'Ver e ajustar os dias')); det.ontoggle = () => { if (det.open) aberta = s; else if (aberta === s) aberta = -1; }; box.appendChild(det);
-        for (let n = s * 7; n < s * 7 + 7; n++) {
-          const dia = somaDias(primeiro(), n), fora = dia < inicio.value || dia > fim.value, x = doDia(n); const linha = el('div'); det.appendChild(linha);
-          const b = el('button', 'tr-sem-dia' + (fora || dia < hoje() ? ' passou' : '')); b.type = 'button'; b.disabled = fora; linha.appendChild(b);
-          b.appendChild(el('span', '', NOMES_DIA[dataDe(dia).getDay()].slice(0, 3) + ', ' + diaCurto(dia)));
-          b.appendChild(el('span', '', fora ? '—' : x.length ? x.map((id) => (modeloPorId(id) || {}).nome).join(' + ') : 'Descanso'));
-          b.onclick = () => mudarDia(linha, n, dia);
-        }
-        lista.appendChild(box);
-      }
-    }
-    function atualizar() {
-      const bom = valido(), n = bom ? emConflito().length : 0; boxConf.classList.toggle('escondido', !n);
-      if (n) txtConf.textContent = 'Já ' + (n === 1 ? 'há 1 treino planejado' : 'há ' + n + ' treinos planejados') + ' nesse período.';
-      const total = bom ? todos().length : 0, vao = bom ? criar().length : 0;
-      previa.textContent = !bom ? 'Confira as datas.' : 'De ' + nomeDia(inicio.value).toLowerCase() + ' até ' + nomeDia(fim.value).toLowerCase() + ': ' + plural(vao, 'treino', 'treinos') + ' nas metas do dia.' + (total > vao ? ' ' + plural(total - vao, 'já passou ou já foi feito', 'já passaram ou já foram feitos') + ' e não ' + (total - vao === 1 ? 'entra.' : 'entram.') : '');
-    }
-    const refazer = () => { if (ehDia(inicio.value)) { fim.value = ultimo(); fim.max = ultimo(); } desenharSemanas(); };
-    inicio.onchange = refazer; qtd.onchange = () => { semanas = Number(qtd.value); refazer(); }; fim.onchange = desenharSemanas; refazer();
-    const ok = el('button', 'primario largo', 'Aplicar'); ok.type = 'submit'; f.appendChild(ok); let enviado = false;
-    f.onsubmit = (ev) => {
-      ev.preventDefault(); if (enviado) return;
-      if (!valido()) { avisar('O último dia fica entre hoje e o fim das semanas', 4000); fim.focus(); return; }
-      const l = criar(); if (!l.length) { avisar('Nenhum treino de hoje em diante nesse período'); return; }
-      enviado = true; const aplicacao = novoId(), agora = new Date().toISOString();
-      emLoteDe(() => {
-        if (conflito === 'trocar') emConflito().forEach(tirarPlano);
-        l.forEach((x) => registrar('TreinosPlanejados', { id: aplicacao + '@' + x.dia + '@' + x.ordem, dia: x.dia, modelo_id: x.treino_id, nome: modeloPorId(x.treino_id).nome, programa_id: p.id, programa: p.nome, registrado_em: agora, ritmo: '' }));
-      });
-      fecharFolha(); salvou('Programa aplicado');
-    };
-    c.appendChild(f);
-  });
+// treinos salvos e nenhum programa: falta só dizer os dias
+function oferecerDias(box) {
+  if (!estado.meusTreinos.length || estado.programas.length) return; const av = el('div'); box.appendChild(av);
+  desenharAvisos(av, [{ texto: 'Os seus treinos ainda não estão nos dias.', acao: ['Montar o programa', () => abrirPrograma(null, programaSugerido(estado.meusTreinos))] }]);
 }
 function desenharProgramasCad() {
   const box = $('tr-c-programas'); box.innerHTML = '';
   grupo(box, 'Programas', estado.programas.slice().sort(porNome).map((p) => {
     const atual = programaEmAndamento(p.id); const n = treinosDoPrograma(p.id).length;
-    const li = linhaCadastro(p.nome, duracaoDe(p).nome + ' · ' + plural(n, 'treino', 'treinos') + (atual ? ' · em andamento até ' + diaCurto(atual.ate) : ''), () => abrirPrograma(p));
-    const b = el('button', 'editar', 'Aplicar'); b.type = 'button'; b.setAttribute('aria-label', 'Aplicar ' + p.nome); b.onclick = (ev) => { ev.stopPropagation(); aplicarPrograma(p); }; li.lastChild.replaceWith(b); return li;
+    const li = linhaCadastro(p.nome, duracaoDe(p).nome + ' · ' + plural(n, 'treino', 'treinos') + (atual ? ' · ativo até ' + diaCurto(atual.ate) : ' · não está ativo'), () => abrirPrograma(p));
+    if (!atual) { const b = el('button', 'editar', 'Ativar'); b.type = 'button'; b.setAttribute('aria-label', 'Ativar ' + p.nome); b.onclick = (ev) => { ev.stopPropagation(); ativarPrograma(p); }; li.lastChild.replaceWith(b); } return li;
   }));
-  if (!estado.programas.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum programa ainda. Coloque os seus treinos nos dias da semana e escolha quando começar: eles vão para as metas do dia.'));
+  if (!estado.programas.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum programa ainda. Coloque os seus treinos nos dias da semana. Ao salvar, ele já fica ativo, e cada treino aparece no seu dia.'));
+  oferecerDias(box);
 }
 
 // ---------- Exemplo, só se a pessoa pedir. Os ids são fixos: pedir em dois aparelhos não cria dois ----------
