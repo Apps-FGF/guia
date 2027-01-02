@@ -134,10 +134,10 @@ MODULOS.push({
   id: 'ginga', nome: 'G/inga', icone: 'ginga', tela: 'hidratacao',
   marca: '<span class="wordmark">G<span class="simbolo barra">/</span>inga</span>',
   // as metas do dia e os treinos do programa
-  progresso(dia) { const m = metasQueContam(dia, 'ginga'), t = planejadosDoDia(dia); return { feitos: m.filter((x) => x.e.pronta).length + t.filter(treinoDoPlano).length, total: m.length + t.length }; },
+  progresso(dia) { const m = metasQueContam(dia, 'ginga'), t = tarefasDeTreino(dia); return { feitos: m.filter((x) => x.e.pronta).length + t.filter((x) => x.feito).length, total: m.length + t.length }; },
   // média do dia: a água conta pela parte já bebida
-  parte(dia) { const m = metasQueContam(dia, 'ginga').length, t = planejadosDoDia(dia); return m + t.length ? ((parteDasMetas(dia, 'ginga') || 0) * m + t.filter(treinoDoPlano).length) / (m + t.length) : null; },
-  tarefas: tarefasDeTreino,
+  parte(dia) { const m = metasQueContam(dia, 'ginga').length, t = tarefasDeTreino(dia); return m + t.length ? ((parteDasMetas(dia, 'ginga') || 0) * m + t.filter((x) => x.feito).length) / (m + t.length) : null; },
+  tarefas: tarefasDeTreino, metaDoDia: META_DO_PROGRAMA, avisos: avisosDeTreino,
   resumo() {
     const t = totalAgua(hoje()), x = metaDeAgua(hoje());
     const agua = x ? textoNumero(t) + ' de ' + ml(x.e.alvo) + ' de água' : t ? ml(t) + ' de água hoje' : '';
@@ -148,6 +148,7 @@ MODULOS.push({
   get metas() { return [{
     fonte: FONTE_AGUA, titulo: 'Beber água', tipo: 'quantidade', unidade: 'ml', periodos: ['dia'], faixa: [500, 10500],
     registros: () => estado.agua.map((r) => ({ dia: r.dia, valor: r.quantidade_ml, registrado_em: r.registrado_em })),
+    unica: true, origem: (m) => (metaDeAguaSegueARegra(m) ? 'Calculada pelo seu peso: ' + textoNumero(pesoNoDia(hoje())) + ' kg × ' + ML_POR_KG + ' ml' : 'Valor escolhido por você'),
     abrir: abrirAgua, sugerir: sugerirPeloPeso, adicional: (dia, m) => adicionalDeAgua(dia, m),
   }, metaPossivelDeSono(), metaPossivelDeTreino()]; },
   telas: [{ id: 'hidratacao', nome: 'Hidratação', icone: 'agua', criar: ['Registrar água', () => abrirAgua(diaTela.hidratacao)] },

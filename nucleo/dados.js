@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.24.0';
+const VERSAO = '1.26.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -29,7 +29,9 @@ const TABELAS = {
   Conclusoes: ['id', 'tarefa_id', 'dia', 'registrado_em'],
   // metas (nucleo/metas.js): tipo = tempo (minutos) | quantidade | feito; periodo = dia | semana | mes (desde 1.16.0); dias_semana vazio = todos;
   // fonte = qual registro do módulo conta para ela, e é ela que diz de qual módulo a meta é (modulo é só o de quando foi criada); fim vazio = em andamento; seguinte = id da versão nova. Desde 1.3.0
-  Metas: ['id', 'titulo', 'modulo', 'fonte', 'tipo', 'periodo', 'alvo', 'unidade', 'dias_semana', 'inicio', 'fim', 'seguinte', 'registrado_em'],
+  // medida = o que se conta (vazio = o da fonte; vezes | dias | outra que a fonte declare); filtro = só estes grupos, separados por | (vazio = todos);
+  // sentido = vazio (chegar ao alvo) | max (não passar dele). As três desde 1.26.0
+  Metas: ['id', 'titulo', 'modulo', 'fonte', 'tipo', 'periodo', 'alvo', 'unidade', 'dias_semana', 'inicio', 'fim', 'seguinte', 'registrado_em', 'medida', 'filtro', 'sentido'],
   // água bebida (modulos/ginga.js): uma linha por registro; o dia soma todas. Desde 1.6.0
   Agua: ['id', 'dia', 'quantidade_ml', 'registrado_em'],
   // noites de sono (modulos/ginga-sono.js): dia = em que acordou; id = sono@dia; minutos = quanto dormiu; nota = 1 a 5; nota_relogio = 0 a 100. Desde 1.11.0
@@ -72,9 +74,10 @@ const TABELAS = {
   // conta_de = vazio (Dia 1 é o do começo) | segunda (Dia 1 é segunda-feira)
   Programas: ['id', 'nome', 'duracao', 'registrado_em', 'ritmos', 'conta_de'],
   ProgramasTreinos: ['id', 'programa_id', 'dia_n', 'ordem', 'treino_id', 'registrado_em'], // dia_n = 1, 2, 3…, contado do começo do programa
-  // um treino num dia, criado ao aplicar um programa: é a tarefa do dia. Feito = existe um treino com o plano_id dele
+  // um treino num dia, criado ao aplicar um programa: é a meta do dia. Feito = existe um treino com o plano_id dele
   // ritmo = vazio (normal) | leve | metade | mais: muda as séries só naquele dia (desde 1.24.0)
-  TreinosPlanejados: ['id', 'dia', 'modelo_id', 'nome', 'programa_id', 'programa', 'registrado_em', 'ritmo'],
+  // adiado_de = dias de onde ele foi adiado, separados por vírgula: a meta daqueles dias continua valendo; pulado = sim: não vai ser feito (desde 1.26.0)
+  TreinosPlanejados: ['id', 'dia', 'modelo_id', 'nome', 'programa_id', 'programa', 'registrado_em', 'ritmo', 'adiado_de', 'pulado'],
   // finanças, do G+iro (modulos/giro*.js): as mesmas colunas do app G+iro, explicadas em docs/giro.md. Desde 1.23.0
   Contas: ['id', 'apelido', 'banco', 'agencia', 'conta', 'registrado_em', 'saldo_inicial', 'saldo_desde', 'tipo'], // tipo = vazio (corrente) | investimento
   Cartoes: ['id', 'apelido', 'bandeira', 'final', 'vencimento', 'registrado_em', 'conta_id'], // final = só os 4 últimos dígitos; vencimento = dia do mês
@@ -95,7 +98,7 @@ const TABELAS = {
 // nome da lista no aparelho para cada aba
 const CHAVES = { Lembretes: 'lembretes', Tarefas: 'tarefas', Conclusoes: 'conclusoes', Metas: 'metas', Agua: 'agua', Sono: 'sono', Perfil: 'perfil', Suplementos: 'suplementos', SuplementosDia: 'suplementosDia', EstoqueSuplementos: 'estoqueSup', Livros: 'livros', Leituras: 'leituras', Grifos: 'grifos', Fontes: 'fontes', Colecoes: 'colecoes', Pastas: 'pastas', Exercicios: 'exercicios', MeusTreinos: 'meusTreinos', Treinos: 'treinos', TreinosExercicios: 'treinosEx', Programas: 'programas', ProgramasTreinos: 'programasTreinos', TreinosPlanejados: 'planejados', Reunioes: 'reunioes', Contas: 'contas', Cartoes: 'cartoes', Categorias: 'categorias', Lancamentos: 'lancamentos', Faturas: 'faturas', Financiamentos: 'financiamentos', Evolucao: 'evolucao', Preferencias: 'prefs' };
 const NUMEROS = { Tarefas: ['dia_mes'], Evolucao: ['xp', 'regra'], Metas: ['alvo'], Agua: ['quantidade_ml'], Sono: ['minutos', 'nota', 'despertares', 'nota_relogio'], Perfil: ['peso_kg', 'altura_cm', 'massa_gorda_kg', 'massa_magra_kg', 'massa_muscular_kg'], Suplementos: ['dose', 'avisar_dias'], SuplementosDia: ['quantidade'], EstoqueSuplementos: ['quantidade'], Livros: ['paginas', 'pagina_inicial'], Leituras: ['pagina'], Grifos: ['favorito'], MeusTreinos: ['minutos', 'minutos_max'], Treinos: ['minutos', 'esforco', 'kcal_ativas', 'kcal_totais', 'distancia_km', 'fc_media'], TreinosExercicios: ['item', 'ordem', 'series', 'repeticoes', 'carga_kg', 'repeticoes_max'], ProgramasTreinos: ['dia_n', 'ordem'], Contas: ['saldo_inicial'], Cartoes: ['vencimento'], Lancamentos: ['valor', 'valor_previsto', 'parcela', 'parcelas', 'juros'], Faturas: ['valor_fechado', 'valor_banco', 'valor_pago', 'restante'], Financiamentos: ['saldo_inicial', 'parcela_inicial', 'parcelas', 'valor_parcela', 'vencimento'] }; // colunas que são número
-const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Agua: ['dia'], Sono: ['dia', 'deitou', 'acordou', 'obs'], Perfil: ['dia', 'nome', 'apelido', 'nascimento'], Suplementos: ['nome'], SuplementosDia: ['dia'], Livros: ['titulo', 'autor'], Leituras: ['dia'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim'], Grifos: ['titulo', 'texto', 'fonte', 'pagina', 'colecao', 'tags', 'pasta'], Fontes: ['titulo', 'autor'], Colecoes: ['nome'], Pastas: ['nome'], Exercicios: ['nome', 'obs', 'variacao'], MeusTreinos: ['nome', 'obs'], Treinos: ['dia', 'nome', 'hora', 'local', 'obs'], TreinosExercicios: ['exercicio', 'descanso', 'obs'], Programas: ['nome', 'duracao', 'ritmos'], TreinosPlanejados: ['dia', 'nome', 'programa'], Reunioes: ['titulo', 'tipo', 'dia', 'hora', 'hora_fim', 'local', 'pessoas', 'obs', 'repete_ate', 'pular'], Contas: ['apelido', 'banco', 'agencia', 'conta', 'saldo_desde'], Cartoes: ['apelido', 'final'], Categorias: ['nome'], Lancamentos: ['dia', 'descricao', 'pago_em', 'fatura', 'tags', 'descricao_banco', 'obs'], Faturas: ['mes', 'fechada_em', 'pago_em'], Financiamentos: ['nome', 'credor', 'saldo_desde'] }; // continuam texto
+const TEXTOS = { Lembretes: ['dia', 'hora'], Tarefas: ['dias_semana', 'hora', 'inicio', 'data'], Conclusoes: ['dia'], Agua: ['dia'], Sono: ['dia', 'deitou', 'acordou', 'obs'], Perfil: ['dia', 'nome', 'apelido', 'nascimento'], Suplementos: ['nome'], SuplementosDia: ['dia'], Livros: ['titulo', 'autor'], Leituras: ['dia'], Evolucao: ['ref', 'dia', 'motivo'], Metas: ['titulo', 'unidade', 'dias_semana', 'inicio', 'fim', 'filtro'], Grifos: ['titulo', 'texto', 'fonte', 'pagina', 'colecao', 'tags', 'pasta'], Fontes: ['titulo', 'autor'], Colecoes: ['nome'], Pastas: ['nome'], Exercicios: ['nome', 'obs', 'variacao'], MeusTreinos: ['nome', 'obs'], Treinos: ['dia', 'nome', 'hora', 'local', 'obs'], TreinosExercicios: ['exercicio', 'descanso', 'obs'], Programas: ['nome', 'duracao', 'ritmos'], TreinosPlanejados: ['dia', 'nome', 'programa', 'adiado_de'], Reunioes: ['titulo', 'tipo', 'dia', 'hora', 'hora_fim', 'local', 'pessoas', 'obs', 'repete_ate', 'pular'], Contas: ['apelido', 'banco', 'agencia', 'conta', 'saldo_desde'], Cartoes: ['apelido', 'final'], Categorias: ['nome'], Lancamentos: ['dia', 'descricao', 'pago_em', 'fatura', 'tags', 'descricao_banco', 'obs'], Faturas: ['mes', 'fechada_em', 'pago_em'], Financiamentos: ['nome', 'credor', 'saldo_desde'] }; // continuam texto
 
 const cfg = window.GUIA_CONFIG || {};
 const temGoogle = !!cfg.googleClientId; // sem ID do Google, só existe a opção "sem conta"

@@ -559,10 +559,11 @@ button.area + button.area { border-top: 1px solid var(--linha); }
 .sem-dia.hoje { color: var(--text); font-weight: 500; }
 
 /* ===== Painel ===== */
+#p-abas { margin-bottom: 10px; }
 #p-periodo { margin-bottom: 20px; }
 #p-nums { margin: 0 0 12px; }
 .p-logo { flex: none; display: flex; }
-.p-meta .item-txt b, #p-nivel .item-txt b { font-size: 17px; font-weight: 600; }
+.p-meta .item-txt b { font-size: 17px; font-weight: 600; }
 .p-meta .anel.selo b { font-size: 14px; }
 .xp-barras { display: flex; margin: 12px 0 4px; }
 .xp-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -602,6 +603,8 @@ button.meta-topo { width: 100%; display: flex; align-items: center; gap: 12px; p
 .meta-topo b { font-size: 17px; font-weight: 600; }
 .meta-topo small { color: var(--muted); font-size: 13px; }
 .meta-topo .seta { color: var(--muted); font-size: 22px; }
+.meta-card.passou .nv-barra i { background: var(--c-min); }
+.meta-pe button.link { padding: 8px 0; white-space: nowrap; }
 .meta-pe { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
 .meta-pe button { flex: none; padding: 8px 14px; font-size: 14px; }
 .previa-meta { margin: 4px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--card-2); color: #c7c7cc; font-size: 14px; }

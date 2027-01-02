@@ -1,7 +1,7 @@
 /* Módulo G+iro: finanças. Aqui ficam a apresentação do módulo, o Resumo e os Lançamentos do mês. O resto está em:
  * giro-cadastro.js (contas, cartões, categorias e as contas), giro-lancar.js (formulários), giro-faturas.js e giro-importar.js (PDF).
  *
- * No dia, o que conta é o que tem vencimento: a despesa prevista e a fatura fechada viram tarefa até serem confirmadas.
+ * No dia, o que conta é o que tem vencimento: a despesa prevista e a fatura fechada viram meta do dia até serem confirmadas.
  * Gasto comum não conta, nem a favor nem contra. O app G+iro continua à parte; os dados dele só entram por um backup, no Perfil.
  * Regras em docs/giro.md. Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html.
  */
@@ -15,7 +15,7 @@ const contasAPagarDoDia = (dia) => estado.lancamentos.filter((l) => l.dia === di
 const faturasDoDia = (dia) => estado.faturas.map((f) => ({ f, c: cartaoPorId(f.cartao_id) })).filter(({ f, c }) => c && Number(f.valor_fechado) > 0 && vencimentoFatura(c, f.mes) === dia);
 const nomeLancamento = (l) => (l.descricao || nomeCategoria(l)) + (l.parcelas > 1 ? ' ' + l.parcela + '/' + l.parcelas : '');
 const abrirFatura = (c, mes) => { faturaTela = { cartao: c.id, mes }; irPara('faturas'); };
-// para a tela Tarefas do G•uia (campo tarefas, em MODULOS)
+// o que vence no dia: vai para Metas e para a Agenda (campo tarefas, em MODULOS)
 const tarefasDoGiro = (dia) => contasAPagarDoDia(dia).map((l) => {
   const abrir = () => (previsto(l) ? abrirConfirmar(l) : abrirLancamento(l.tipo, l));
   return { titulo: 'Pagar ' + nomeLancamento(l), detalhe: reais(l.valor), feito: !previsto(l), marcar: abrir, abrir };
@@ -230,6 +230,7 @@ MODULOS.push({
   },
   resumo: resumoDoGiro,
   tarefas: tarefasDoGiro,
+  metaDoDia: { titulo: () => 'Pagar as contas em dia', descricao: () => 'As contas e faturas que vencem no mês', periodo: 'mes', tela: 'financas' },
   agenda: { nome: 'Finanças', itens: agendaDoGiro },
   metas: [META_INVESTIR],
   telas: [

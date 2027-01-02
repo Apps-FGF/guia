@@ -514,7 +514,7 @@ const repositorio = (function () {
   const diaDoGrifo = (g) => { const d = new Date(dataDe(g)); return isNaN(d) ? '' : iso(d); };
   const grifosDoDia = (dia) => estado.grifos.filter((g) => diaDoGrifo(g) === dia).length;
   // a meta de grifos que vale no dia: { m, e }. Se houver mais de uma, a diária
-  const metaDeGrifos = (dia) => metasDoDia(dia, 'grifo').filter((x) => x.m.fonte === FONTE_GRIFOS).sort((a, b) => (a.m.periodo === 'dia' ? 0 : 1) - (b.m.periodo === 'dia' ? 0 : 1))[0];
+  const metaDeGrifos = (dia) => metasDoDia(dia, 'grifo').filter((x) => x.m.fonte === FONTE_GRIFOS && !x.m.medida && !x.m.filtro).sort((a, b) => (a.m.periodo === 'dia' ? 0 : 1) - (b.m.periodo === 'dia' ? 0 : 1))[0];
   const qtdGrifos = (n) => plural(n, 'grifo', 'grifos');
 
   let relembrarPasso = 0;
@@ -546,7 +546,7 @@ const repositorio = (function () {
       const col = colunaDia('div', d, q, a, qtdGrifos(q) + (a ? ' de ' + a : ', sem meta')); col.setAttribute('role', 'img'); sem.appendChild(col);
     }
     const meta = $('rp-meta'); meta.innerHTML = '';
-    const atual = metasAtuais().find((m) => m.fonte === FONTE_GRIFOS);
+    const atual = metasAtuais().find((m) => m.fonte === FONTE_GRIFOS && !m.medida && !m.filtro);
     if (x) {
       meta.appendChild(el('span', '', x.e.periodo ? (x.e.periodo.cumprido ? 'Meta ' + periodoDe(x.m).deste + ' cumprida' : periodoDe(x.m).botao + ': ' + deQuanto(x.m, x.e.periodo.feito, x.e.periodo.alvo))
         : x.e.pronta ? 'Meta do dia cumprida' : (x.e.alvo - x.e.feito === 1 ? 'Falta ' : 'Faltam ') + qtdGrifos(x.e.alvo - x.e.feito) + ' para a meta'));
@@ -785,8 +785,9 @@ const repositorio = (function () {
     },
     meta: {
       fonte: FONTE_GRIFOS, titulo: 'Relacionar grifos', tipo: 'quantidade', unidade: 'grifos', periodos: ['dia', 'semana', 'mes'],
+      medidas: [{ id: '', nome: 'Grifos' }, { id: 'dias', nome: 'Dias com grifo novo' }], filtro: { nome: 'Tipos de grifo', opcoes: () => TIPOS.map((t) => [t[0], t[2]]) }, tela: 'repositorio',
       // conta no dia em que o grifo foi criado; editar depois não muda o dia nem o XP
-      registros: () => estado.grifos.map((g) => ({ dia: diaDoGrifo(g), valor: 1, registrado_em: dataDe(g) })).filter((r) => r.dia),
+      registros: () => estado.grifos.map((g) => ({ dia: diaDoGrifo(g), valor: 1, registrado_em: dataDe(g), grupo: g.tipo })).filter((r) => r.dia),
       abrir(dia) { if (dia === hoje()) { abrirGrifo('nota'); return; } irPara('repositorio'); avisar('O grifo conta no dia em que é criado.'); },
       sugerir(box, nova, definir) {
         box.appendChild(el('p', 'muted pequeno dica-campo', 'Cada grifo novo no Repositório conta no dia em que é criado. Editar um grifo antigo não conta.'));

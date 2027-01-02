@@ -1,5 +1,6 @@
 /* Agenda, no G•uia: num dia só, tudo o que existe no app com data. Só lê e mostra; quem grava é a tela de cada coisa.
- *   tarefas    = as do G•uia, as que os módulos põem no dia (campo tarefas) e as das metas
+ *   tarefas    = as do G•uia
+ *   metas      = as cadastradas e o que os módulos põem no dia (campo tarefas): treino do programa, conta que vence
  *   lembretes  = os do G•uia
  *   o resto    = o campo agenda de cada módulo, em MODULOS:
  *     agenda: { nome: 'Reuniões',      texto do filtro
@@ -12,7 +13,7 @@
 
 diaTela.agenda = hoje();
 let vistaAgenda = 'semana'; // semana | mes
-let filtroAgenda = 'tudo';  // tudo | tarefas | lembretes | id do módulo
+let filtroAgenda = 'tudo';  // tudo | tarefas | metas | lembretes | id do módulo
 
 // uma linha sem círculo: acontece, não se marca. o = { titulo, detalhe, hora, passou, abrir }
 function linhaCompromisso(o) {
@@ -28,8 +29,8 @@ function itensDaAgenda(dia) {
   const perdida = (feito) => (dia < hoje() && !feito ? 'não cumprida · ' : '');
   const l = [];
   tarefasDoDia(dia).forEach(({ t, feito }) => l.push({ de: 'tarefas', hora: t.hora, linha: () => linhaTarefa(t, dia, perdida(feito) + 'Tarefa') }));
-  tarefasDosModulos(dia).forEach((x) => l.push({ de: 'tarefas', hora: x.hora, linha: () => linhaDoModulo(x, dia, 'Tarefa') }));
-  metasDoDia(dia).forEach(({ m, e }) => l.push({ de: 'tarefas', hora: '', linha: () => linhaMeta(m, e, dia, 'Meta') }));
+  tarefasDosModulos(dia).forEach((x) => l.push({ de: 'metas', hora: x.hora, linha: () => linhaDoModulo(x, dia, 'Meta') }));
+  metasDoDia(dia).forEach(({ m, e }) => l.push({ de: 'metas', hora: '', linha: () => linhaMeta(m, e, dia, 'Meta') }));
   lembretesDoDia(dia).forEach((x) => l.push({ de: 'lembretes', hora: x.hora, linha: () => linhaLembrete(x, 'Lembrete') }));
   modulosDaAgenda().forEach((m) => m.agenda.itens(dia).forEach((x) => l.push({ de: m.id, hora: x.hora, linha: () => {
     const o = Object.assign({}, x, { detalhe: [x.detalhe, x.hora_fim ? 'até ' + x.hora_fim : ''].filter(Boolean).join(' · ') });
@@ -37,7 +38,7 @@ function itensDaAgenda(dia) {
   } })));
   return l.sort(porHora);
 }
-// quanto do que se marca já foi feito no dia: a mesma conta da tela Tarefas, com os lembretes
+// quanto do que se marca já foi feito no dia: tarefas, metas e lembretes
 function feitoNoDia(dia) {
   const l = tarefasDoDia(dia).concat(tarefasDosModulos(dia)).map((x) => x.feito).concat(metasQueContam(dia).map((x) => x.e.pronta), lembretesDoDia(dia).map((x) => !!x.feito_em));
   return { feitos: l.filter(Boolean).length, total: l.length };
@@ -47,15 +48,16 @@ const compromissosDoDia = (dia) => modulosDaAgenda().reduce((n, m) => n + m.agen
 // o que já passou e ficou sem fazer
 function atrasadosDaAgenda() {
   const h = hoje(); const l = [];
-  if (filtroAgenda === 'tudo' || filtroAgenda === 'tarefas') {
+  const ver = (x) => filtroAgenda === 'tudo' || filtroAgenda === x;
+  if (ver('tarefas') || ver('metas')) {
     for (let i = DIAS_NAO_CUMPRIDAS; i >= 1; i--) {
       const dia = somaDias(h, -i);
-      tarefasDosModulos(dia).filter((x) => !x.feito).forEach((x) => l.push(linhaDoModulo(x, dia, nomeDia(dia))));
-      tarefasDoDia(dia).filter((x) => !x.feito).forEach(({ t }) => l.push(linhaTarefa(t, dia, 'não cumprida · ' + nomeDia(dia))));
+      if (ver('metas')) tarefasDosModulos(dia).filter((x) => !x.feito).forEach((x) => l.push(linhaDoModulo(x, dia, nomeDia(dia))));
+      if (ver('tarefas')) tarefasDoDia(dia).filter((x) => !x.feito).forEach(({ t }) => l.push(linhaTarefa(t, dia, 'não cumprida · ' + nomeDia(dia))));
     }
-    linhasMetasPerdidas().forEach((x) => l.push(x));
+    if (ver('metas')) linhasMetasPerdidas().forEach((x) => l.push(x));
   }
-  if (filtroAgenda === 'tudo' || filtroAgenda === 'lembretes') {
+  if (ver('lembretes')) {
     estado.lembretes.filter((x) => !x.feito_em && ehDia(x.dia) && x.dia < h).sort((a, b) => (a.dia !== b.dia ? (a.dia < b.dia ? -1 : 1) : porHora(a, b)))
       .forEach((x) => l.push(linhaLembrete(x, 'Lembrete · ' + nomeDia(x.dia))));
   }
@@ -102,7 +104,7 @@ function desenharCalendario() {
       const outros = lembretesDoDia(dia).length + tarefasDosModulos(dia).length + tarefasDoDia(dia).filter((x) => x.t.frequencia !== 'diaria').length;
       col = el('button', 'agd-dia' + (dia === h ? ' hoje' : '') + (dia.slice(0, 7) !== d.slice(0, 7) ? ' fora-do-mes' : ''), String(Number(dia.slice(8))));
       const p = el('span', 'agd-pontos'); if (comp) p.appendChild(el('i', 'cheio')); if (outros) p.appendChild(el('i')); col.appendChild(p);
-      col.setAttribute('aria-label', nomeDia(dia) + ' ' + diaCurto(dia) + (comp ? ', com compromisso' : '') + (outros ? ', com tarefa ou lembrete' : ''));
+      col.setAttribute('aria-label', nomeDia(dia) + ' ' + diaCurto(dia) + (comp ? ', com compromisso' : '') + (outros ? ', com tarefa, meta ou lembrete' : ''));
     } else {
       const f = feitoNoDia(dia);
       col = colunaDia('button', dia, f.feitos, f.total, (f.total ? f.feitos + ' de ' + f.total + ' feitos' : 'nada para fazer') + (comp ? ', com compromisso' : ''));
@@ -120,7 +122,7 @@ function desenharAgenda() {
   desenharCalendario();
   const d = diaTela.agenda, h = hoje();
   const filtros = $('agd-filtros'); filtros.innerHTML = '';
-  [['tudo', 'Tudo'], ['tarefas', 'Tarefas'], ['lembretes', 'Lembretes']].concat(modulosDaAgenda().map((m) => [m.id, m.agenda.nome])).forEach(([v, n]) => {
+  [['tudo', 'Tudo'], ['tarefas', 'Tarefas'], ['metas', 'Metas'], ['lembretes', 'Lembretes']].concat(modulosDaAgenda().map((m) => [m.id, m.agenda.nome])).forEach(([v, n]) => {
     const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', String(filtroAgenda === v));
     b.onclick = () => { filtroAgenda = v; desenharAgenda(); }; filtros.appendChild(b);
   });

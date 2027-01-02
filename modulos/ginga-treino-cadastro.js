@@ -111,7 +111,7 @@ function abrirModelo(m, aoSalvar) {
     botoesForm(f, !!m, () => {
       const usos = new Set(estado.programasTreinos.filter((x) => x.treino_id === m.id).map((x) => x.programa_id)).size; const pend = planosPendentes(hoje()).filter((p) => p.modelo_id === m.id);
       if (!confirm('Apagar o treino "' + m.nome + '"?' + (usos || pend.length ? ' Ele também sai dos programas e dos próximos dias.' : '') + ' O que você já treinou continua.')) return;
-      emLoteDe(() => { removerExerciciosDe(m.id); estado.programasTreinos.filter((x) => x.treino_id === m.id).forEach((x) => remover('ProgramasTreinos', x.id)); pend.forEach((p) => remover('TreinosPlanejados', p.id)); remover('MeusTreinos', m.id); });
+      emLoteDe(() => { removerExerciciosDe(m.id); estado.programasTreinos.filter((x) => x.treino_id === m.id).forEach((x) => remover('ProgramasTreinos', x.id)); pend.forEach(tirarPlano); remover('MeusTreinos', m.id); });
       descartarRascunho('rascunhoModelo'); fecharFolha(); salvou('Treino apagado');
     });
     f.appendChild(descartar);
@@ -191,7 +191,7 @@ function abrirPrograma(p) {
       const b = el('button', 'link perigo', 'Parar o programa'); b.type = 'button'; b.onclick = () => pararPrograma(p); f.appendChild(b);
     }
     botoesForm(f, !!p, () => {
-      if (!confirm('Apagar o programa "' + p.nome + '"?' + (atual ? ' Os próximos treinos dele saem das tarefas.' : '') + ' O que você já treinou continua.')) return;
+      if (!confirm('Apagar o programa "' + p.nome + '"?' + (atual ? ' Os próximos treinos dele saem das metas do dia.' : '') + ' O que você já treinou continua.')) return;
       emLoteDe(() => { treinosDe(p.id).forEach((x) => remover('ProgramasTreinos', x.id)); tirarPendentes(p.id); remover('Programas', p.id); }); fecharFolha(); salvou('Programa apagado');
     });
     f.onsubmit = (ev) => {
@@ -211,14 +211,14 @@ function abrirPrograma(p) {
   });
 }
 const treinosDe = (programaId) => estado.programasTreinos.filter((x) => x.programa_id === programaId);
-const tirarPendentes = (id) => planosPendentes(hoje()).filter((p) => p.programa_id === id).forEach((p) => remover('TreinosPlanejados', p.id));
+const tirarPendentes = (id) => planosPendentes(hoje()).filter((p) => p.programa_id === id).forEach(tirarPlano);
 function pararPrograma(p) {
-  if (!confirm('Parar "' + p.nome + '"? Os próximos treinos dele saem das tarefas. O programa continua salvo.')) return;
+  if (!confirm('Parar "' + p.nome + '"? Os próximos treinos dele saem das metas do dia. O programa continua salvo.')) return;
   emLoteDe(() => tirarPendentes(p.id)); fecharFolha(); salvou('Programa parado');
 }
 
 /* Aplicar: a teimosinha. As semanas do programa se repetem pelo tempo escolhido, e cada uma tem um ritmo (RITMOS, em ginga-treino.js).
- * Tocar num dia troca o treino ou o ritmo só nele. Dia que já passou não vira tarefa: dá para entrar num programa já começado. */
+ * Tocar num dia troca o treino ou o ritmo só nele. Dia que já passou não vira meta: dá para entrar num programa já começado. */
 function aplicarPrograma(p) {
   const dur = duracaoDe(p), treinos = treinosDoPrograma(p.id);
   if (!treinos.length) { avisar('Coloque um treino neste programa antes de aplicar'); abrirPrograma(p); return; }
@@ -273,7 +273,7 @@ function aplicarPrograma(p) {
       const bom = valido(), n = bom ? emConflito().length : 0; boxConf.classList.toggle('escondido', !n);
       if (n) txtConf.textContent = 'Já ' + (n === 1 ? 'há 1 treino planejado' : 'há ' + n + ' treinos planejados') + ' nesse período.';
       const total = bom ? todos().length : 0, vao = bom ? criar().length : 0;
-      previa.textContent = !bom ? 'Confira as datas.' : 'De ' + nomeDia(inicio.value).toLowerCase() + ' até ' + nomeDia(fim.value).toLowerCase() + ': ' + plural(vao, 'treino', 'treinos') + ' nas tarefas do dia.' + (total > vao ? ' ' + plural(total - vao, 'já passou ou já foi feito', 'já passaram ou já foram feitos') + ' e não ' + (total - vao === 1 ? 'entra.' : 'entram.') : '');
+      previa.textContent = !bom ? 'Confira as datas.' : 'De ' + nomeDia(inicio.value).toLowerCase() + ' até ' + nomeDia(fim.value).toLowerCase() + ': ' + plural(vao, 'treino', 'treinos') + ' nas metas do dia.' + (total > vao ? ' ' + plural(total - vao, 'já passou ou já foi feito', 'já passaram ou já foram feitos') + ' e não ' + (total - vao === 1 ? 'entra.' : 'entram.') : '');
     }
     const refazer = () => { if (ehDia(inicio.value)) { fim.value = ultimo(); fim.max = ultimo(); } desenharSemanas(); };
     inicio.onchange = refazer; qtd.onchange = () => { semanas = Number(qtd.value); refazer(); }; fim.onchange = desenharSemanas; refazer();
@@ -284,7 +284,7 @@ function aplicarPrograma(p) {
       const l = criar(); if (!l.length) { avisar('Nenhum treino de hoje em diante nesse período'); return; }
       enviado = true; const aplicacao = novoId(), agora = new Date().toISOString(); const usados = Array.from({ length: semanas }, (_, i) => ritmos[i] || 'normal').join(',');
       emLoteDe(() => {
-        if (conflito === 'trocar') emConflito().forEach((x) => remover('TreinosPlanejados', x.id));
+        if (conflito === 'trocar') emConflito().forEach(tirarPlano);
         l.forEach((x) => registrar('TreinosPlanejados', { id: aplicacao + '@' + x.dia + '@' + x.ordem, dia: x.dia, modelo_id: x.treino_id, nome: modeloPorId(x.treino_id).nome, programa_id: p.id, programa: p.nome, registrado_em: agora, ritmo: x.ritmo }));
         const atual = estado.programas.find((x) => x.id === p.id); if (atual && atual.ritmos !== usados) substituirVarios('Programas', [Object.assign({}, atual, { ritmos: usados, registrado_em: agora })]);
       });
@@ -301,7 +301,7 @@ function desenharProgramasCad() {
     const li = linhaCadastro(p.nome, duracaoDe(p).nome + ' · ' + plural(n, 'treino', 'treinos') + (atual ? ' · em andamento até ' + diaCurto(atual.ate) : ''), () => abrirPrograma(p));
     const b = el('button', 'editar', 'Aplicar'); b.type = 'button'; b.setAttribute('aria-label', 'Aplicar ' + p.nome); b.onclick = (ev) => { ev.stopPropagation(); aplicarPrograma(p); }; li.lastChild.replaceWith(b); return li;
   }));
-  if (!estado.programas.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum programa ainda. Coloque os seus treinos nos dias da semana, ou suba uma ficha pronta, e escolha quando começar: eles vão para as tarefas do dia.'));
+  if (!estado.programas.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum programa ainda. Coloque os seus treinos nos dias da semana, ou suba uma ficha pronta, e escolha quando começar: eles vão para as metas do dia.'));
 }
 
 // ---------- Exemplo, só se a pessoa pedir. Os ids são fixos: pedir em dois aparelhos não cria dois ----------

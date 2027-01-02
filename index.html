@@ -178,16 +178,36 @@
     <div id="inicio-areas"></div>
   </div>
 
-  <!-- ===== Painel: resultados e metas no período (nucleo/painel.js) ===== -->
+  <!-- ===== Painel: a central de acompanhamento, em abas (nucleo/painel.js) ===== -->
   <div data-secao="painel" class="escondido">
+    <div id="p-abas"></div>
     <div id="p-periodo"></div>
-    <div class="anel-centro" id="p-anel"></div>
-    <div class="nv-nums" id="p-nums"></div>
-    <div id="p-areas"></div>
-    <div class="rotulo">Metas</div>
-    <div id="p-metas"></div>
-    <div class="rotulo">Nível e XP</div>
-    <div id="p-nivel"></div>
+    <div data-aba="resultados">
+      <div class="anel-centro" id="p-anel"></div>
+      <div class="nv-nums" id="p-nums"></div>
+      <div id="p-areas"></div>
+      <div class="rotulo">Metas</div>
+      <div id="p-metas"></div>
+    </div>
+    <!-- Game: nível, XP, medalhas e histórico (nucleo/game.js) -->
+    <div data-aba="game" class="escondido">
+      <section class="card nv-card">
+        <div id="e-nivel"></div>
+        <details class="registros"><summary>Todos os níveis</summary><ul id="e-niveis" class="nv-lista"></ul></details>
+        <details class="registros"><summary>Como ganho XP</summary>
+          <ul class="nv-regras">
+            <li>Tarefa urgente ou alta: 20 XP. Média ou baixa: 10 XP. Lembrete: 5 XP. Treino do programa: 10 XP, também quando você adia e faz outro no mesmo dia. Conta ou fatura paga no dia: 10 XP.</li>
+            <li>Meta do dia cumprida: 10 XP. Meta da semana cumprida: 50 XP. Meta do mês: 200 XP. As duas ficam fora do limite diário.</li>
+            <li>Até 100 XP por dia. O que passar disso conta como feito, sem XP.</li>
+            <li>Marcada até o dia seguinte, a tarefa ainda vale XP.</li>
+            <li>Desmarcar tira o XP. Apagar a tarefa mantém o que você já ganhou.</li>
+          </ul>
+        </details>
+      </section>
+      <div class="rotulo">Medalhas</div>
+      <p class="muted pequeno nada-hoje">As medalhas vão aparecer aqui quando as regras delas estiverem definidas.</p>
+      <div id="e-historico"></div>
+    </div>
   </div>
 
   <!-- ===== Metas (nucleo/metas-tela.js) ===== -->
@@ -210,7 +230,7 @@
     <section class="card vazio escondido" id="h-vazio">
       <svg class="ic-grande"><use href="#i-tarefa"/></svg>
       <b>Nenhuma tarefa ainda</b>
-      <p class="muted pequeno">Tarefas são o que se repete: todo dia, em dias da semana ou num dia do mês. Toque no + para criar.</p>
+      <p class="muted pequeno">Aqui fica só o que você criar: uma vez, todo dia, em dias da semana ou num dia do mês. Toque no + para criar. Suas metas ficam em Metas.</p>
     </section>
     <button class="link centro-bloco" type="button" data-ir="todas-tarefas">Ver todas as tarefas</button>
   </div>
@@ -233,24 +253,6 @@
     <div id="agd-cal"></div>
     <div class="escolhas agd-filtros" id="agd-filtros"></div>
     <div id="agd-dia-lista"></div>
-  </div>
-
-  <!-- ===== Evolução: XP, níveis e histórico (modulos/guia-evolucao.js) ===== -->
-  <div data-secao="evolucao" class="escondido">
-    <section class="card nv-card">
-      <div id="e-nivel"></div>
-      <details class="registros"><summary>Todos os níveis</summary><ul id="e-niveis" class="nv-lista"></ul></details>
-      <details class="registros"><summary>Como ganho XP</summary>
-        <ul class="nv-regras">
-          <li>Tarefa urgente ou alta: 20 XP. Média ou baixa: 10 XP. Lembrete: 5 XP. Treino do programa: 10 XP. Conta ou fatura paga no dia: 10 XP.</li>
-          <li>Meta do dia cumprida: 10 XP. Meta da semana cumprida: 50 XP. Meta do mês: 200 XP. As duas ficam fora do limite diário.</li>
-          <li>Até 100 XP por dia. O que passar disso conta como feito, sem XP.</li>
-          <li>Marcada até o dia seguinte, a tarefa ainda vale XP.</li>
-          <li>Desmarcar tira o XP. Apagar a tarefa mantém o que você já ganhou.</li>
-        </ul>
-      </details>
-    </section>
-    <div id="e-historico"></div>
   </div>
 
   <!-- ===== Todas as tarefas (gerenciar) ===== -->
@@ -411,7 +413,7 @@
     <section class="card vazio escondido" id="nu-vazio">
       <svg class="ic-grande"><use href="#i-suplemento"/></svg>
       <b>Nenhum suplemento ainda</b>
-      <p class="muted pequeno">Cadastre o que você toma e quanto tem em casa. O app cria a tarefa do dia, desconta do estoque e avisa quando estiver acabando. Toque no + para começar.</p>
+      <p class="muted pequeno">Cadastre o que você toma e quanto tem em casa. O app mostra o que tomar no dia, desconta do estoque e avisa quando estiver acabando. Toque no + para começar.</p>
     </section>
   </div>
 
@@ -606,6 +608,7 @@
 <script src="nucleo/fontes.js"></script>
 <script src="nucleo/inicio.js"></script>
 <script src="nucleo/painel.js"></script>
+<script src="nucleo/game.js"></script>
 <script src="modulos/guia.js"></script>
 <script src="modulos/guia-evolucao.js"></script>
 <script src="modulos/guia-agenda.js"></script>

@@ -1,9 +1,11 @@
 /* Painel: os resultados da pessoa ao longo do tempo. Só lê e mostra: nada é criado nem gravado aqui.
  *
  *   Início   = quanto do dia já foi
- *   Painel   = como está indo: o que foi feito, as metas e o XP, nesta semana ou nas últimas 4
- *   Metas    = criar, mudar e registrar cada meta
- *   Evolução = de onde veio cada XP, os níveis e as regras
+ *   Painel   = como está indo, nesta semana ou nas últimas 4, em abas (ABAS_PAINEL):
+ *     Resultados = o que foi feito e as metas
+ *     Game       = nível, XP, medalhas e histórico (nucleo/game.js)
+ *     a evolução de cada módulo entra depois, como mais uma aba
+ *   Metas    = criar, mudar e acompanhar cada meta
  * Como o Início, não conhece nenhum módulo por dentro: módulo novo em MODULOS e meta nova já aparecem.
  * Detalhes em docs/painel.md. Os arquivos dividem as mesmas variáveis e são carregados em ordem pelo index.html.
  */
@@ -11,6 +13,10 @@
 
 const SEMANAS_NO_PAINEL = 4;
 let periodoPainel = 'semana'; // semana | semanas
+// aba nova: um item aqui e o bloco data-aba="id" no index.html
+const ABAS_PAINEL = [{ id: 'resultados', nome: 'Resultados', desenhar: () => desenharResultados() }, { id: 'game', nome: 'Game', desenhar: () => desenharGame() }];
+let abaPainel = 'resultados';
+function abrirGame() { abaPainel = 'game'; irPara('painel'); }
 
 // de segunda até hoje, nesta semana ou contando as 3 anteriores. Dia que ainda não chegou não entra na conta
 const inicioDoPainel = () => somaDias(segundaDe(hoje()), periodoPainel === 'semana' ? 0 : -7 * (SEMANAS_NO_PAINEL - 1));
@@ -32,13 +38,13 @@ function metaNoPeriodo(m, dias) {
   if (per.longo) {
     if (periodoPainel === 'semana' || m.periodo === 'mes') {
       const de = per.de(hoje()); const alvo = alvoDoPeriodo(m, de); const feito = somaEntre(m, de, per.ate(de));
-      return { parte: feito / alvo, texto: deQuanto(m, feito, alvo) + ' ' + per.neste + (feito >= alvo ? ' · cumprida' : '') };
+      return { parte: feito / alvo, texto: deQuanto(m, feito, alvo) + ' ' + per.neste + (ehLimite(m) ? (feito > alvo ? ' · passou do limite' : '') : feito >= alvo ? ' · cumprida' : '') };
     }
-    const semanas = {}; dias.forEach((d) => { const e = noDia(d); if (e) semanas[e.periodo.de] = e.periodo.cumprido; });
+    const semanas = {}; dias.forEach((d) => { const e = noDia(d); if (e && !(e.limite && e.aberta)) semanas[e.periodo.de] = e.periodo.cumprido; });
     const l = Object.values(semanas); const ok = l.filter(Boolean).length;
     return l.length ? { parte: ok / l.length, texto: 'cumprida em ' + ok + ' de ' + plural(l.length, 'semana', 'semanas') } : null;
   }
-  const l = dias.map((d) => ({ d, e: noDia(d) })).filter((x) => x.e); if (!l.length) return null;
+  const l = dias.map((d) => ({ d, e: noDia(d) })).filter((x) => x.e && !x.e.aberta); if (!l.length) return null;
   const ok = l.filter((x) => x.e.pronta).length; let media = '';
   if (m.tipo !== 'feito') {
     const fechados = l.filter((x) => x.d < hoje() || x.e.pronta); // hoje pela metade puxaria a média para baixo
@@ -75,9 +81,14 @@ function graficoXp(de) {
 }
 
 function desenharPainel() {
-  const de = inicioDoPainel(); const dias = diasEntre(de, hoje());
+  const abas = $('p-abas'); abas.innerHTML = ''; abas.appendChild(segmentado(ABAS_PAINEL.map((a) => [a.id, a.nome]), abaPainel, (v) => { abaPainel = v; desenharPainel(); }));
+  document.querySelectorAll('[data-aba]').forEach((b) => b.classList.toggle('escondido', b.dataset.aba !== abaPainel));
   const per = $('p-periodo'); per.innerHTML = '';
   per.appendChild(segmentado([['semana', 'Esta semana'], ['semanas', SEMANAS_NO_PAINEL + ' semanas']], periodoPainel, (v) => { periodoPainel = v; desenharPainel(); }));
+  ABAS_PAINEL.find((a) => a.id === abaPainel).desenhar();
+}
+function desenharResultados() {
+  const de = inicioDoPainel(); const dias = diasEntre(de, hoje());
 
   // o que foi feito do planejado, por módulo
   const areas = MODULOS.map((m) => ({ m, dias: dias.map((d) => m.progresso(d)) }));
@@ -87,8 +98,9 @@ function desenharPainel() {
   topo.appendChild(anel(areas.map((a) => ({ id: a.m.id, valor: a.feitos })), s.total, 'grande', s.total ? [porCento(s), s.feitos + ' de ' + s.total] : ['Livre', 'nada planejado']));
 
   const planejados = dias.map((d, i) => areas.reduce((t, a) => ({ feitos: t.feitos + a.dias[i].feitos, total: t.total + a.dias[i].total }), { feitos: 0, total: 0 })).filter((p) => p.total);
+  const cumpridas = dias.flatMap((d) => metasQueContam(d)).reduce((t, { e }) => ({ feitos: t.feitos + (e.pronta ? 1 : 0), total: t.total + 1 }), { feitos: 0, total: 0 });
   const nums = $('p-nums'); nums.innerHTML = '';
-  [[planejados.length ? planejados.filter((p) => p.feitos === p.total).length + ' de ' + planejados.length : '–', 'dias com tudo feito'], [numero(evolucao.ganhoEntre(de, hoje())) + ' XP', periodoPainel === 'semana' ? 'nesta semana' : 'em ' + SEMANAS_NO_PAINEL + ' semanas']].forEach(([v, n]) => {
+  [[planejados.length ? planejados.filter((p) => p.feitos === p.total).length + ' de ' + planejados.length : '–', 'dias com tudo feito'], [cumpridas.total ? cumpridas.feitos + ' de ' + cumpridas.total : '–', 'metas do dia cumpridas']].forEach(([v, n]) => {
     const c = el('div'); c.appendChild(el('b', '', v)); c.appendChild(el('small', 'muted', n)); nums.appendChild(c);
   });
 
@@ -108,13 +120,14 @@ function desenharPainel() {
     const l = linhaPainel(anel([{ valor: r.parte }], 1, 'selo', [pct + '%']), el('b', '', m.titulo), r.texto, () => irPara('metas'));
     l.classList.add('cor-' + moduloDaMeta(m), 'p-meta'); metas.appendChild(l);
   });
-  if (!atuais.length) {
+  // as que o módulo já traz prontas: o treino do programa, as contas do dia
+  MODULOS.filter((m) => m.metaDoDia).forEach((m) => {
+    const r = doDiaEntre(m, de, hoje()); if (!r.total) return;
+    const l = linhaPainel(anel([{ valor: r.feitos }], r.total, 'selo', [porCento(r)]), el('b', '', m.metaDoDia.titulo()), r.feitos + ' de ' + r.total + ' até hoje', () => irPara('metas'));
+    l.classList.add('cor-' + m.id, 'p-meta'); metas.appendChild(l);
+  });
+  if (!metas.children.length) {
     metas.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhuma meta em andamento. Crie uma para acompanhar o resultado aqui.'));
     const b = el('button', 'cinza largo', 'Ir para Metas'); b.type = 'button'; b.onclick = () => irPara('metas'); metas.appendChild(b);
   }
-
-  // nível e XP
-  const nivel = $('p-nivel'); nivel.innerHTML = ''; const r = evolucao.resumo();
-  nivel.appendChild(linhaPainel(anelNivel(r, 'selo'), el('b', '', r.nome), numero(r.xp) + ' XP · ' + textoFalta(r), () => irPara('evolucao')));
-  if (contagemComecou()) nivel.appendChild(graficoXp(de));
 }

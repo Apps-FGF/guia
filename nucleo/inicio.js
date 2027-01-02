@@ -8,15 +8,17 @@
  *   avisos()       -> [{ texto, acao: [texto, função] }]   o que pede atenção, no alto do Início (opcional)
  *   resumo()       -> texto curto para a linha do módulo
  *   metas          -> metas possíveis com os registros do módulo (opcional; veja nucleo/metas.js)
- *   tarefas(dia)   -> [{ titulo, detalhe, feito, marcar, abrir }]   o que entra nas tarefas do dia, no G•uia, além das metas (opcional);
- *                                         conta em progresso e parte do próprio módulo
+ *   tarefas(dia)   -> [{ titulo, detalhe, feito, marcar, abrir }]   o que o módulo põe no dia, além das metas cadastradas (opcional): o treino do
+ *                                         programa, a conta que vence. Aparece na Agenda e conta em progresso e parte do próprio módulo.
+ *                                         Não vai para a tela Tarefas, que é só do que a pessoa cria nela
+ *   metaDoDia      -> { titulo(), descricao(), periodo: semana | mes, tela, abre }   cartão pronto em Metas: fazer tudo o que veio em tarefas(dia) (opcional)
  *   agenda         -> { nome, itens(dia) }   compromissos com data, para a Agenda do G•uia (opcional; veja modulos/guia-agenda.js)
  *   perfilMudou()  -> roda quando os dados do Perfil mudam (opcional)
  *   dadosProntos() -> roda quando os dados estão em dia: depois de sincronizar ou, sem conta, ao abrir (opcional)
  *   telas          -> [{ id, nome, icone, criar: [texto, função] }]   menu do módulo (até 4); criar = o + do topo (opcional)
  * A cor do módulo vem da classe "cor-<id>" no styles.css. Na linha do Início vai só o símbolo, sem o G: #i-so-<id>, no index.html.
  *
- * O nível, no canto do topo, vem de desenharSeloNivel (modulos/guia-evolucao.js).
+ * O nível, no canto do topo, vem de desenharSeloNivel (nucleo/game.js).
  */
 'use strict';
 
