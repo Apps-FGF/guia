@@ -13,6 +13,15 @@ Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão ap
 - Mudar o tipo da meta vale de hoje em diante. Os dias que passaram ficam como estavam.
 - Três abas novas na planilha (`Marmitas`, `MarmitasItens` e `EstoqueMarmitas`) e uma coluna nova no fim de `Alimentos` e de `Refeicoes`.
 
+## 1.31.0 · 02/01/2027
+
+**Cores dos módulos na Agenda**, no G•uia.
+
+- **Anel colorido em cada dia**, no mês e na semana: treino em verde, finanças em amarelo, reuniões em lilás, tarefas e lembretes em vermelho. Com mais de um no mesmo dia, o anel se divide.
+- **Cor forte é feito, cor apagada é previsto.**
+- Na lista do dia, uma barra na cor do módulo. Embaixo do calendário, a legenda.
+- Tarefas de todo dia e metas ficam só na lista. Na semana, o anel deixa de mostrar a porcentagem do dia, que continua no Início.
+
 ## 1.30.0 · 02/01/2027
 
 **Programa ativo ao salvar, com os dias que já passaram**, no Treino.
