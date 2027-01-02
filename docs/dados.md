@@ -18,6 +18,8 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `Suplementos` | id, nome, dose, unidade, avisar_dias, registrado_em | 1.9.0 |
 | `SuplementosDia` | id, suplemento_id, dia, quantidade, registrado_em | 1.9.0 |
 | `EstoqueSuplementos` | id, suplemento_id, tipo, quantidade, registrado_em | 1.9.0 |
+| `Alimentos` | id, nome, grupo, porcao_g, kcal, proteina_g, carbo_g, acucar_g, acucar_add_g, gordura_g, fibra_g, medida, medida_g, fonte, registrado_em | 1.25.0 |
+| `Refeicoes` | id, dia, refeicao, alimento_id, alimento, gramas, kcal, proteina_g, carbo_g, acucar_g, acucar_add_g, gordura_g, fibra_g, registrado_em | 1.25.0 |
 | `Livros` | id, titulo, autor, paginas, pagina_inicial, situacao, registrado_em | 1.16.0 |
 | `Leituras` | id, livro_id, dia, tipo, pagina, registrado_em | 1.16.0 |
 | `Grifos` | id, tipo, titulo, texto, fonte_id, fonte, pagina, link, colecao_id, colecao, tags, favorito, criado_em, registrado_em, pasta_id, pasta | 1.17.0 |
@@ -53,6 +55,8 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 - **Suplementos:** `dose` = quanto por dia, em `unidade`. Os dias da semana ficam na meta do suplemento (`fonte` = `ginga.suplemento.<id>`, nome mantido desde quando eram do G/inga); sem meta em andamento, ele está parado.
 - **SuplementosDia:** uma linha por suplemento tomado num dia, com `id` = `suplemento_id@dia`. `quantidade` = a dose naquele dia.
 - **EstoqueSuplementos:** `tipo` = `definir` (contagem) ou `adicionar` (compra). O que resta não é gravado: é a última contagem, mais as compras, menos as doses marcadas depois dela. Dose de um dia anterior à contagem não desconta.
+- **Alimentos:** só os da pessoa. Os valores são para `porcao_g` gramas; `medida` e `medida_g` = medida caseira e quantos gramas ela tem. A tabela pronta fica em `modulos/gomo-alimentos.js`; uma linha com `id` `base-ali-…` é a mudança da pessoa num alimento dela, e apagar a linha volta ao original.
+- **Refeicoes:** uma linha por alimento comido. Os nutrientes são os daquela quantidade e ficam gravados: mudar o alimento depois não muda o passado. `acucar_add_g` vazio = não se sabe.
 - **Livros:** `pagina_inicial` = onde a pessoa já estava ao cadastrar; não conta como leitura (num livro cadastrado como "Já li", é a última página). `situacao` = `quero`, `lendo` ou `parado`. Lido não é gravado: é quem chegou à última página.
 - **Leituras:** uma linha por marcação. `pagina` = onde a pessoa parou; `tipo` = `leitura` ou `recomeco` (ler de novo, volta à página 0). As páginas lidas não são gravadas: são a diferença para a marcação anterior do mesmo livro. Apagar uma marcação do meio passa as páginas dela para a seguinte. Não tem ligação com a planilha do app G_rifo.
 - **Grifos, Fontes, Colecoes e Pastas:** as mesmas colunas do app G_rifo, explicadas em [repositorio.md](repositorio.md).
@@ -89,14 +93,15 @@ Perfil › Backup. Junta o arquivo aos dados de agora (`nucleo/importar.js`); "R
 
 - Compara por `id`: entra o que falta e, no que existe nos dois, vale o `registrado_em` mais recente. Importar de novo não repete.
 - O que foi apagado depois do backup volta. Nada que só existe aqui é apagado.
-- Exercício ou suplemento com o mesmo nome (e a mesma medida) de um daqui não se repete: os registros passam para o daqui.
+- Exercício, alimento ou suplemento com o mesmo nome (e a mesma medida) de um daqui não se repete: os registros passam para o daqui.
 - As séries de um treino e os dias de um programa entram junto com ele, inteiros.
 - Meta em andamento para a mesma coisa e escolhas em `Preferencias`: ficam as daqui.
 
 Do app G/inga:
 
-- Entram água, treinos, treinos salvos, exercícios, suplementos, doses, estoque, sono e perfil. Dos exercícios e suplementos que já vêm prontos nele, só os usados ou favoritos.
+- Entram refeições, alimentos, água, treinos, treinos salvos, exercícios, suplementos, doses, estoque, sono e perfil. Dos exercícios e suplementos que já vêm prontos nele, só os usados ou favoritos.
 - Água de um dia que já tem água aqui, e treino de um dia que já tem a mesma atividade aqui, ficam de fora, para não contar duas vezes.
 - Perfil só entra em dias sem perfil aqui. O nascimento não vem: lá só há a idade.
 - Suplementos entram parados, sem criar tarefas. Doses do mesmo dia viram uma marcação só.
-- Ficam de fora refeições, alimentos, bebidas alcoólicas e metas.
+- Refeições de um dia que já tem refeição aqui ficam de fora. Dos alimentos que já vêm prontos nele, só entram os que a pessoa mudou.
+- Ficam de fora bebidas alcoólicas e metas.

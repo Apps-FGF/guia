@@ -51,6 +51,28 @@ const FONTES_METAS = [{
     ['ACSM. Progression models in resistance training for healthy adults. Med Sci Sports Exerc, 2009; 41(3):687-708.', 'Indica de 1 a 2 minutos de descanso entre séries para ganhar massa muscular. O app usa o meio, 90 segundos.', 'https://doi.org/10.1249/MSS.0b013e3181915670'],
   ],
 }, {
+  titulo: 'Nutrição',
+  regras: [
+    'Proteína: peso × 1,6 g por dia. Você pode mudar os gramas por quilo ou digitar outro valor.',
+    'Fibra: até 50 anos, 38 g por dia para homens e 25 g para mulheres; depois dos 50, 30 g e 21 g. Sem o sexo no Perfil, 25 g.',
+    'Gasto estimado do dia = gasto parado × 1,2, mais as calorias ativas dos treinos registrados.',
+    'O app mostra se você comeu acima ou abaixo desse gasto. Isso não é meta e não vale XP.',
+    'Cada refeição guarda os valores do dia em que foi registrada. Mudar o alimento depois não muda o passado.',
+  ],
+  explicacao: [
+    'O valor de 1,6 g por quilo é para quem treina força e quer ganhar massa magra. Para adultos em geral, a recomendação dos Estados Unidos é de 0,8 g.',
+    'O 1,2 é uma escolha do app, a mesma do G/inga, para somar os treinos à parte. A FAO usa de 1,4 a 1,69 para quem tem vida sedentária, então o seu gasto real pode ser maior que o estimado.',
+    'Calorias, proteína, carboidrato, gordura e fibra da tabela pronta são da TACO, da Unicamp. O açúcar, que ela não mede, e os leites vêm do USDA. Marca e preparo mudam os números: na dúvida, vale o rótulo.',
+    'A OMS recomenda que o açúcar livre, que inclui o adicionado, o mel e os sucos, fique abaixo de 10% das calorias do dia. O app só mostra o adicionado, quando o alimento traz essa informação.',
+    'Doença nos rins, gravidez e dietas para tratar doenças pedem orientação de nutricionista ou médico.',
+  ],
+  estudos: [
+    ['Morton e colegas. Protein supplementation and resistance training. Br J Sports Med, 2018; 52(6):376-384.', 'Acima de cerca de 1,6 g por quilo por dia, a proteína não trouxe mais ganho de massa magra no treino de força. A margem de erro vai de 1,0 a 2,2 g.', 'https://doi.org/10.1136/bjsports-2017-097608'],
+    ['Institute of Medicine (EUA). Metas de alimentação, 2002.', 'Fibra por dia: 38 g para homens e 25 g para mulheres até 50 anos; 30 g e 21 g depois disso. Proteína: 0,8 g por quilo para adultos.', 'https://www.nationalacademies.org/news/2002/09/report-offers-new-eating-and-physical-activity-targets-to-reduce-chronic-disease-risk'],
+    ['FAO, OMS e UNU. Human energy requirements, 2004.', 'O gasto do dia é o gasto em repouso vezes o nível de atividade: de 1,40 a 1,69 na vida sedentária ou leve.', 'https://www.fao.org/4/y5686e/y5686e07.htm'],
+    ['Organização Mundial da Saúde. Sugars intake for adults and children, 2015.', 'Açúcar livre abaixo de 10% das calorias do dia, para adultos e crianças.', 'https://who.int/news/item/04-03-2015-who-calls-on-countries-to-reduce-sugars-intake-among-adults-and-children'],
+  ],
+}, {
   titulo: 'Sono',
   regras: [
     'De 18 a 64 anos: 7 a 9 horas por noite.',

@@ -2,6 +2,17 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.25.0 · 02/01/2027
+
+**Nutrição**, no G)omo.
+
+- **Refeições do dia:** escolha o alimento e a quantidade, em gramas ou na medida caseira. O app soma calorias, proteína, carboidrato, gordura, fibra e açúcar. Dá para repetir a mesma refeição de outro dia com um toque.
+- **Alimentos:** 56 já vêm prontos, a mesma tabela do app G/inga (TACO e USDA). Dá para mudar os valores e cadastrar os seus pelo rótulo.
+- **Calorias:** o anel compara o que você comeu com o gasto estimado do dia, que já conta os treinos.
+- **Metas de proteína e fibra:** nascem sozinhas no primeiro alimento registrado, pelo peso, pela idade e pelo sexo. Os gramas de proteína por quilo são ajustáveis, e a meta acompanha o peso.
+- **Importar do app G/inga** agora traz as refeições e os alimentos.
+- As regras e os estudos estão no Perfil. Duas abas novas na planilha: `Alimentos` e `Refeicoes`.
+
 ## 1.24.0 · 02/01/2027
 
 **Ficha padrão e teimosinha**, no Treino.
