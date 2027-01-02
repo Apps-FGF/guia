@@ -1,5 +1,6 @@
 /* Módulo G+iro: finanças. Aqui ficam a apresentação do módulo, o Resumo e os Lançamentos do mês. O resto está em:
- * giro-cadastro.js (contas, cartões, categorias e as contas), giro-lancar.js (formulários), giro-faturas.js e giro-importar.js (PDF).
+ * giro-cadastro.js (contas, cartões, categorias e as contas), giro-lancar.js (formulários), giro-planejar.js (contas fixas, limites, transferência e ajuste),
+ * giro-analise.js (Análise e busca), giro-faturas.js e giro-importar.js (PDF).
  *
  * No dia, o que conta é o que tem vencimento: a despesa prevista e a fatura fechada viram tarefa até serem confirmadas.
  * Gasto comum não conta, nem a favor nem contra. O app G+iro continua à parte; os dados dele só entram por um backup, no Perfil.
@@ -99,10 +100,15 @@ function desenharResumoGiro() {
   const pend = pendentesDoGiro(); grupo(box, 'A pagar, a receber e conferir', pend.map((x) => x.li));
   if (pend.length) box.appendChild(el('p', 'muted pequeno legenda', 'Toque num item para confirmar o valor e a conta quando debitar ou cair.'));
 
-  const contas = contasOrdenadas().map((c) => linhaSaldo(nomeConta(c), ehInvest(c) ? 'investimento' : '', saldoConta(c), () => { contaFiltro = c.id; mesTela = hoje().slice(0, 7); irPara('lancamentos'); }));
+  const contas = contasOrdenadas().map((c) => linhaSaldo(nomeConta(c), ehInvest(c) ? 'investimento' : '', saldoConta(c), () => { $('gi-l-busca').value = ''; contaFiltro = c.id; mesTela = hoje().slice(0, 7); irPara('lancamentos'); }));
   const soma = (inv) => Math.round(100 * estado.contas.filter((c) => ehInvest(c) === inv).reduce((s, c) => s + saldoConta(c), 0)) / 100; const nInv = estado.contas.filter(ehInvest).length;
   if (nInv && nInv < contas.length) contas.push(linhaSaldo('Nas contas', '', soma(false)), linhaSaldo('Investido', '', soma(true)));
   else if (contas.length > 1) contas.push(linhaSaldo('Total', '', soma(!!nInv)));
+  const lim = limitesDoMes(hoje().slice(0, 7)).slice(0, 3);
+  if (lim.length) {
+    const r = el('div', 'rotulo', 'Limites de gasto'); const b = el('button', 'link', 'Ver todos'); b.type = 'button'; b.onclick = () => { mesAnalise = ''; irPara('giro-analise'); }; r.appendChild(b); box.appendChild(r);
+    const s = el('section'); lim.forEach((x) => s.appendChild(linhaLimite(x))); box.appendChild(s);
+  }
   grupo(box, 'Saldo nas contas', contas);
   grupo(box, 'Cartões', cartoesOrdenados().map((c) => {
     const ab = faturaAberta(c); const tf = totalFatura(c.id, ab);
@@ -116,9 +122,10 @@ function desenharResumoGiro() {
   const ult = estado.lancamentos.filter((l) => !previsto(l) && !(l.natureza === 'financiamento' && !l.valor_previsto)).sort((x, y) => (x.registrado_em < y.registrado_em ? 1 : -1))
     .filter((l, i, todos) => !l.compra_id || todos.findIndex((x) => x.compra_id === l.compra_id) === i).slice(0, 5);
   const bu = $('gi-ultimos'); bu.innerHTML = ''; grupo(bu, 'Últimos lançamentos', ult.map((l) => itemLancamento(l, true)));
-  [['contas', 'contas'], ['cartoes', 'cartoes'], ['categorias', 'categorias'], ['financ', 'financiamentos']].forEach(([id, lista]) => { $('gi-qtd-' + id).textContent = estado[lista].length || ''; });
+  [['contas', 'contas'], ['cartoes', 'cartoes'], ['categorias', 'categorias'], ['fixas', 'fixas'], ['financ', 'financiamentos']].forEach(([id, lista]) => { $('gi-qtd-' + id).textContent = estado[lista].length || ''; });
 }
 $('gi-financ').onclick = abrirFinanciamentos;
+$('gi-limites').onclick = abrirLimites;
 
 // ---------- Tela de lançamentos (por mês) ----------
 let mesTela = hoje().slice(0, 7);
@@ -132,14 +139,16 @@ document.querySelectorAll('#gi-l-filtro button').forEach((b) => {
 });
 
 function desenharLancamentos() {
+  if (desenharBusca()) return;
   $('gi-l-mes').textContent = nomeMes(mesTela);
   const cf = contaPorId(contaFiltro); if (!cf) contaFiltro = '';
   const fb = $('gi-l-conta-filtro'); fb.innerHTML = ''; fb.classList.toggle('escondido', !cf);
   if (cf) {
     fb.appendChild(el('span', '', 'Só ' + nomeConta(cf) + ' · saldo ' + reais(saldoConta(cf))));
-    const x = el('button', 'link', 'Ver tudo'); x.type = 'button'; x.onclick = () => { contaFiltro = ''; desenhar(); }; fb.appendChild(x);
+    const x = el('button', 'link', 'Ver tudo'); x.type = 'button'; x.onclick = () => { contaFiltro = ''; desenhar(); };
+    const aj = el('button', 'link', ehInvest(cf) ? 'Atualizar valor' : 'Ajustar saldo'); aj.type = 'button'; aj.onclick = () => abrirAjuste(cf); fb.appendChild(aj); fb.appendChild(x);
   }
-  const doMC = doMes(mesTela).filter((l) => !contaFiltro || (l.conta_id === contaFiltro && !ehCartao(l)));
+  const doMC = doMes(mesTela).filter((l) => !contaFiltro || (!ehCartao(l) && (l.conta_id === contaFiltro || l.destino_id === contaFiltro)));
   // na conta, a fatura paga aparece como uma saída só: "Fatura cartão ••••"
   if (contaFiltro) pagamentosDeFatura(contaFiltro, mesTela).forEach((x) => doMC.push(x));
   // tags do mês: tocar numa filtra a lista e o resumo
@@ -155,7 +164,7 @@ function desenharLancamentos() {
   });
   const doM = doMC.filter((l) => !tagFiltro || tagsDe(l).indexOf(tagFiltro) >= 0);
   resumoDoMes($('gi-l-resumo'), totais(doM));
-  const lista = doM.filter((l) => !filtroTipo || l.tipo === filtroTipo).sort(ordemLanc);
+  const lista = doM.filter((l) => !filtroTipo || (l.tipo === filtroTipo && !NAO_E_GASTO.includes(l.natureza))).sort(ordemLanc);
   const box = $('gi-l-lista'); box.innerHTML = '';
   if (!lista.length) box.appendChild(el('section', 'card vazio-card', filtroTipo ? 'Nenhuma ' + filtroTipo + (tagFiltro ? ' com #' + tagFiltro : '') + ' neste mês.' : 'Nenhum lançamento' + (tagFiltro ? ' com #' + tagFiltro : '') + ' neste mês.'));
   let d0 = null, ul = null;
@@ -203,7 +212,7 @@ function barrasDeGasto(cb, chaves, por, total) {
 }
 
 // ---------- Apresentação do módulo ----------
-const TELAS_GIRO = { financas: desenharResumoGiro, lancamentos: desenharLancamentos, faturas: desenharFaturas, 'giro-importar': desenharImportar, 'cad-conta': desenharCadastro, 'cad-cartao': desenharCadastro, 'cad-categoria': desenharCadastro };
+const TELAS_GIRO = { financas: desenharResumoGiro, lancamentos: desenharLancamentos, faturas: desenharFaturas, 'giro-analise': () => desenharAnalise(), 'cad-fixa': desenharCadastro, 'giro-importar': desenharImportar, 'cad-conta': desenharCadastro, 'cad-cartao': desenharCadastro, 'cad-categoria': desenharCadastro };
 
 // aplicação soma e resgate não desconta: a meta é de guardar, e o resgate aparece no saldo
 const META_INVESTIR = {
@@ -236,6 +245,7 @@ MODULOS.push({
     { id: 'financas', nome: 'Resumo', icone: 'painel', criar: ['Novo lançamento', abrirNovoLancamento] },
     { id: 'lancamentos', nome: 'Lançamentos', icone: 'lanc', criar: ['Novo lançamento', abrirNovoLancamento] },
     { id: 'faturas', nome: 'Faturas', icone: 'cartao', criar: ['Nova compra no cartão', () => abrirCompraCartao(faturaTela ? faturaTela.cartao : '')] },
+    { id: 'giro-analise', nome: 'Análise', icone: 'evolucao', criar: ['Novo lançamento', abrirNovoLancamento] },
   ],
-  dadosProntos() { semearCategorias(); abrirAtalhoPendente(); },
+  dadosProntos() { semearCategorias(); criarPrevistosDasFixas(); abrirAtalhoPendente(); },
 });

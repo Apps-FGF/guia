@@ -7,7 +7,8 @@ O que o app G+iro 0.6.1 faz, dentro do Gênese. Começa sem dados, por escolha d
 - **Resumo:** o anel mostra quanto do que entrou no mês já foi gasto (sem receita, o valor gasto). Depois, os gastos dos 7 dias, o que vence, os saldos, os cartões, os empréstimos e o mês.
 - **Lançamentos:** um mês por vez. Compra no cartão conta no mês da fatura.
 - **Faturas:** uma fatura por vez. O anel é a parte já confirmada.
-- **Organizar**, no Resumo: contas, cartões, empréstimos e categorias.
+- **Análise** (desde a 1.27.0): um mês por vez, com 6 meses de entradas e gastos, limites, categorias com a média dos 3 meses anteriores, previsão de saldo e patrimônio.
+- **Organizar**, no Resumo: contas, cartões, contas fixas, limites, empréstimos e categorias.
 
 ## Regras
 
@@ -16,6 +17,11 @@ O que o app G+iro 0.6.1 faz, dentro do Gênese. Começa sem dados, por escolha d
 - **Cartão:** `fatura` é o mês em que ela vence. As parcelas de uma compra têm o mesmo `compra_id`; as futuras ficam previstas até aparecerem na fatura.
 - **Fatura:** sem linha em `Faturas` = aberta. `status` = `fechada` ou `paga`. Paga em parte, o resto vira lançamento com `natureza` = `saldo_fatura`, na próxima fatura ou parcelado. Nele, só `juros` conta como gasto.
 - **Investimento:** sai de `conta_id` e entra em `destino_id`. Não é gasto nem ganho.
+- **Transferência e ajuste** (`natureza` = `transferencia` ou `ajuste`): mexem no saldo, mas não são gasto nem ganho. O ajuste é a diferença para o saldo do banco; na conta de investimento, é o rendimento.
+- **Conta fixa** (aba `Fixas`): cria os previstos do mês de hoje e dos 2 seguintes, com `id` = `fixa-<id>-<mês>`, o que impede repetição. Mudar a conta fixa refaz só os que ainda não venceram. Apagar o previsto de um mês anota o mês em `pular`. No cartão, a cobrança a menos de 7 dias do vencimento vai para a fatura seguinte (estimativa).
+- **Limite** (aba `Orcamentos`): vale do mês `inicio` em diante, até a próxima linha da categoria; `total` é o mês todo. Valor 0 = sem limite.
+- **Previsão de saldo:** saldo das contas correntes, mais e menos o que está previsto, fixo ou em fatura. Vencido e não pago conta no mês de hoje. Gasto do dia a dia ainda não lançado não entra.
+- **Patrimônio:** contas e investimentos, menos faturas e parcelas a pagar e o saldo devedor dos empréstimos.
 - **Empréstimo:** o saldo devedor é `saldo_inicial` menos as parcelas pagas a partir de `parcela_inicial`. As anteriores entram como histórico.
 
 ## No dia e na evolução

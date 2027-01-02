@@ -33,6 +33,8 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `modulos/giro.js` | Módulo G+iro: apresentação, Resumo e Lançamentos (veja [giro.md](giro.md)) |
 | `modulos/giro-cadastro.js` | Contas, cartões, categorias, tags e as contas de saldo e fatura |
 | `modulos/giro-lancar.js` | Formulários: despesa, receita, cartão, investimento, empréstimos e o atalho do iPhone |
+| `modulos/giro-planejar.js` | Contas fixas, limites de gasto, transferência e ajuste de saldo |
+| `modulos/giro-analise.js` | Tela Análise, previsão de saldo, patrimônio e a busca em Lançamentos |
 | `modulos/giro-faturas.js`, `modulos/giro-importar.js` | Faturas do cartão e a leitura do PDF |
 | `vendor/pdfjs/` | pdf.js, da Mozilla, sem alterações. Só baixa quando a pessoa importa um PDF, e aí fica guardado |
 | `modulos/gomo.js` | Módulo G)omo: suplementos e estoque. Até a 1.12.0 era a Nutrição do G/inga |

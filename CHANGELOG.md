@@ -2,6 +2,20 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.27.0 · 02/01/2027
+
+**G+iro mais completo.** O que já existe continua igual.
+
+- **Contas fixas:** aluguel, internet, assinaturas, salário. Cadastre uma vez, na conta ou no cartão, e os próximos meses ficam previstos. Repete todo mês ou a cada 2, 3, 6 ou 12 meses, e dá para tirar um mês só.
+- **Limites de gasto:** um teto por categoria e um para o mês todo. O app mostra quanto resta e avisa quando um lançamento passa do limite.
+- **Análise**, tela nova: entradas e gastos de 6 meses, cada categoria comparada com a média dela, como o saldo deve ficar até três meses à frente e o patrimônio.
+- **Transferência** entre contas, sem contar como gasto.
+- **Ajustar saldo** pelo que o banco mostra. Na conta de investimento, a diferença entra como rendimento.
+- **Busca** em Lançamentos, em todos os meses.
+- **Correção:** valor digitado como `5.000` era lido como R$ 5,00. Agora é cinco mil.
+- Investimento não aparece mais entre as despesas por categoria, porque não é gasto.
+- Abas novas `Fixas` e `Orcamentos`, criadas sozinhas na planilha.
+
 ## 1.24.0 · 02/01/2027
 
 **Ficha padrão e teimosinha**, no Treino.

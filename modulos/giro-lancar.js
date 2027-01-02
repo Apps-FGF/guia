@@ -8,6 +8,8 @@
 function abrirLancamento(tipoInicial, item, pre) {
   if (item && ehCartao(item)) { abrirCompraCartao(item.cartao_id, item); return; }
   if (item && item.natureza === 'investimento') { abrirInvestimento(item); return; }
+  if (item && item.natureza === 'transferencia') { abrirTransferencia(item); return; }
+  if (item && item.natureza === 'ajuste') { abrirAjusteFeito(item); return; }
   const editar = !!item;
   item = item || pre || {};
   let tipo = item.tipo || tipoInicial || 'despesa';
@@ -22,7 +24,7 @@ function abrirLancamento(tipoInicial, item, pre) {
     const cat = campo(duas, 'Categoria', 'select', {});
     const desc = campo(f, 'Descrição', 'input', { maxlength: 60, placeholder: 'ex.: Conta de luz', autocomplete: 'off' }, item.descricao);
     const conta = campo(f, 'Conta', 'select', {});
-    const repetir = campo(f, 'Repetir nos próximos meses', 'select', { opcoes: [['0', 'Não repetir']].concat([2, 3, 4, 6, 12].map((n) => [String(n - 1), 'Por ' + n + ' meses (este e mais ' + (n - 1) + ')'])) });
+    const repetir = campo(f, 'Repetir nos próximos meses', 'select', { opcoes: [['0', 'Não repetir'], ['fixa', 'Todo mês, sem data para acabar']].concat([2, 3, 4, 6, 12].map((n) => [String(n - 1), 'Por ' + n + ' meses (este e mais ' + (n - 1) + ')'])) });
     const tg = campoTags(f, item.tags);
     if (item.obs) f.appendChild(el('div', 'muted pequeno obs-antiga', 'Observação antiga: ' + item.obs));
     const dica = el('div', 'muted pequeno dica-campo'); f.appendChild(dica);
@@ -52,6 +54,7 @@ function abrirLancamento(tipoInicial, item, pre) {
     if (editar) {
       const apagar = el('button', 'cinza perigo', 'Apagar'); apagar.type = 'button';
       apagar.onclick = () => {
+        if (apagarMesDaFixa(item)) return;
         const futuros = item.serie_id ? estado.lancamentos.filter((x) => x.serie_id === item.serie_id && x.id !== item.id && previsto(x) && x.dia > item.dia) : [];
         if (futuros.length && confirm('Apagar também os ' + futuros.length + ' próximos meses previstos desta despesa? (Cancelar = apagar só este)')) {
           emLoteDe(() => futuros.forEach((x) => remover('Lancamentos', x.id)));
@@ -86,7 +89,14 @@ function abrirLancamento(tipoInicial, item, pre) {
       const novo = Object.assign({}, editar ? item : {}, { id: editar ? item.id : novoId(), dia: dia.value }, base);
       novo.meio_nome = nomeMeio(novo) || '';
       if (!aPagar && conta.value) definirPref('giro_ultima_conta', conta.value);
-      const extras = Number(repetir.value) || 0;
+      if (!editar && aPagar && repetir.value === 'fixa') {
+        if (!novo.descricao && !ct) { avisar('Dê um nome, como Internet'); desc.focus(); return; }
+        if (dia.value.slice(0, 7) < hoje().slice(0, 7)) { avisar('O vencimento é deste mês em diante'); dia.focus(); return; }
+        registrar('Fixas', { id: novoId(), tipo, descricao: novo.descricao || ct.nome, valor: v, categoria_id: novo.categoria_id, categoria: novo.categoria, dia_mes: Number(dia.value.slice(8, 10)), a_cada: 1, meio: novo.meio, conta_id: novo.conta_id, cartao_id: '',
+          tags: novo.tags, inicio: dia.value.slice(0, 7), fim: '', pular: '', registrado_em: novo.registrado_em });
+        criarPrevistosDasFixas(); fecharFolha(); salvou('Conta fixa criada'); return;
+      }
+      const extras = Number(repetir.value) || 0; const mes = novo.dia.slice(0, 7), estourados = limitesEstourados(mes);
       if (editar) substituirVarios('Lancamentos', [novo]);
       else if (extras) {
         novo.serie_id = novoId();
@@ -101,6 +111,7 @@ function abrirLancamento(tipoInicial, item, pre) {
       if (secao === 'lancamentos') mesTela = novo.dia.slice(0, 7);
       fecharFolha();
       salvou((tipo === 'receita' ? 'Receita ' : 'Despesa ') + reais(v) + (editar ? ' salva' : aPagar ? ' prevista' + (extras ? ' por ' + (extras + 1) + ' meses' : '') : ' lançada'));
+      if (!aPagar && tipo === 'despesa') avisarLimite(estourados, mes);
     };
     c.appendChild(f);
     if (!editar) setTimeout(() => valor.focus(), 80);
@@ -239,6 +250,7 @@ function abrirCompraCartao(cartaoId, item, pre) {
     if (editar) {
       const apagar = el('button', 'cinza perigo', 'Apagar'); apagar.type = 'button';
       apagar.onclick = () => {
+        if (apagarMesDaFixa(item)) return;
         const irmas = item.compra_id ? estado.lancamentos.filter((x) => x.compra_id === item.compra_id && x.id !== item.id) : [];
         if (irmas.length && confirm('Apagar a compra inteira (' + (irmas.length + 1) + ' parcelas)? Cancelar = escolher apagar só esta parcela.')) {
           emLoteDe(() => irmas.forEach((x) => remover('Lancamentos', x.id)));
@@ -272,7 +284,7 @@ function abrirCompraCartao(cartaoId, item, pre) {
         substituirVarios('Lancamentos', [novo].concat(irmas));
         fecharFolha(); salvou('Compra salva'); return;
       }
-      const n = nTot(), k = nAt(), compra = novoId();
+      const n = nTot(), k = nAt(), compra = novoId(), fatura = fat.value, estourados = limitesEstourados(fatura);
       emLoteDe(() => {
         for (let i = 1; i <= n; i++) {
           registrar('Lancamentos', Object.assign({}, comum, {
@@ -283,6 +295,7 @@ function abrirCompraCartao(cartaoId, item, pre) {
       });
       fecharFolha();
       salvou('Compra de ' + reais(vs.reduce((a, b) => a + b, 0)) + (n > 1 ? ' em ' + n + 'x' : '') + ' lançada');
+      if (tipo === 'despesa') avisarLimite(estourados, fatura);
     };
     c.appendChild(f);
     if (!editar) setTimeout(() => valor.focus(), 80);
@@ -294,6 +307,7 @@ const TIPOS_DE_LANCAMENTO = [
   ['debito', 'menos', 'Despesa', 'Débito, pix, boleto ou dinheiro, já paga ou a pagar.'],
   ['receita', 'mais', 'Receita', 'Salário, reembolso ou outra entrada, já recebida ou a receber.'],
   ['cartao', 'cartao', 'Cartão de crédito', 'Compra à vista ou parcelada, na fatura do cartão.'],
+  ['transferencia', 'troca', 'Transferência', 'De uma conta sua para outra. Não conta como gasto.'],
   ['investimento', 'invest', 'Investimento', 'Sai da conta e entra na sua conta de investimento.'],
   ['financiamento', 'financ', 'Empréstimos e financiamentos', 'Parcelas de empréstimo, financiamento ou consórcio, com o saldo devedor.'],
 ];
@@ -310,6 +324,7 @@ function abrirNovoLancamento() {
         if (id === 'debito') abrirLancamento('despesa');
           else if (id === 'receita') abrirLancamento('receita');
         else if (id === 'cartao') abrirCompraCartao();
+        else if (id === 'transferencia') abrirTransferencia();
         else if (id === 'investimento') abrirInvestimento();
         else abrirFinanciamentos();
       };
@@ -576,7 +591,9 @@ function itemLancamento(l, comData) {
   const tl = tagsDe(l);
   if (tl.length) { const tb = el('small', 'tags-item'); tl.forEach((x) => tb.appendChild(el('span', 'tag-item', '#' + x))); t.appendChild(tb); }
   li.appendChild(t);
-  li.appendChild(el('span', 'valor ' + (l.tipo === 'receita' ? 'receita' : 'despesa') + (previsto(l) ? ' prev' : ''), (l.tipo === 'receita' ? '+ ' : '− ') + reais(l.valor)));
+  // entre contas da pessoa, só há entrada ou saída quando se olha uma conta
+  const daConta = secao === 'lancamentos' && contaFiltro; const entra = TEM_DESTINO.includes(l.natureza) ? daConta && l.destino_id === contaFiltro : l.tipo === 'receita'; const neutro = TEM_DESTINO.includes(l.natureza) && !daConta;
+  li.appendChild(el('span', 'valor ' + (entra ? 'receita' : 'despesa') + (previsto(l) || neutro ? ' prev' : ''), (neutro ? '' : entra ? '+ ' : '− ') + reais(l.valor)));
   li.onclick = () => { if (l.virtual) { faturaTela = { cartao: l.virtual.cartao_id, mes: l.virtual.mes }; irPara('faturas'); } else abrirLancamento(l.tipo, l); };
   return li;
 }

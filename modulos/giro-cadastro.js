@@ -7,9 +7,10 @@
 
 // ---------- Valores ----------
 const reais = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-// aceita "1.234,56", "1234,56", "1234.56" e "R$ 12"
+// aceita "1.234,56", "1.234", "1234,56", "1234.56" e "R$ 12"
 function lerValor(txt) {
   let t = String(txt || '').replace(/[R$\s]/g, '');
+  if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); // "5.000" é cinco mil
   if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
   const n = Number(t);
   return isFinite(n) ? Math.round(n * 100) / 100 : NaN;
@@ -203,8 +204,8 @@ function abrirCadastro(def, item) {
       const apagar = el('button', 'cinza perigo', 'Apagar'); apagar.type = 'button';
       apagar.onclick = () => {
         const n = usoDe(def.uso, item.id);
-        if (!confirm('Apagar ' + def.item + ' "' + def.nome(item) + '"?' + (n ? ' ' + n + ' lançamento(s) usam ' + (def.item === 'cartão' ? 'este' : 'esta') + ' ' + def.item + ' e continuam com o nome gravado.' : ''))) return;
-        remover(def.tabela, item.id); fecharFolha(); salvou(def.item.charAt(0).toUpperCase() + def.item.slice(1) + ' apagad' + (def.item === 'cartão' ? 'o' : 'a'));
+        if (!confirm('Apagar ' + def.item + ' "' + def.nome(item) + '"?' + (n ? ' ' + n + ' lançamento(s) usam ' + (def.item === 'cartão' ? 'este' : 'esta') + ' ' + def.item + ' e continuam com o nome gravado.' : '') + (def.avisoApagar || ''))) return;
+        remover(def.tabela, item.id); if (def.apagou) def.apagou(item); fecharFolha(); salvou(def.item.charAt(0).toUpperCase() + def.item.slice(1) + ' apagad' + (def.item === 'cartão' ? 'o' : 'a'));
       };
       botoes.appendChild(apagar);
     }
@@ -216,6 +217,7 @@ function abrirCadastro(def, item) {
       if (typeof v === 'string') { avisar(v); return; }
       const novo = Object.assign({ id: editar ? item.id : novoId() }, v, { registrado_em: new Date().toISOString() });
       if (editar) substituirVarios(def.tabela, [novo]); else registrar(def.tabela, novo);
+      if (def.depois) def.depois(novo);
       fecharFolha(); salvou(editar ? 'Alteração salva' : def.item.charAt(0).toUpperCase() + def.item.slice(1) + ' cadastrad' + (def.item === 'cartão' ? 'o' : 'a'));
     };
     c.appendChild(f);
@@ -245,6 +247,8 @@ function desenharCadastro() {
 }
 
 // ---------- Regras: o que já aconteceu, o que está previsto, faturas e saldos ----------
+// dinheiro que só muda de lugar, ou acerto do saldo: não é gasto nem ganho
+const TEM_DESTINO = ['investimento', 'transferencia'], NAO_E_GASTO = TEM_DESTINO.concat('ajuste');
 const ehCartao = (l) => l.meio === 'cartao';
 const previsto = (l) => l.status === 'previsto';
 // mês em que o lançamento pesa no bolso: no cartão, o mês da fatura; fora dele, o mês da data
@@ -252,7 +256,7 @@ const mesDe = (l) => (ehCartao(l) && l.fatura ? String(l.fatura) : String(l.dia)
 const dataReal = (l) => l.pago_em || l.dia;
 const nomeCategoria = (l) => { const c = categoriaPorId(l.categoria_id); return c ? c.nome : l.categoria || 'Sem categoria'; };
 function nomeMeio(l) {
-  if (l.natureza === 'investimento') { const a = contaPorId(l.conta_id), b = contaPorId(l.destino_id); return a && b ? nomeConta(a) + ' → ' + nomeConta(b) : l.meio_nome; }
+  if (TEM_DESTINO.includes(l.natureza)) { const a = contaPorId(l.conta_id), b = contaPorId(l.destino_id); return a && b ? nomeConta(a) + ' → ' + nomeConta(b) : l.meio_nome; }
   if (ehCartao(l)) { const c = cartaoPorId(l.cartao_id); return c ? nomeCartao(c) : l.meio_nome; }
   if (l.meio === 'conta') { const c = contaPorId(l.conta_id); return c ? nomeConta(c) : l.meio_nome; }
   return '';
@@ -261,7 +265,7 @@ const ordemLanc = (a, b) => (a.dia === b.dia ? (a.registrado_em < b.registrado_e
 const doMes = (ym) => estado.lancamentos.filter((l) => mesDe(l) === ym);
 // quanto do lançamento é gasto (ou ganho) do mês. Saldo de fatura (o que ficou de uma fatura paga em parte) já foi
 // contado como gasto nas compras; só os juros dele são gasto novo. (Pagamento de fatura, natureza fatura, só aparece filtrando por conta: lá é saída.)
-const valorGasto = (l) => (l.natureza === 'saldo_fatura' ? Number(l.juros) || 0 : Number(l.valor) || 0);
+const valorGasto = (l) => (NAO_E_GASTO.includes(l.natureza) ? 0 : l.natureza === 'saldo_fatura' ? Number(l.juros) || 0 : Number(l.valor) || 0);
 // totais: realizado (pago/confirmado) e previsto (a pagar/receber, parcelas a validar)
 function totais(lista) {
   const t = { receita: 0, despesa: 0, receitaPrev: 0, despesaPrev: 0, investido: 0 };
@@ -311,8 +315,8 @@ function saldoConta(c) {
     if (l.conta_id !== c.id || ehCartao(l) || previsto(l) || dataReal(l) < desde) return;
     s += (l.tipo === 'receita' ? 1 : -1) * (Number(l.valor) || 0);
   });
-  // investimento: o que saiu de outra conta e entrou nesta
-  estado.lancamentos.forEach((l) => { if (l.natureza === 'investimento' && l.destino_id === c.id && !previsto(l) && dataReal(l) >= desde) s += Number(l.valor) || 0; });
+  // investimento e transferência: o que saiu de outra conta e entrou nesta
+  estado.lancamentos.forEach((l) => { if (TEM_DESTINO.includes(l.natureza) && l.destino_id === c.id && !previsto(l) && dataReal(l) >= desde) s += Number(l.valor) || 0; });
   estado.faturas.forEach((f) => { if (f.status === 'paga' && f.conta_id === c.id && (f.pago_em || '') >= desde) s -= Number(f.valor_pago) || 0; });
   return Math.round(s * 100) / 100;
 }
