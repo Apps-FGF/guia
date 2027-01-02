@@ -57,6 +57,8 @@ const FONTES_METAS = [{
     'Fibra: até 50 anos, 38 g por dia para homens e 25 g para mulheres; depois dos 50, 30 g e 21 g. Sem o sexo no Perfil, 25 g.',
     'Gasto estimado do dia = gasto parado × 1,2, mais as calorias ativas dos treinos registrados.',
     'O app mostra se você comeu acima ou abaixo desse gasto. Isso só vira meta se você criar uma.',
+    'Meta pelo gasto médio = gasto parado × 1,2, mais a média das calorias dos treinos dos últimos 28 dias.',
+    'Meta de déficit = gasto estimado do dia menos o valor que você escolher, até 1.000 kcal. O máximo nunca fica abaixo de 800 kcal. Os dois limites são travas do app, e não uma recomendação.',
     'Açúcar adicionado: a sugestão de limite é 10% do gasto estimado de um dia sem treino, com 4 kcal por grama.',
     'Cada refeição guarda os valores do dia em que foi registrada. Mudar o alimento depois não muda o passado.',
   ],

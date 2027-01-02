@@ -1,5 +1,5 @@
 /* Módulo G)omo: nutrição. Aqui, a suplementação, o estoque dela e a apresentação do módulo; as refeições estão em
- * modulos/gomo-nutricao.js e os alimentos, em modulos/gomo-alimentos.js.
+ * modulos/gomo-nutricao.js e os alimentos, em modulos/gomo-alimentos.js; e as marmitas, em modulos/gomo-marmitas.js.
  *
  * Até a 1.12.0 a suplementação ficava no G/inga. Nada do que já estava gravado foi reescrito: as abas são as mesmas,
  * e as metas continuam com a fonte 'ginga.suplemento.<id>'. Quem diz que elas são do Gomo é a fonte (moduloDaMeta).
@@ -36,12 +36,13 @@ const entradasDe = (s) => estado.estoqueSup.filter((x) => x.suplemento_id === s.
  * Começa na última contagem ("definir") e segue, em ordem, as compras e as doses marcadas depois dela.
  * Dose de um dia anterior à contagem não desconta: ela já não estava no pote quando a pessoa contou. */
 function estoqueDe(s) {
-  const entradas = entradasDe(s); if (!entradas.length) return null;
-  const ini = Math.max(0, entradas.map((x) => x.tipo).lastIndexOf('definir')); const base = entradas[ini];
-  const diaBase = iso(new Date(base.registrado_em));
-  const doses = estado.suplementosDia.filter((x) => x.suplemento_id === s.id && x.registrado_em > base.registrado_em && x.dia >= diaBase)
-    .map((x) => ({ em: x.registrado_em, q: -Number(x.quantidade) }));
-  return entradas.slice(ini + 1).map((x) => ({ em: x.registrado_em, q: Number(x.quantidade) })).concat(doses)
+  return saldoDeEstoque(entradasDe(s), estado.suplementosDia.filter((x) => x.suplemento_id === s.id).map((x) => ({ em: x.registrado_em, dia: x.dia, q: Number(x.quantidade) })));
+}
+// a conta, que as marmitas também usam. entradas em ordem: [{ tipo, quantidade, registrado_em }]; saidas = [{ em, dia, q }]
+function saldoDeEstoque(entradas, saidas) {
+  if (!entradas.length) return null;
+  const ini = Math.max(0, entradas.map((x) => x.tipo).lastIndexOf('definir')); const base = entradas[ini]; const diaBase = iso(new Date(base.registrado_em));
+  return entradas.slice(ini + 1).map((x) => ({ em: x.registrado_em, q: Number(x.quantidade) })).concat(saidas.filter((x) => x.em > base.registrado_em && x.dia >= diaBase).map((x) => ({ em: x.em, q: -x.q })))
     .sort((a, b) => (a.em < b.em ? -1 : 1)).reduce((n, x) => Math.max(0, arred(n + x.q)), Number(base.quantidade));
 }
 /* Situação do estoque: { resta, ate, baixo, texto }. ate = último dia coberto pelas doses que restam.
@@ -244,14 +245,15 @@ MODULOS.push({
   progresso(dia) { const m = metasQueContam(dia, 'gomo'); return { feitos: m.filter((x) => x.e.pronta).length, total: m.length }; },
   // média do dia: a proteína e a fibra contam pela parte já comida
   parte: (dia) => parteDasMetas(dia, 'gomo'),
-  avisos: avisosDeEstoque,
+  avisos: () => avisosDeEstoque().concat(avisosDeMarmita()),
   perfilMudou() { acertarMetasDeNutricao(); },
   resumo() {
     const sups = supsDoDia(hoje()); const tomados = sups.filter((s) => s.feito).length;
     const comido = somaNutri(comidoNoDia(hoje())); const comida = comido.n ? kcal(comido.kcal) + ' e ' + gr(comido.proteina_g) + ' de proteína' : '';
     return [comida, sups.length ? tomados + ' de ' + plural(sups.length, 'suplemento', 'suplementos') : ''].filter(Boolean).join(' · ') || 'Refeições e suplementos do seu dia';
   },
-  get metas() { return metasDeNutricao().concat(metasLivresDeNutricao(), metasDeSuplemento()); },
+  get metas() { return metasDeNutricao().concat(metasDeCalorias(), metasLivresDeNutricao(), metasDeSuplemento()); },
   telas: [{ id: 'suplementacao', nome: 'Suplementação', icone: 'suplemento', criar: ['Novo suplemento', () => abrirSuplemento()] },
-    { id: 'nutricao', nome: 'Nutrição', icone: 'nutricao', criar: ['Registrar alimento', () => abrirComida('', diaTela.nutricao)] }],
+    { id: 'nutricao', nome: 'Nutrição', icone: 'nutricao', criar: ['Registrar alimento', () => abrirComida('', diaTela.nutricao)] },
+    { id: 'marmitas', nome: 'Marmitas', icone: 'marmita', criar: ['Nova marmita', () => abrirMarmita()] }],
 });

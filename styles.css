@@ -145,6 +145,7 @@ button.google { display: flex; align-items: center; justify-content: center; gap
 .menu-grupo button { flex: 1 1 0; min-width: 0; height: 54px; padding: 0; border-radius: 99px; background: none; color: #a1a1a6;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; line-height: 15px; font-weight: 500; }
 .menu-grupo button svg { width: 23px; height: 23px; }
+@media (max-width: 350px) { .menu-grupo button { font-size: 9.5px; } }
 .menu-grupo button.ativo { background: #2c2c2e; color: var(--accent); }
 .menu-volta { flex: none; width: 62px; height: 62px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .menu-volta { background: var(--card-2); border: 1px solid var(--borda); }
@@ -948,3 +949,10 @@ button.nt-repetir { width: 100%; display: flex; flex-direction: column; gap: 3px
 #folha-corpo .rp-busca { margin-top: 16px; }
 .nt-meta.passou .nv-barra i { background: var(--c-min); }
 .nt-meta.passou small { color: var(--c-min); }
+.nt-filtros { margin: 0 0 6px; }
+
+/* ===== G)omo: marmitas ===== */
+.mm-itens li input { flex: none; width: 84px; text-align: right; }
+.mm-itens .item-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+button.mm-comer { flex: none; padding: 9px 14px; font-size: 14px; }
+#mm-avisos:not(:empty) { margin-bottom: 14px; }

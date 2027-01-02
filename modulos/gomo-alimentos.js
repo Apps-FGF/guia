@@ -77,9 +77,12 @@ const TABELA_ALIMENTOS = [
 const semValor = (v) => v === '' || v === undefined || v === null;
 const ALIMENTOS_PRONTOS = TABELA_ALIMENTOS.map((a) => ({
   id: 'base-ali-' + semAcento(a[0]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), nome: a[0], grupo: a[1], porcao_g: 100, kcal: a[2], proteina_g: a[3], carbo_g: a[4],
-  acucar_g: a[5], gordura_g: a[6], fibra_g: a[7], acucar_add_g: a[8] === null ? '' : a[8], medida: '', medida_g: '', fonte: a[9] ? 'USDA FoodData Central' : 'TACO/Unicamp, 4ª ed. Açúcar: USDA', registrado_em: '',
+  acucar_g: a[5], gordura_g: a[6], fibra_g: a[7], acucar_add_g: a[8] === null ? '' : a[8], medida: '', medida_g: '', favorito: '', fonte: a[9] ? 'USDA FoodData Central' : 'TACO/Unicamp, 4ª ed. Açúcar: USDA', registrado_em: '',
 }));
 const ehPronto = (id) => ALIMENTOS_PRONTOS.some((a) => a.id === id);
+// da pessoa: cadastrado por ela ou mudado. Favoritar um pronto grava uma cópia igual, que não conta como mudança
+const mudouOPronto = (a) => { const p = ALIMENTOS_PRONTOS.find((x) => x.id === a.id); return !p || ['nome', 'grupo', 'porcao_g', 'medida', 'medida_g'].concat(NUTRIENTES.map((x) => x[0])).some((c) => String(semValor(a[c]) ? '' : a[c]) !== String(p[c])); };
+const ehMeuAlimento = (a) => estado.alimentos.includes(a) && mudouOPronto(a);
 
 // ---------- Consultas ----------
 // os da pessoa e os prontos que ela não mudou
@@ -96,7 +99,7 @@ const achaAlimento = (a, busca) => { const n = semAcento(a.nome); return semAcen
 // ---------- Cadastro ----------
 // aoSalvar(alimento): quando vem do registro de uma refeição, continua de lá
 function abrirAlimento(a, aoSalvar, nomeInicial) {
-  const editar = !!a; const copia = editar && estado.alimentos.some((x) => x.id === a.id);
+  const editar = !!a; const copia = editar && estado.alimentos.some((x) => x.id === a.id), podeApagar = copia && mudouOPronto(a);
   const ini = (c) => (!a || semValor(a[c]) ? '' : String(a[c]).replace('.', ','));
   abrirFolha(editar ? 'Editar alimento' : 'Novo alimento', (c) => {
     const f = el('form', 'formulario'); f.noValidate = true; const i = {};
@@ -114,14 +117,16 @@ function abrirAlimento(a, aoSalvar, nomeInicial) {
     f.appendChild(el('p', 'muted pequeno dica-campo', 'Com a medida, você registra "2 unidades" em vez de pesar.'));
     i.fonte = campo(f, 'De onde vieram os valores', 'input', { maxlength: 80, autocomplete: 'off', placeholder: 'opcional, ex.: rótulo' }, editar ? a.fonte : '');
     if (editar) f.appendChild(el('p', 'muted pequeno', 'O que você já registrou continua com os valores da época.'));
-    botoesForm(f, copia, () => {
+    botoesForm(f, podeApagar, () => {
       if (!confirm(ehPronto(a.id) ? 'Desfazer as suas mudanças em ' + a.nome + '? Ele volta aos valores da tabela.' : 'Apagar ' + a.nome + '? As refeições já registradas continuam.')) return;
-      remover('Alimentos', a.id); fecharFolha(); salvou(ehPronto(a.id) ? 'Valores da tabela de volta' : 'Alimento apagado');
+      const pronto = ALIMENTOS_PRONTOS.find((x) => x.id === a.id);
+      if (pronto && ehFavorito(a)) substituirVarios('Alimentos', [Object.assign({}, pronto, { favorito: 'sim', registrado_em: new Date().toISOString() })]); else remover('Alimentos', a.id);
+      fecharFolha(); salvou(ehPronto(a.id) ? 'Valores da tabela de volta' : 'Alimento apagado');
     });
-    if (copia && ehPronto(a.id)) f.querySelector('.form-botoes .perigo').textContent = 'Desfazer';
-    if (editar && !copia) f.querySelector('.form-botoes .primario').textContent = 'Salvar';
+    if (podeApagar && ehPronto(a.id)) f.querySelector('.form-botoes .perigo').textContent = 'Desfazer';
+    if (editar && !podeApagar) f.querySelector('.form-botoes .primario').textContent = 'Salvar';
     f.onsubmit = (ev) => {
-      ev.preventDefault(); const n = { id: editar ? a.id : novoId(), nome: i.nome.value.trim().replace(/\s+/g, ' '), grupo: i.grupo.value, medida: i.medida.value.trim().replace(/\s+/g, ' '), fonte: i.fonte.value.trim(), registrado_em: new Date().toISOString() };
+      ev.preventDefault(); const n = { id: editar ? a.id : novoId(), nome: i.nome.value.trim().replace(/\s+/g, ' '), grupo: i.grupo.value, medida: i.medida.value.trim().replace(/\s+/g, ' '), fonte: i.fonte.value.trim(), favorito: editar && a.favorito ? a.favorito : '', registrado_em: new Date().toISOString() };
       const recusar = (k, t) => { avisar(t, 4000); i[k].focus(); };
       if (!n.nome) return recusar('nome', 'Dê um nome ao alimento');
       if (todosOsAlimentos().some((x) => x.id !== n.id && semAcento(x.nome) === semAcento(n.nome))) return recusar('nome', 'Já existe um alimento com esse nome');
@@ -144,29 +149,43 @@ function abrirAlimento(a, aoSalvar, nomeInicial) {
   });
 }
 
-// ---------- Busca (na tela Alimentos e ao montar a refeição) ----------
-// campo de busca com a lista embaixo. o = { linhas(busca) -> [[título, [li]]], vazio(busca) -> elemento }
-function buscaDeAlimentos(c, o) {
+// ---------- Categorias, favoritos e busca ----------
+const FILTRO_MEUS = 'Meus alimentos', FILTRO_MARMITAS = 'Marmitas';
+const categoriaDe = (a) => (GRUPOS_ALIMENTO.includes(a.grupo) ? a.grupo : 'Outros');
+function favoritarAlimento(a) {
+  const nova = Object.assign({}, a, { favorito: ehFavorito(a) ? '' : 'sim', registrado_em: new Date().toISOString() });
+  if (!estado.alimentos.includes(a)) registrar('Alimentos', nova);
+  else if (!nova.favorito && !mudouOPronto(a)) remover('Alimentos', a.id); // a cópia só existia pela estrela
+  else substituirVarios('Alimentos', [nova]);
+  salvou(ehFavorito(a) ? 'Tirado dos favoritos' : 'Nos favoritos');
+}
+function linhaAlimento(a, abrir, redesenhar) {
+  const li = linhaCadastro(a.nome, resumoAlimento(a) + (a.medida ? ' · 1 ' + a.medida + ' = ' + textoNumero(a.medida_g) + ' g' : ''), abrir); if (!redesenhar) return li;
+  const b = el('button', 'tr-estrela', ehFavorito(a) ? '★' : '☆'); b.type = 'button'; b.setAttribute('aria-pressed', String(ehFavorito(a))); b.setAttribute('aria-label', 'Favorito: ' + a.nome);
+  b.onclick = (ev) => { ev.stopPropagation(); favoritarAlimento(a); redesenhar(); }; li.lastChild.replaceWith(b); return li;
+}
+/* Busca, botões de categoria e a lista, na tela Alimentos, ao montar a refeição e na marmita.
+ * o = { guarda: { busca, filtro } para continuar de onde parou, antes(busca) -> [[título, [li]]] no alto de "Todos", marmitas(busca) -> [li], vazio(busca) -> elemento } */
+function listaDeAlimentos(c, aoTocar, o = {}) {
+  const g = o.guarda || { busca: '', filtro: '' };
   const cx = el('div', 'rp-busca'); cx.innerHTML = '<svg aria-hidden="true"><use href="#i-rp-busca"/></svg>';
-  const q = el('input'); q.type = 'search'; q.placeholder = 'Buscar alimento'; q.autocomplete = 'off'; q.setAttribute('aria-label', 'Buscar alimento'); cx.appendChild(q); c.appendChild(cx);
-  const box = el('div'); c.appendChild(box);
+  const q = el('input'); q.type = 'search'; q.placeholder = 'Buscar alimento'; q.autocomplete = 'off'; q.setAttribute('aria-label', 'Buscar alimento'); q.value = g.busca; cx.appendChild(q); c.appendChild(cx);
+  const chips = el('div', 'escolhas tr-filtros nt-filtros'); const box = el('div'); c.append(chips, box);
   const listar = () => {
-    box.innerHTML = ''; const b = q.value.trim(); const grupos = o.linhas(b).filter((g) => g[1].length);
-    grupos.forEach(([t, l]) => grupo(box, t, l)); if (!grupos.length) box.appendChild(o.vazio(b));
+    const todos = todosOsAlimentos(), marmitas = o.marmitas ? o.marmitas('') : [];
+    const nomes = [''].concat(todos.some(ehFavorito) ? [FAVORITOS] : [], marmitas.length ? [FILTRO_MARMITAS] : [], todos.some(ehMeuAlimento) ? [FILTRO_MEUS] : [], GRUPOS_ALIMENTO.filter((x) => todos.some((a) => categoriaDe(a) === x)));
+    if (!nomes.includes(g.filtro)) g.filtro = '';
+    const rolagem = chips.scrollLeft; chips.innerHTML = '';
+    nomes.forEach((v) => { const b = el('button', '', v || 'Todos'); b.type = 'button'; b.setAttribute('aria-pressed', String(v === g.filtro)); b.onclick = () => { g.filtro = v; listar(); }; chips.appendChild(b); }); chips.scrollLeft = rolagem;
+    const l = todos.filter((a) => achaAlimento(a, g.busca) && (!g.filtro || (g.filtro === FAVORITOS ? ehFavorito(a) : g.filtro === FILTRO_MEUS ? ehMeuAlimento(a) : categoriaDe(a) === g.filtro)));
+    const linha = (a) => linhaAlimento(a, () => aoTocar(a), listar);
+    const grupos = (o.marmitas && (!g.filtro || g.filtro === FILTRO_MARMITAS) ? [[FILTRO_MARMITAS, o.marmitas(g.busca)]] : []).concat(!g.filtro && o.antes ? o.antes(g.busca) : [], g.filtro === FILTRO_MARMITAS ? [] : GRUPOS_ALIMENTO.map((x) => [x, l.filter((a) => categoriaDe(a) === x).map(linha)])).filter((x) => x[1].length);
+    box.innerHTML = ''; grupos.forEach(([t, x]) => grupo(box, t, x));
+    if (!grupos.length) box.appendChild(o.vazio && !g.filtro ? o.vazio(g.busca) : el('p', 'muted pequeno nada-hoje', 'Nenhum alimento com esse nome' + (g.filtro ? ' em ' + g.filtro : '') + '.'));
   };
-  q.oninput = listar; listar(); return { q, listar };
+  q.oninput = () => { g.busca = q.value.trim(); listar(); }; listar();
 }
-const porGrupo = (lista, linha) => GRUPOS_ALIMENTO.map((g) => [g, lista.filter((a) => (GRUPOS_ALIMENTO.includes(a.grupo) ? a.grupo : 'Outros') === g).map(linha)]);
 
-let buscaAlimentos = ''; // continua ao voltar do cadastro
-function desenharAlimentos() {
-  const box = $('nt-alimentos'); box.innerHTML = '';
-  const linha = (a) => linhaCadastro(a.nome, resumoAlimento(a) + (a.medida ? ' · 1 ' + a.medida + ' = ' + textoNumero(a.medida_g) + ' g' : ''), () => abrirAlimento(a));
-  const meus = new Set(estado.alimentos.map((a) => a.id));
-  const b = buscaDeAlimentos(box, {
-    linhas: (busca) => { const l = todosOsAlimentos().filter((a) => achaAlimento(a, busca)); return [['Meus alimentos', l.filter((a) => meus.has(a.id)).map(linha)]].concat(porGrupo(l.filter((a) => !meus.has(a.id)), linha)); },
-    vazio: () => el('p', 'muted pequeno nada-hoje', 'Nenhum alimento com esse nome.'),
-  });
-  b.q.value = buscaAlimentos; if (buscaAlimentos) b.listar(); b.q.addEventListener('input', () => { buscaAlimentos = b.q.value; });
-}
+const filtroDaTela = { busca: '', filtro: '' }; // continua ao voltar do cadastro
+function desenharAlimentos() { const box = $('nt-alimentos'); box.innerHTML = ''; listaDeAlimentos(box, (a) => abrirAlimento(a), { guarda: filtroDaTela }); }
 $('nt-novo-alimento').onclick = () => abrirAlimento();

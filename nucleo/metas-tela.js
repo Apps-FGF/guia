@@ -18,7 +18,7 @@ function descreverMeta(m) {
   const dias = String(m.dias_semana || '').split(',').filter(Boolean);
   const quais = !dias.length || dias.length === 7 ? 'todos os dias' : SEMANA.filter(([v]) => dias.includes(v)).map(([, n]) => n).join(', ');
   const f = fontesDeMeta()[m.fonte], grupos = gruposDe(m); const so = grupos.length ? nomesDosGrupos(f, grupos) : '';
-  return [m.tipo === 'feito' ? 'Fazer no dia' : (ehLimite(m) ? 'No máximo ' : '') + valorMeta(m, m.alvo) + ' ' + periodoDe(m).por, so && 'só ' + so, ehLimite(m) && periodoDe(m).longo ? '' : quais].filter(Boolean).join(' · ');
+  return [f && f.descrever ? f.descrever(m) : m.tipo === 'feito' ? 'Fazer no dia' : (ehLimite(m) ? 'No máximo ' : '') + valorMeta(m, m.alvo) + ' ' + periodoDe(m).por, so && 'só ' + so, ehLimite(m) && periodoDe(m).longo ? '' : quais].filter(Boolean).join(' · ');
 }
 
 // ---------- A meta num dia ----------
@@ -106,7 +106,7 @@ function metasDaFonte(f, tem) {
 }
 function abrirMeta(item, fonte) {
   const editar = !!item; const fo = fontesDeMeta()[editar ? item.fonte : fonte]; if (!fo) return;
-  if (editar && fo.editar) { fo.editar(); return; }
+  if (editar && fo.editar) { fo.editar(item); return; }
   const medidas = medidasDe(fo); let med = medidas.find((x) => x.id === (editar ? item.medida || '' : '')) || medidas[0];
   if (editar) med = Object.assign({}, med, { tipo: item.tipo, unidade: item.unidade });
   const sentidos = fo.sentidos || ['min']; let sentido = editar ? item.sentido || '' : sentidos[0] === 'max' ? 'max' : '';
@@ -221,7 +221,7 @@ function cartaoMeta(m) {
   if (!per.longo && !cumprida && !diaEscolhido(m, h)) txt = 'Hoje não é dia desta meta';
   else if (per.longo && !ehLimite(m) && !cumprida && e && e.alvo && m.medida !== 'dias') txt += ' · hoje ' + deQuanto(m, e.feito, e.alvo);
   const tela = f.tela || f.modulo.tela;
-  return cartaoDeMeta({ titulo: m.titulo, descricao: [descreverMeta(m), f.origem ? f.origem(m) : ''], parte: feito / alvo, texto: txt, passou, abrir: () => abrirMeta(m),
+  return cartaoDeMeta({ titulo: m.titulo, descricao: [descreverMeta(m), f.origem ? f.origem(m) : ''], parte: alvo ? feito / alvo : 0, texto: alvo ? txt : 'Falta dado no Perfil para calcular', passou: passou && !!alvo, abrir: () => abrirMeta(m),
     botao: f.marcar && e ? [e.pronta ? 'Desmarcar' : 'Marcar', () => f.marcar(h)] : ['Abrir ' + SECOES[tela][0], () => irPara(tela)] });
 }
 /* A meta que o módulo já traz pronta, sem cadastro (campo metaDoDia, em MODULOS): fazer o que ele pôs em cada dia, com tarefas(dia).

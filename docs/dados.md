@@ -18,8 +18,11 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `Suplementos` | id, nome, dose, unidade, avisar_dias, registrado_em | 1.9.0 |
 | `SuplementosDia` | id, suplemento_id, dia, quantidade, registrado_em | 1.9.0 |
 | `EstoqueSuplementos` | id, suplemento_id, tipo, quantidade, registrado_em | 1.9.0 |
-| `Alimentos` | id, nome, grupo, porcao_g, kcal, proteina_g, carbo_g, acucar_g, acucar_add_g, gordura_g, fibra_g, medida, medida_g, fonte, registrado_em | 1.25.0 |
-| `Refeicoes` | id, dia, refeicao, alimento_id, alimento, gramas, kcal, proteina_g, carbo_g, acucar_g, acucar_add_g, gordura_g, fibra_g, registrado_em | 1.25.0 |
+| `Alimentos` | id, nome, grupo, porcao_g, kcal, proteina_g, carbo_g, acucar_g, acucar_add_g, gordura_g, fibra_g, medida, medida_g, fonte, registrado_em, favorito | 1.25.0 (favorito: 1.32.0) |
+| `Refeicoes` | id, dia, refeicao, alimento_id, alimento, gramas, kcal, proteina_g, carbo_g, acucar_g, acucar_add_g, gordura_g, fibra_g, registrado_em, marmitas | 1.25.0 (marmitas: 1.32.0) |
+| `Marmitas` | id, nome, avisar_em, registrado_em | 1.32.0 |
+| `MarmitasItens` | id, marmita_id, ordem, alimento_id, alimento, gramas, kcal, proteina_g, carbo_g, acucar_g, acucar_add_g, gordura_g, fibra_g, registrado_em | 1.32.0 |
+| `EstoqueMarmitas` | id, marmita_id, tipo, quantidade, registrado_em | 1.32.0 |
 | `Livros` | id, titulo, autor, paginas, pagina_inicial, situacao, registrado_em | 1.16.0 |
 | `Leituras` | id, livro_id, dia, tipo, pagina, registrado_em | 1.16.0 |
 | `Grifos` | id, tipo, titulo, texto, fonte_id, fonte, pagina, link, colecao_id, colecao, tags, favorito, criado_em, registrado_em, pasta_id, pasta | 1.17.0 |
@@ -56,7 +59,8 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 - **SuplementosDia:** uma linha por suplemento tomado num dia, com `id` = `suplemento_id@dia`. `quantidade` = a dose naquele dia.
 - **EstoqueSuplementos:** `tipo` = `definir` (contagem) ou `adicionar` (compra). O que resta não é gravado: é a última contagem, mais as compras, menos as doses marcadas depois dela. Dose de um dia anterior à contagem não desconta.
 - **Alimentos:** só os da pessoa. Os valores são para `porcao_g` gramas; `medida` e `medida_g` = medida caseira e quantos gramas ela tem. A tabela pronta fica em `modulos/gomo-alimentos.js`; uma linha com `id` `base-ali-…` é a mudança da pessoa num alimento dela, e apagar a linha volta ao original.
-- **Refeicoes:** uma linha por alimento comido. Os nutrientes são os daquela quantidade e ficam gravados: mudar o alimento depois não muda o passado. `acucar_add_g` vazio = não se sabe.
+- **Refeicoes:** uma linha por alimento comido. Os nutrientes são os daquela quantidade e ficam gravados: mudar o alimento depois não muda o passado. `acucar_add_g` vazio = não se sabe. Marmita comida é uma linha só: `alimento_id` é o id da marmita e `marmitas`, quantas.
+- **Marmitas:** `MarmitasItens` = os alimentos de uma marmita. `EstoqueMarmitas` funciona como `EstoqueSuplementos`, e o que sai é a coluna `marmitas` de `Refeicoes`. `avisar_em` = com quantas restantes avisar.
 - **Livros:** `pagina_inicial` = onde a pessoa já estava ao cadastrar; não conta como leitura (num livro cadastrado como "Já li", é a última página). `situacao` = `quero`, `lendo` ou `parado`. Lido não é gravado: é quem chegou à última página.
 - **Leituras:** uma linha por marcação. `pagina` = onde a pessoa parou; `tipo` = `leitura` ou `recomeco` (ler de novo, volta à página 0). As páginas lidas não são gravadas: são a diferença para a marcação anterior do mesmo livro. Apagar uma marcação do meio passa as páginas dela para a seguinte. Não tem ligação com a planilha do app G_rifo.
 - **Grifos, Fontes, Colecoes e Pastas:** as mesmas colunas do app G_rifo, explicadas em [repositorio.md](repositorio.md).

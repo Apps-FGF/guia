@@ -28,10 +28,12 @@
  *     sugerir: (form, nova, definir) => salvar   campos a mais no cadastro que sugerem o alvo (opcional);
  *                                    definir(valor) preenche o alvo; salvar(alvo) roda ao gravar a meta
  *     adicional: (dia, m) => 0,      quanto o alvo sobe naquele dia, como a água nos dias de treino (só na diária, opcional; não muda o XP)
+ *     alvoNoDia: (m, dia) => n,      o alvo de cada dia, calculado, no lugar do gravado, como o do déficit de calorias; 0 = falta dado, e a meta não conta (só na diária, opcional)
+ *     descrever: (m) => 'Déficit de 300 kcal por dia',   no lugar do texto comum (opcional)
  *     definitivo: true,              um registro fecha o dia: abaixo do alvo, já não dá para completar, como o sono (opcional)
  *     marcar: (dia) => {},           a linha do dia se marca com um toque, sem abrir o registro (opcional)
  *     detalhe: () => '5 g',          texto pequeno na linha do dia (opcional)
- *     criar, editar: () => {},       o módulo usa o cadastro dele no lugar do comum (opcional)
+ *     criar, editar: (m) => {},      o módulo usa o cadastro dele no lugar do comum (opcional)
  *     oculta: true,                  não aparece em Nova meta (opcional)
  *   }]
  * Mudar o alvo ou os dias não mexe no passado: a meta antiga termina (fim) e outra continua dela (seguinte).
@@ -103,7 +105,8 @@ function parteDoPeriodo(m, de) {
 const alvoDoPeriodo = (m, de) => { const p = parteDoPeriodo(m, de); return p === 1 ? Number(m.alvo) : dividir(m, Number(m.alvo) * p, 1); };
 
 // alvo de uma meta diária num dia, com o que o módulo soma nele. O XP (fatos, abaixo) usa o alvo sem isso: registrar um treino não tira o da água
-const alvoDoDia = (m, dia) => { const f = fontesDeMeta()[m.fonte]; return Number(m.alvo) + (f && f.adicional ? f.adicional(dia, m) : 0); };
+const alvoDoDia = (m, dia) => { const f = fontesDeMeta()[m.fonte]; return f && f.alvoNoDia ? f.alvoNoDia(m, dia) : Number(m.alvo) + (f && f.adicional ? f.adicional(dia, m) : 0); };
+const alvoDoXp = (m, dia) => { const f = fontesDeMeta()[m.fonte]; return f && f.alvoNoDia ? f.alvoNoDia(m, dia) : Number(m.alvo); };
 
 /* "No máximo" num dia. Os mesmos campos de metaNoDia, com limite: true e aberta: ainda não dá para dizer se foi cumprida.
  * Passou do limite: falhou na hora. Não passou: só é cumprida quando o período fecha, e só se houve registro (dia sem registro não prova nada). */
@@ -122,6 +125,7 @@ function diaComRegistro(m, de, ate) { const r = registrosDaMeta(m); for (let d =
  *   pronta = a parte do dia está feita. falhou = passou e não dá mais para compensar em outro dia. */
 function metaNoDia(m, dia) {
   if (!metaAtiva(m, dia) || !temFonte(m)) return null;
+  const fo = fontesDeMeta()[m.fonte]; if (fo.alvoNoDia && !fo.alvoNoDia(m, dia)) return null; // falta dado para calcular o alvo
   if (ehLimite(m)) return limiteNoDia(m, dia);
   const h = hoje(); const feito = somaRegistros(m, dia); const per = periodoDe(m);
   if (!diaEscolhido(m, dia) && (!feito || !per.longo)) return null; // na semana e no mês, o que foi feito em outro dia também conta
@@ -162,7 +166,7 @@ function parteDasMetas(dia, modulo) {
 // grava a meta; se o alvo ou os dias mudaram e já há período anterior, começa uma nova versão neste período
 function salvarMeta(nova, antiga) {
   if (!antiga) { registrar('Metas', nova); return; }
-  const mudou = Number(nova.alvo) !== Number(antiga.alvo) || String(nova.dias_semana) !== String(antiga.dias_semana);
+  const mudou = Number(nova.alvo) !== Number(antiga.alvo) || String(nova.dias_semana) !== String(antiga.dias_semana) || nova.fonte !== antiga.fonte || (nova.sentido || '') !== (antiga.sentido || '');
   const corte = periodoDe(antiga).de(hoje());
   if (!mudou || antiga.inicio >= corte) { substituirVarios('Metas', [nova]); return; }
   const id = novoId();
@@ -187,7 +191,7 @@ evolucao.modulo('metas', {
         const p = per.de(d); (periodos[p] || (periodos[p] = [])).push(...porDia[d]);
       });
       Object.keys(periodos).forEach((p) => {
-        const alvo = per.longo ? alvoDoPeriodo(m, p) : Number(m.alvo);
+        const alvo = per.longo ? alvoDoPeriodo(m, p) : alvoDoXp(m, p); if (!alvo) return;
         if (ehLimite(m)) { // vale no último dia do período, depois que ele fecha
           const ate = per.ate(p); if (ate >= hoje() || (m.fim && m.fim < ate) || arred(periodos[p].reduce((s, r) => s + Number(r.valor), 0)) > alvo) return;
           lista.push({ tipo: per.longo ? 'meta.' + m.periodo : 'meta.dia', ref: m.id + '@' + p, dia: ate, marcado: dataDe(somaDias(ate, 1)).toISOString(), motivo: m.titulo, atrasada: false, fator: per.longo ? parteDoPeriodo(m, p) : 1 });

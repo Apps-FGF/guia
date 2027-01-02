@@ -87,7 +87,6 @@ const abrirNutricaoNoDia = (dia) => { irPara('nutricao'); diaTela.nutricao = dia
 /* Metas que só existem se a pessoa criar: não passar de um valor ou chegar a ele. Só por dia: numa semana com dias sem registro,
  * o total ficaria abaixo do limite sem dizer nada. Registro com 0 também conta, porque prova que o dia foi anotado. */
 const METAS_LIVRES = [
-  { fonte: 'gomo.calorias', titulo: 'Calorias', campo: 'kcal', unidade: 'kcal', sentidos: ['max', 'min'], faixa: [800, 10000], sugerir: sugerirCalorias },
   { fonte: 'gomo.acucar', titulo: 'Açúcar adicionado', campo: 'acucar_add_g', unidade: 'g', sentidos: ['max'], faixa: [1, 500], sugerir: sugerirAcucar, porRefeicao: true },
   { fonte: 'gomo.carboidrato', titulo: 'Carboidrato', campo: 'carbo_g', unidade: 'g', sentidos: ['max', 'min'], faixa: [5, 1500], porRefeicao: true },
   { fonte: 'gomo.gordura', titulo: 'Gordura', campo: 'gordura_g', unidade: 'g', sentidos: ['max', 'min'], faixa: [5, 500], porRefeicao: true },
@@ -97,13 +96,90 @@ const metasLivresDeNutricao = () => METAS_LIVRES.map((d) => Object.assign({
   fonte: d.fonte, titulo: d.titulo, tipo: 'quantidade', unidade: d.unidade, periodos: ['dia'], faixa: d.faixa, sentidos: d.sentidos, tela: 'nutricao',
   registros: () => estado.refeicoes.map((x) => ({ dia: x.dia, valor: Number(x[d.campo]) || 0, registrado_em: x.registrado_em, grupo: x.refeicao })), abrir: abrirNutricaoNoDia,
 }, d.sugerir ? { sugerir: d.sugerir } : {}, d.porRefeicao ? { filtro: { nome: 'Refeições', opcoes: () => nomesDeRefeicao().map((n) => [n, n]) } } : {}));
+
+/* Meta de calorias: uma por vez, em três tipos. Cada um é uma fonte, e trocar de tipo continua a meta (seguinte), sem mexer no passado:
+ *   gomo.calorias          alvo = o valor que a pessoa escolheu (no máximo ou chegar a)
+ *   gomo.calorias.media    no máximo o gasto médio, com a média de calorias dos treinos dos últimos 28 dias
+ *   gomo.calorias.deficit  alvo = o déficit; o máximo de cada dia é o gasto dele (com os treinos registrados) menos o déficit
+ * Nos dois últimos o máximo é calculado dia a dia (alvoNoDia, em nucleo/metas.js). Regras em nucleo/fontes.js. */
+const CALORIAS_MINIMAS = 800, DEFICIT = [50, 1000], DIAS_DA_MEDIA = 28;
+function gastoMedio(dia) {
+  const b = basalNoDia(dia); if (!b) return 0;
+  const antes = estado.treinos.filter((t) => t.dia < dia); let n = 0, soma = 0;
+  if (antes.length) {
+    const primeiro = antes.reduce((m, t) => (t.dia < m ? t.dia : m), dia); // quem começou há pouco não divide por 28; com menos de uma semana, divide por 7
+    for (let d = somaDias(dia, -1); n < DIAS_DA_MEDIA && d >= primeiro; d = somaDias(d, -1)) { soma += caloriasDeTreino(d); n++; }
+  }
+  return Math.round((b * ATIVIDADE_DO_DIA + soma / Math.max(7, n)) / 10) * 10;
+}
+const TIPOS_DE_CALORIAS = {
+  'gomo.calorias': { botao: 'Meu valor' },
+  'gomo.calorias.media': { botao: 'Gasto médio', alvoNoDia: (m, dia) => gastoMedio(dia), descrever: () => 'No máximo o seu gasto médio' },
+  'gomo.calorias.deficit': { botao: 'Déficit', alvoNoDia: (m, dia) => { const g = gastoDoDia(dia); return g ? Math.max(CALORIAS_MINIMAS, g - Number(m.alvo)) : 0; }, descrever: (m) => 'Déficit de ' + kcal(m.alvo) + ' por dia' },
+};
+const metaDeCaloriasAtual = () => metasAtuais().find((m) => TIPOS_DE_CALORIAS[m.fonte]);
+const metasDeCalorias = () => Object.keys(TIPOS_DE_CALORIAS).map((fonte, i) => Object.assign({
+  fonte, titulo: 'Calorias', tipo: 'quantidade', unidade: 'kcal', periodos: ['dia'], sentidos: ['max', 'min'], tela: 'nutricao', oculta: i > 0, unica: true,
+  registros: () => estado.refeicoes.map((x) => ({ dia: x.dia, valor: Number(x.kcal) || 0, registrado_em: x.registrado_em })), abrir: abrirNutricaoNoDia,
+  origem: () => (i === 1 ? 'Calculada pelo Perfil e pelos treinos dos últimos ' + DIAS_DA_MEDIA + ' dias' : i === 2 ? 'O máximo sobe nos dias de treino' : ''),
+  criar: () => abrirMetaDeCalorias(metaDeCaloriasAtual()), editar: (m) => abrirMetaDeCalorias(m),
+}, TIPOS_DE_CALORIAS[fonte].alvoNoDia ? { alvoNoDia: TIPOS_DE_CALORIAS[fonte].alvoNoDia, descrever: TIPOS_DE_CALORIAS[fonte].descrever } : {}));
+function abrirMetaDeCalorias(atual) {
+  let fonte = atual ? atual.fonte : 'gomo.calorias', sentido = atual ? atual.sentido || '' : 'max'; let dias = atual && atual.dias_semana ? String(atual.dias_semana).split(',') : SEMANA.map(([v]) => v);
+  const valor = { 'gomo.calorias': fonte === 'gomo.calorias' && atual ? textoNumero(atual.alvo) : '', 'gomo.calorias.deficit': fonte === 'gomo.calorias.deficit' ? textoNumero(atual.alvo) : '' };
+  const h = hoje(), basal = Math.round(basalNoDia(h)), gasto = gastoDoDia(h), treino = Math.round(caloriasDeTreino(h));
+  abrirFolha(atual ? 'Meta de calorias' : 'Nova meta de calorias', (c) => {
+    const f = el('form', 'formulario'); f.noValidate = true;
+    const tipos = segmentado(Object.entries(TIPOS_DE_CALORIAS).map(([v, t]) => [v, t.botao]), fonte, (v) => { fonte = v; montar(); }); tipos.classList.add('tres'); f.appendChild(tipos);
+    const box = el('div', 'formulario'); f.appendChild(box); let q = null; const previa = el('p', 'previa-meta'); previa.setAttribute('role', 'status');
+    const prever = () => {
+      const v = q ? lerQtd(q.value) : 0; if (q) valor[fonte] = q.value; let t = '';
+      if (fonte === 'gomo.calorias') t = !v ? 'Coloque quantas calorias por dia.' : sentido === 'max' ? 'Cumprida quando o dia termina sem passar de ' + kcal(v) + '.' : 'Cumprida quando você chega a ' + kcal(v) + ' no dia.';
+      else if (!basal) t = 'Falta preencher o Perfil.';
+      else if (fonte === 'gomo.calorias.media') t = 'Hoje, no máximo ' + kcal(gastoMedio(h)) + '. O valor acompanha o seu peso e os seus treinos.';
+      else if (!v) t = 'Coloque de quanto é o déficit.';
+      else {
+        const max = Math.max(CALORIAS_MINIMAS, gasto - v), sem = Math.round(basal * ATIVIDADE_DO_DIA) - v;
+        t = 'Hoje: gasto de ' + kcal(gasto) + (treino ? ', com ' + kcal(treino) + ' de treino' : '') + ', menos ' + kcal(v) + ' = no máximo ' + kcal(max) + '. Cada treino registrado aumenta o máximo do dia.'
+          + (sem < CALORIAS_MINIMAS ? ' O app não deixa o máximo ficar abaixo de ' + kcal(CALORIAS_MINIMAS) + '.' : '') + (sem < basal ? ' Num dia sem treino, fica abaixo do seu gasto em repouso (' + kcal(basal) + '): vale combinar com um nutricionista.' : '');
+      }
+      previa.textContent = t;
+    };
+    function montar() {
+      box.innerHTML = ''; q = null;
+      const num = (rotulo, ex) => { q = campo(box, rotulo, 'input', { inputmode: 'numeric', autocomplete: 'off', placeholder: ex }, valor[fonte]); q.oninput = prever; };
+      if (fonte === 'gomo.calorias') {
+        box.appendChild(segmentado([['', 'Chegar a'], ['max', 'No máximo']], sentido, (v) => { sentido = v; prever(); })); num('Calorias por dia (kcal)', 'ex.: 2.000');
+        if (basal) box.appendChild(el('p', 'muted pequeno dica-campo', 'Para comparar: seu gasto médio estimado é de ' + kcal(gastoMedio(h)) + ' por dia.'));
+      } else if (!basal) {
+        box.appendChild(el('p', 'muted', 'Esta meta usa o seu gasto, que depende de peso, altura, nascimento e sexo.')); const b = el('button', 'link', 'Preencher meu perfil'); b.type = 'button'; b.onclick = abrirPerfil; box.appendChild(b);
+      } else if (fonte === 'gomo.calorias.media') box.appendChild(el('p', 'muted pequeno dica-campo', 'É o gasto do seu dia mais a média de calorias dos treinos dos últimos ' + DIAS_DA_MEDIA + ' dias. O máximo é quase o mesmo todo dia, com ou sem treino.'));
+      else num('Déficit por dia (kcal)', 'ex.: 300');
+      prever();
+    }
+    f.appendChild(el('span', 'rot-campo', 'Em quais dias')); const esc = el('div', 'escolhas dias-semana'); f.appendChild(esc);
+    SEMANA.forEach(([v, n]) => { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', String(dias.includes(v))); b.onclick = () => { dias = dias.includes(v) ? dias.filter((d) => d !== v) : dias.concat(v); b.setAttribute('aria-pressed', String(dias.includes(v))); }; esc.appendChild(b); });
+    f.appendChild(previa); montar();
+    if (atual) {
+      f.appendChild(el('p', 'muted pequeno', 'A mudança vale de hoje em diante. O que já passou fica como estava.'));
+      const enc = el('button', 'link', 'Encerrar a meta e guardar o histórico'); enc.type = 'button'; enc.onclick = () => { if (!confirm('Encerrar a meta de calorias? O histórico continua guardado.')) return; encerrarMeta(atual); fecharFolha(); salvou('Meta encerrada'); }; f.appendChild(enc);
+    }
+    botoesForm(f, !!atual, () => { if (!confirm('Apagar a meta de calorias? O XP que você já ganhou continua.')) return; remover('Metas', atual.id); fecharFolha(); salvou('Meta apagada'); });
+    f.onsubmit = (ev) => {
+      ev.preventDefault(); const v = q ? lerQtd(q.value) : gastoMedio(h); const recusar = (t) => { avisar(t, 4000); if (q) q.focus(); };
+      if (fonte !== 'gomo.calorias' && !basal) { avisar('Preencha o Perfil primeiro'); return; }
+      if (fonte === 'gomo.calorias' && !(v >= CALORIAS_MINIMAS && v <= 10000)) { recusar('Coloque entre ' + kcal(CALORIAS_MINIMAS) + ' e ' + kcal(10000)); return; }
+      if (fonte === 'gomo.calorias.deficit' && !(v >= DEFICIT[0] && v <= DEFICIT[1])) { recusar('Coloque um déficit entre ' + DEFICIT[0] + ' e ' + kcal(DEFICIT[1])); return; }
+      if (!dias.length) { avisar('Escolha pelo menos um dia da semana'); return; }
+      salvarMeta({ id: atual ? atual.id : novoId(), titulo: atual ? atual.titulo : 'Calorias', modulo: 'gomo', fonte, tipo: 'quantidade', periodo: 'dia', alvo: Math.round(v), unidade: 'kcal', dias_semana: dias.length === 7 ? '' : dias.slice().sort().join(','),
+        inicio: atual ? atual.inicio : h, fim: '', seguinte: '', registrado_em: new Date().toISOString(), medida: '', filtro: '', sentido: fonte === 'gomo.calorias' ? sentido : 'max' }, atual);
+      fecharFolha(); salvou(atual ? 'Meta salva' : 'Meta criada');
+    };
+    c.appendChild(f);
+  });
+}
 // gasto de um dia sem treino, para servir de referência
 const gastoSemTreino = () => Math.round(basalNoDia(hoje()) * ATIVIDADE_DO_DIA);
-function sugerirCalorias(box, nova, definir) {
-  const g = gastoSemTreino();
-  box.appendChild(el('p', 'muted pequeno dica-campo', g ? 'Seu gasto estimado num dia sem treino é de ' + kcal(g) + '. O app não sugere quanto cortar ou aumentar: isso vale combinar com um nutricionista.' : 'Com peso, altura, nascimento e sexo no Perfil, o app mostra o seu gasto estimado aqui.'));
-  if (g) { const b = el('button', 'link', 'Usar o gasto estimado'); b.type = 'button'; b.onclick = () => definir(g); box.appendChild(b); }
-}
 function sugerirAcucar(box, nova, definir) {
   const g = Math.round(gastoSemTreino() * 0.1 / 4); // 10% das calorias; 1 g de açúcar tem 4 kcal
   box.appendChild(el('p', 'muted pequeno dica-campo', (g ? 'A OMS recomenda menos de 10% das calorias do dia. Pelo seu gasto estimado, dá cerca de ' + g + ' g. ' : '') + 'Alimento sem essa informação conta como zero.'));
@@ -151,13 +227,9 @@ function abrirComida(nome, dia) {
       abrirQuantidade({ alimento: a, refeicao, dia });
     };
     const ultimo = {}; estado.refeicoes.forEach((x) => { if (!(ultimo[x.alimento_id] > x.registrado_em)) ultimo[x.alimento_id] = x.registrado_em; });
-    const linha = (a) => linhaCadastro(a.nome, resumoAlimento(a), () => escolher(a));
-    buscaDeAlimentos(c, {
-      linhas: (busca) => {
-        const l = todosOsAlimentos().filter((a) => achaAlimento(a, busca));
-        const rec = l.filter((a) => ultimo[a.id]).sort((a, b) => (ultimo[a.id] < ultimo[b.id] ? 1 : -1)).slice(0, busca ? 99 : 8);
-        return [['Usados há pouco', rec.map(linha)]].concat(porGrupo(l.filter((a) => !rec.includes(a)), linha));
-      },
+    listaDeAlimentos(c, escolher, {
+      marmitas: (busca) => marmitasEmOrdem().filter((m) => achaAlimento(m, busca)).map((m) => { const a = comoAlimento(m); return linhaCadastro(m.nome, textoEstoque(estoqueDaMarmita(m)) + ' · ' + kcal(a.kcal) + ' · ' + gr(a.proteina_g) + ' de proteína', () => escolher(a)); }),
+      antes: (busca) => [['Usados há pouco', todosOsAlimentos().filter((a) => ultimo[a.id] && achaAlimento(a, busca)).sort((a, b) => (ultimo[a.id] < ultimo[b.id] ? 1 : -1)).slice(0, 8).map((a) => linhaAlimento(a, () => escolher(a)))]],
       vazio: (busca) => {
         const box = el('div', 'nt-sem'); box.appendChild(el('p', 'muted', 'Não achei "' + busca + '". Cadastre com os números do rótulo:'));
         const b = el('button', 'primario largo', 'Cadastrar ' + busca); b.type = 'button'; b.onclick = () => abrirAlimento(null, escolher, busca.charAt(0).toUpperCase() + busca.slice(1)); box.appendChild(b); return box;
@@ -168,7 +240,7 @@ function abrirComida(nome, dia) {
 /* Quanto comeu. o = { alimento, refeicao, dia } para registrar ou { linha } para mudar.
  * Ao mudar, os valores por grama são os da época, não os do cadastro. */
 function abrirQuantidade(o) {
-  const x = o.linha, a = x ? alimentoPorId(x.alimento_id) : o.alimento; const nome = x ? x.alimento : a.nome, refeicao = x ? x.refeicao : o.refeicao, dia = x ? x.dia : o.dia;
+  const x = o.linha, a = x ? alimentoPorId(x.alimento_id) || marmitaPorId(x.alimento_id) : o.alimento; let nome = x ? x.alimento : a.nome, refeicao = x ? x.refeicao : o.refeicao, dia = x ? x.dia : o.dia;
   const pg = {}; NUTRIENTES.forEach(([c]) => { pg[c] = x ? (Number(x.gramas) > 0 ? (Number(x[c]) || 0) / Number(x.gramas) : 0) : porGrama(a, c); });
   const semAdicionado = semValor(x ? x.acucar_add_g : a.acucar_add_g);
   const antes = x || estado.refeicoes.filter((r) => r.alimento_id === a.id).sort((p, q) => (p.registrado_em < q.registrado_em ? 1 : -1))[0]; // sugere a última quantidade
@@ -178,6 +250,7 @@ function abrirQuantidade(o) {
   abrirFolha(refeicao + (dia === hoje() ? '' : ' · ' + diaCurto(dia)), (c) => {
     const f = el('form', 'formulario'); f.noValidate = true; f.appendChild(el('b', 'nt-nome', nome));
     const ler = () => { const n = lerNumero(semMilhar(q.value)); return umaCasa(emMedida ? n * med.medida_g : n); };
+    if (o.escolherRefeicao) { const s = campo(f, 'Refeição', 'select', { opcoes: nomesDeRefeicao() }, refeicao); s.onchange = () => { refeicao = s.value; $('folha-titulo').textContent = refeicao; }; }
     if (med) f.appendChild(segmentado([['m', med.medida.charAt(0).toUpperCase() + med.medida.slice(1) + ' (' + textoNumero(med.medida_g) + ' g)'], ['g', 'Gramas']], emMedida ? 'm' : 'g', (v) => { const g = ler(); emMedida = v === 'm'; q.value = noCampo(g); rotular(); botoes(); }));
     const q = campo(f, 'Quantidade', 'input', { inputmode: 'decimal', autocomplete: 'off', placeholder: '0' }, noCampo(gramas0)); const rotulo = q.parentNode.firstChild;
     const rotular = () => { rotulo.textContent = emMedida ? 'Quantas (' + med.medida + ')' : 'Quantidade (g)'; };
@@ -198,7 +271,9 @@ function abrirQuantidade(o) {
       const g = ler(); if (!(g > 0 && g <= 5000)) { avisar('Coloque a quantidade, até 5.000 g'); q.focus(); return false; }
       const n = { id: x ? x.id : novoId(), dia, refeicao, alimento_id: x ? x.alimento_id : a.id, alimento: nome, gramas: g, registrado_em: x ? x.registrado_em : new Date().toISOString() };
       NUTRIENTES.forEach(([k]) => { n[k] = arred(pg[k] * g); }); if (semAdicionado) n.acucar_add_g = '';
-      gravarComida([n], !!x); fecharFolha(); salvou(x ? 'Quantidade alterada' : nome.split(',')[0] + ', ' + gr(g)); return true;
+      // quantas marmitas: é o que sai do estoque. Ao mudar a quantidade, vale a receita da época
+      n.marmitas = x ? (Number(x.marmitas) ? arred(x.marmitas * g / x.gramas) : '') : a.marmita ? arred(g / a.medida_g) : '';
+      gravarComida([n], !!x); fecharFolha(); salvou(x ? 'Quantidade alterada' : nome.split(',')[0] + ', ' + (a.marmita ? qtdMarmitas(n.marmitas) + (estoqueDaMarmita(a.marmita) === null ? '' : ' · ' + textoEstoque(estoqueDaMarmita(a.marmita))) : gr(g))); return true;
     };
     f.onsubmit = (ev) => { ev.preventDefault(); gravar(); };
     c.appendChild(f);
@@ -226,6 +301,7 @@ function linhaDeMetaLivre(m, e) {
 function escolherMetaDeNutricao() {
   abrirFolha('Meta de nutrição', (c) => {
     const ul = el('ul'); c.appendChild(ul);
+    ul.appendChild(linhaCadastro('Calorias', 'um valor seu, o gasto médio ou um déficit', () => abrirMetaDeCalorias(metaDeCaloriasAtual())));
     METAS_LIVRES.forEach((d) => ul.appendChild(linhaCadastro(d.titulo, d.sentidos.length > 1 ? 'no máximo ou chegar a, por dia' : 'no máximo, por dia', () => {
       const tem = metasAtuais().filter((m) => m.fonte === d.fonte); if (tem.length) metasDaFonte(fontesDeMeta()[d.fonte], tem); else abrirMeta(null, d.fonte);
     })));
@@ -256,7 +332,7 @@ function desenharNutricao() {
   }
 
   const ms = $('nt-metas'); ms.innerHTML = ''; METAS_NUTRI.forEach((d) => ms.appendChild(linhaDeMeta(d, dia, t)));
-  metasDoDia(dia, 'gomo').filter((x) => METAS_LIVRES.some((d) => d.fonte === x.m.fonte)).sort((a, b) => ordenarTitulo(a.m, b.m)).forEach((x) => ms.appendChild(linhaDeMetaLivre(x.m, x.e)));
+  metasDoDia(dia, 'gomo').filter((x) => TIPOS_DE_CALORIAS[x.m.fonte] || METAS_LIVRES.some((d) => d.fonte === x.m.fonte)).sort((a, b) => ordenarTitulo(a.m, b.m)).forEach((x) => ms.appendChild(linhaDeMetaLivre(x.m, x.e)));
   const criar = el('button', 'link', 'Criar outra meta'); criar.type = 'button'; criar.onclick = escolherMetaDeNutricao; ms.appendChild(criar);
   const nums = $('nt-nums'); numerosNutri(nums, t, ['carbo_g', 'gordura_g', 'acucar_g']);
   if (t.acucar_add_g) nums.lastChild.appendChild(el('small', '', gr(t.acucar_add_g) + ' adicionado'));
@@ -264,7 +340,7 @@ function desenharNutricao() {
   const box = $('nt-refeicoes'); box.innerHTML = ''; const refs = refeicoesDoDia(dia);
   refs.forEach(([nome, linhas]) => {
     const s = somaNutri(linhas);
-    grupo(box, nome, linhas.map((x) => linhaCadastro(x.alimento, gr(x.gramas) + ' · ' + kcal(x.kcal) + ' · ' + gr(x.proteina_g) + ' de proteína', () => abrirQuantidade({ linha: x }))));
+    grupo(box, nome, linhas.map((x) => linhaCadastro(x.alimento, (Number(x.marmitas) ? qtdMarmitas(Number(x.marmitas)) : gr(x.gramas)) + ' · ' + kcal(x.kcal) + ' · ' + gr(x.proteina_g) + ' de proteína', () => abrirQuantidade({ linha: x }))));
     box.lastChild.previousSibling.appendChild(el('span', 'rot-extra', kcal(s.kcal) + ' · ' + gr(s.proteina_g) + ' prot.'));
     const b = el('button', 'link nt-mais', '+ Alimento'); b.type = 'button'; b.setAttribute('aria-label', 'Adicionar alimento em ' + nome); b.onclick = () => abrirComida(nome, dia); box.lastChild.appendChild(b);
   });

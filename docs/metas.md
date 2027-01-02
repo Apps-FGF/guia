@@ -11,7 +11,7 @@ Meta não é tarefa. **Tarefa** é o que a pessoa cria na tela Tarefas do G•ui
 - **Mensal** (ex.: 600 páginas; desde a 1.16.0): a mesma conta da semanal, do dia 1 ao último dia do mês. Criada no meio do mês, o primeiro é proporcional.
 - **No máximo** (`sentido` = `max`, desde a 1.27.0): não passar do alvo. Passou, falhou na hora. Não passou, só é cumprida quando o período fecha, e só se houve registro nele. Antes disso não entra no anel. O XP sai no último dia do período.
 - O que se conta, o filtro e o período não mudam depois de criada a meta. Para contar outra coisa, cria-se outra. Duas metas iguais (`mesmaMeta`) não são aceitas.
-- Mudar o alvo ou os dias vale do período atual em diante.
+- Mudar o alvo ou os dias vale do período atual em diante. Uma tela própria também pode trocar a `fonte` ou o `sentido` por `salvarMeta`, com a mesma regra (os tipos da meta de calorias).
 
 ## Como um módulo traz as metas dele
 
@@ -37,7 +37,7 @@ unica: true, origem: (m) => 'Calculada pelo seu peso', tela: 'treino',
 
 `medidas`: a primeira, de id vazio, usa `valor`; `vezes` conta 1 por registro; `dias`, 1 por dia; as outras leem `outros[id]`. `filtro` confere com `grupo`. `unica`: em Nova meta, abre a que já existe. `origem`: de onde saiu o alvo. `tela`: o que o cartão abre.
 
-Outros opcionais: `faixa` (menor e maior alvo aceitos) e `sugerir` (campos a mais no cadastro que calculam o alvo). Exemplo real: `modulos/ginga.js`. `periodos` aceita `dia`, `semana` e `mes`; o primeiro é o sugerido. Os textos e os limites de cada período estão em `PERIODOS` (`nucleo/metas.js`). `adicional(dia, m)` soma ao alvo de uma meta diária naquele dia, sem mudar o XP (a água nos dias de treino). `definitivo: true` diz que um registro fecha o dia: a noite de sono abaixo do alvo já aparece como não cumprida. Para quem tem cadastro próprio, como os suplementos (`modulos/gomo.js`): `marcar(dia)` (a linha se marca com um toque), `detalhe()`, `criar()`, `editar()` e `oculta`.
+Outros opcionais: `faixa` (menor e maior alvo aceitos) e `sugerir` (campos a mais no cadastro que calculam o alvo). Exemplo real: `modulos/ginga.js`. `periodos` aceita `dia`, `semana` e `mes`; o primeiro é o sugerido. Os textos e os limites de cada período estão em `PERIODOS` (`nucleo/metas.js`). `adicional(dia, m)` soma ao alvo de uma meta diária naquele dia, sem mudar o XP (a água nos dias de treino). `alvoNoDia(m, dia)` calcula o alvo de uma meta diária naquele dia, no lugar do `alvo` gravado (as calorias pelo gasto ou pelo déficit); 0 = falta dado, e a meta não conta. Com ele, `descrever(m)` traz o texto do alvo. Ambos desde a 1.32.0. `definitivo: true` diz que um registro fecha o dia: a noite de sono abaixo do alvo já aparece como não cumprida. Para quem tem cadastro próprio, como os suplementos (`modulos/gomo.js`): `marcar(dia)` (a linha se marca com um toque), `detalhe()`, `criar()`, `editar()` e `oculta`.
 
 A meta conta no dia do módulo dela: use `metasQueContam(dia, id)` em `progresso` e, para a parte já feita aparecer no anel do Início, `parteDasMetas(dia, id)` em `parte(dia)`. Na Agenda aparecem as metas de todos os módulos.
 

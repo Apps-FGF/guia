@@ -59,6 +59,7 @@
   <symbol id="i-repositorio" viewBox="0 0 24 24"><path d="M15.2 4.3 18.7 7.8 9.4 17.1 5 18l.9-4.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M4 21h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-agua" viewBox="0 0 24 24"><path d="M12 3.2s6.2 6.6 6.2 11.2a6.2 6.2 0 0 1-12.4 0C5.8 9.8 12 3.2 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.2 14.6a2.9 2.9 0 0 0 2.6 2.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-sono" viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M15.5 4.5h3l-3 3.5h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-marmita" viewBox="0 0 24 24"><path d="M4 10h16l-1.3 8.2a2 2 0 0 1-2 1.8H7.300a2 2 0 0 1-2-1.800zM3 7.200h18V10H3zM9 7V4.500h6V7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   <symbol id="i-suplemento" viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M7 7h10v12.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M7 11h10v5H7z" fill="currentColor" opacity=".35"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.8 12 3.8l8.5 7V20a1 1 0 0 1-1 1H15v-6.2H9V21H4.5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   <symbol id="i-perfil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 20.5c.6-3.9 3.7-6.3 7.5-6.3s6.9 2.4 7.5 6.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
@@ -443,8 +444,19 @@
   </div>
   <div data-secao="alimentos" class="escondido">
     <button class="primario largo com-icone" type="button" id="nt-novo-alimento"><svg><use href="#i-mais"/></svg>Novo alimento</button>
-    <p class="muted pequeno legenda">A tabela já vem com alimentos comuns. Toque em um para ver, mudar ou dar uma medida caseira.</p>
+    <p class="muted pequeno legenda">A tabela já vem com alimentos comuns. Toque em um para ver, mudar ou dar uma medida caseira, e na estrela para favoritar.</p>
     <div id="nt-alimentos"></div>
+  </div>
+  <!-- ===== G)omo: marmitas (modulos/gomo-marmitas.js) ===== -->
+  <div data-secao="marmitas" class="escondido">
+    <div class="anel-centro" id="mm-anel"></div>
+    <div id="mm-avisos"></div>
+    <div id="mm-lista"></div>
+    <section class="card vazio escondido" id="mm-vazio">
+      <svg class="ic-grande"><use href="#i-marmita"/></svg>
+      <b>Nenhuma marmita ainda</b>
+      <p class="muted pequeno">Monte a marmita com os alimentos e diga quantas você fez. Quando comer, o app soma na Nutrição e desconta do estoque. Toque no + para começar.</p>
+    </section>
   </div>
 
   <!-- ===== G_rifo: Repositório (modulos/grifo-repositorio.js) ===== -->
@@ -650,6 +662,7 @@
 <script src="modulos/gomo.js"></script>
 <script src="modulos/gomo-alimentos.js"></script>
 <script src="modulos/gomo-nutricao.js"></script>
+<script src="modulos/gomo-marmitas.js"></script>
 <script src="modulos/grifo-biblioteca.js"></script>
 <script src="modulos/grifo-texto.js"></script>
 <script src="modulos/grifo-repositorio.js"></script>

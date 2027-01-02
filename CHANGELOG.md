@@ -2,6 +2,17 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.32.0 · 02/01/2027
+
+**Alimentos por categoria, marmitas com estoque e a nova meta de calorias**, no G)omo.
+
+- **Alimentos:** divididos por categoria, com filtros no alto da lista e estrela de favorito, como nos exercícios. Vale na lista de alimentos e ao registrar uma refeição.
+- **Marmitas:** tela nova. Monte a marmita com os alimentos dela e diga quantas fez. Se pesou tudo junto, o app divide pela quantidade de marmitas.
+- **Estoque de marmitas:** "Comer" registra a refeição e desconta uma. Apagar a refeição devolve. O app avisa quando restam poucas.
+- **Meta de calorias**, de três jeitos: o seu valor, o seu gasto médio dos últimos 28 dias ou um déficit. No déficit, o máximo do dia sobe com os treinos registrados.
+- Mudar o tipo da meta vale de hoje em diante. Os dias que passaram ficam como estavam.
+- Três abas novas na planilha (`Marmitas`, `MarmitasItens` e `EstoqueMarmitas`) e uma coluna nova no fim de `Alimentos` e de `Refeicoes`.
+
 ## 1.30.0 · 02/01/2027
 
 **Programa ativo ao salvar, com os dias que já passaram**, no Treino.

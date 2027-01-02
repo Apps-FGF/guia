@@ -9,7 +9,7 @@
 'use strict';
 
 // linhas que pertencem a outra e são refeitas junto com ela: entram só com o "pai", para não misturar duas versões dele
-const FILHOS = { TreinosExercicios: { campo: 'pai_id', pais: ['MeusTreinos', 'Treinos'] }, ProgramasTreinos: { campo: 'programa_id', pais: ['Programas'] } };
+const FILHOS = { TreinosExercicios: { campo: 'pai_id', pais: ['MeusTreinos', 'Treinos'] }, ProgramasTreinos: { campo: 'programa_id', pais: ['Programas'] }, MarmitasItens: { campo: 'marmita_id', pais: ['Marmitas'] } };
 
 // ---------- 1. Ler o arquivo ----------
 // separa um .csv por ";" (ou outro separador) em linhas de células; aspas protegem ; e quebra de linha
@@ -176,7 +176,7 @@ function unirCadastros(listas) {
   const umSo = (l, nome) => l.filter((y) => semAcento(y.nome).trim() === semAcento(nome).trim()).length === 1;
   const ex = de('Exercicios', (x, y) => chaveDoExercicio(x) === chaveDoExercicio(y) || (umSo(todosEx, x.nome) && umSo(estado.exercicios, y.nome) && combina(x, y))); const ali = de('Alimentos'); const sup = de('Suplementos', (x, y) => x.unidade === y.unidade);
   listas.TreinosExercicios.forEach((x) => { x.exercicio_id = ex[x.exercicio_id] || x.exercicio_id; });
-  listas.Refeicoes.forEach((x) => { x.alimento_id = ali[x.alimento_id] || x.alimento_id; });
+  listas.Refeicoes.concat(listas.MarmitasItens).forEach((x) => { x.alimento_id = ali[x.alimento_id] || x.alimento_id; });
   listas.SuplementosDia.forEach((x) => { const id = sup[x.suplemento_id]; if (id) { x.suplemento_id = id; x.id = id + '@' + x.dia; } });
   listas.Metas.forEach((m) => { Object.keys(sup).forEach((id) => { if (m.fonte === FONTE_SUPLEMENTO + '.' + id) m.fonte = FONTE_SUPLEMENTO + '.' + sup[id]; }); });
   // o estoque daqui continua sendo o daqui: duas contagens misturadas não dariam um número certo
