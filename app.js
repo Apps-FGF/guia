@@ -62,10 +62,10 @@ function montarJson() {
 }
 const chaveBackup = () => 'guia-backup-' + (ehLocal() ? sessao.id : 'google');
 
-async function compartilharArquivo(conteudo, nome, tipo) {
+async function compartilharArquivo(conteudo, nome, tipo, titulo) {
   const arq = new File([conteudo], nome, { type: tipo });
   if (navigator.canShare && navigator.canShare({ files: [arq] })) {
-    try { await navigator.share({ files: [arq], title: 'Backup Gênese' }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+    try { await navigator.share({ files: [arq], title: titulo || 'Backup Gênese' }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
   }
   const a = el('a'); a.href = URL.createObjectURL(arq); a.download = arq.name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);

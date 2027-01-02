@@ -317,6 +317,14 @@
   <div data-secao="tr-programas" class="escondido">
     <button class="primario largo com-icone" type="button" id="tr-novo-programa"><svg><use href="#i-mais"/></svg>Novo programa</button>
     <div id="tr-c-programas"></div>
+    <!-- ficha padrão (modulos/ginga-ficha.js) -->
+    <div class="rotulo">Ficha pronta</div>
+    <section class="card">
+      <p class="muted pequeno sem-margem">Preencha o modelo numa planilha, ou receba de um professor, e suba aqui. O app monta os exercícios, os treinos e o programa.</p>
+      <button class="primario largo espaco-cima" type="button" id="tr-subir-ficha">Subir uma ficha</button>
+      <button class="cinza largo espaco-cima" type="button" id="tr-baixar-ficha">Baixar o modelo</button>
+      <input type="file" id="tr-arq-ficha" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+    </section>
   </div>
   <div data-secao="tr-modelos" class="escondido">
     <button class="primario largo com-icone" type="button" id="tr-novo-modelo"><svg><use href="#i-mais"/></svg>Novo treino</button>
@@ -605,6 +613,7 @@
 <script src="modulos/ginga-calorias.js"></script>
 <script src="modulos/ginga-treino.js"></script>
 <script src="modulos/ginga-treino-cadastro.js"></script>
+<script src="modulos/ginga-ficha.js"></script>
 <script src="modulos/ginga.js"></script>
 <script src="modulos/giro-cadastro.js"></script>
 <script src="modulos/giro-lancar.js"></script>
@@ -621,5 +630,6 @@
 <script src="nucleo/avisos.js"></script>
 <script src="app.js"></script>
 <script src="nucleo/importar.js"></script>
+<script src="nucleo/planilha.js"></script>
 </body>
 </html>

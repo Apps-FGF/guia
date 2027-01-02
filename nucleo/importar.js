@@ -12,14 +12,14 @@
 const FILHOS = { TreinosExercicios: { campo: 'pai_id', pais: ['MeusTreinos', 'Treinos'] }, ProgramasTreinos: { campo: 'programa_id', pais: ['Programas'] } };
 
 // ---------- 1. Ler o arquivo ----------
-// separa um .csv por ";" em linhas de células; aspas protegem ; e quebra de linha
-function lerCsv(txt) {
+// separa um .csv por ";" (ou outro separador) em linhas de células; aspas protegem ; e quebra de linha
+function lerCsv(txt, sep = ';') {
   const linhas = []; let linha = [], cel = '', aspas = false;
   for (let i = 0; i < txt.length; i++) {
     const c = txt[i];
     if (aspas) { if (c !== '"') cel += c; else if (txt[i + 1] === '"') { cel += '"'; i++; } else aspas = false; }
     else if (c === '"') aspas = true;
-    else if (c === ';') { linha.push(cel); cel = ''; }
+    else if (c === sep) { linha.push(cel); cel = ''; }
     else if (c === '\n') { linha.push(cel.replace(/\r$/, '')); linhas.push(linha); linha = []; cel = ''; }
     else cel += c;
   }

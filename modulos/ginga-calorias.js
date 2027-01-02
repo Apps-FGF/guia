@@ -88,8 +88,9 @@ function estimarCalorias(o) {
   const basal = basalNoDia(o.dia); const porHora = basal ? basal / 24 : peso;
   return { met: Math.round(10 * metMin / minutos) / 10, como: partes.join(' e ') + ', esforço ' + NIVEIS_ESFORCO[nivel], basal: !!basal, totais: Math.round(metMin * porHora / 60), ativas: Math.round(Math.max(0, metMin - minutos) * porHora / 60) };
 }
-// duração pelas séries: cada uma leva 3 s por repetição mais 90 s de descanso
-const minutosPelasSeries = (itens) => Math.round(itens.reduce((t, g) => t + g.linhas.reduce((s, l) => s + (Number(l.series) || 1) * ((Number(l.repeticoes) || 10) * 3 + 90), 0), 0) / 60);
+// duração pelas séries: cada uma leva 3 s por repetição (ou o tempo dela) mais o descanso do exercício, ou 90 s se ele não tiver
+const segundosDaSerie = (l) => { const n = Number(l.repeticoes), q = n ? (n + (Number(l.repeticoes_max) || n)) / 2 : 0; return l.medida === 's' ? q || 30 : l.medida === 'min' ? (q || 1) * 60 : (q || 10) * 3; };
+const minutosPelasSeries = (itens) => Math.round(itens.reduce((t, g) => t + g.linhas.reduce((s, l) => s + (Number(l.series) || 1) * (segundosDaSerie(l) + segundosDeDescanso(g.descanso)), 0), 0) / 60);
 
 /* Água a mais pelo volume de treino do dia (ml), em minutos somados, pela tabela de Fernando, a mesma do app G/inga.
  * Treino registrado só pelos exercícios entra com o tempo das séries: mais séries, mais minutos, mais água. Com algum cárdio no dia, vale a tabela do cárdio para o total de minutos. */

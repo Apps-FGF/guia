@@ -34,7 +34,7 @@ A faixa de 30 a 35 ml por quilo vem da diretriz CG32 do NICE, feita para pacient
 - **MET:** tipo de treino e esforço (1 a 3, leve; 4 a 6 ou sem nota, moderado; 7 e 8, vigoroso; 9 e 10, muito vigoroso). Com distância, vale a velocidade. Exercícios: média pelas séries (aquecimento conta metade). Tabelas e códigos em `modulos/ginga-calorias.js`, conferidos no site do Compêndio.
 - **Tempo que conta:** pelo tempo, a duração inteira; pelos exercícios, só o tempo das séries; pelos dois, a duração uma vez só, com o pedaço das séries pelos exercícios e o resto pelo tipo de treino. Essa divisão é escolha do app.
 - **Gasto parado por hora:** taxa basal de Mifflin-St Jeor ÷ 24. Sem sexo, idade ou altura, 1 kcal por kg.
-- **Duração pelas séries:** 3 s por repetição e 90 s de descanso.
+- **Duração pelas séries:** 3 s por repetição e 90 s de descanso, ou o descanso do exercício, se houver.
 
 Ligar a nota de esforço aos níveis, os 3 s por repetição e os valores de "Outro" são escolhas do app. O resultado é estimativa.
 

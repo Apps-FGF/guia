@@ -37,7 +37,7 @@ const FONTES_METAS = [{
     'Na corrida, na caminhada, no ciclismo e na natação com a distância, vale a velocidade. Nos exercícios, a média deles pelo número de séries.',
     'Sem relógio, você escolhe o que conta: a duração inteira, só o tempo das séries ou os dois. Com os dois, a duração conta uma vez só: o tempo das séries pelos exercícios e o resto pelo tipo de treino.',
     'Gasto parado, para homens: (10 × peso + 6,25 × altura em cm − 5 × idade + 5) ÷ 24. Para mulheres, − 161 no lugar de + 5. Sem esses dados no Perfil: 1 kcal por quilo por hora.',
-    'Duração pelas séries: 3 segundos por repetição e 90 de descanso por série.',
+    'Duração pelas séries: 3 segundos por repetição e 90 de descanso por série, ou o descanso que você pôs no exercício.',
   ],
   explicacao: [
     'A OMS conta atividade aeróbica, e cada minuto vigoroso vale por dois moderados. O app soma todos os minutos de treino do mesmo jeito, para a conta ficar simples.',

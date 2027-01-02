@@ -27,19 +27,60 @@ const nomeDoExercicio = (g) => (exercicioPorId(g.exercicio_id) || {}).nome || g.
 const treinoDoPlano = (p) => estado.treinos.find((t) => t.plano_id === p.id);
 const planejadosDoDia = (dia) => estado.planejados.filter((p) => p.dia === dia).sort((a, b) => (a.id < b.id ? -1 : 1));
 const planosPendentes = (de, ate) => estado.planejados.filter((p) => p.dia >= de && (!ate || p.dia <= ate) && !treinoDoPlano(p));
-const detalheDoPlano = (p) => [p.programa, contarExercicios(p.modelo_id)].filter(Boolean).join(' · ');
+const textoMinutos = (m) => (m.minutos ? m.minutos_max ? m.minutos + ' a ' + m.minutos_max + ' min' : textoTempo(m.minutos) : '');
+const detalheDoPlano = (p) => { const n = contarExercicios(p.modelo_id); return [p.programa, n || textoMinutos(modeloPorId(p.modelo_id) || {}), n && p.ritmo ? 'ritmo ' + ritmoDe(p.ritmo).nome.toLowerCase() : ''].filter(Boolean).join(' · '); };
 // para a tela Tarefas do G•uia (campo tarefas, em MODULOS)
 const tarefasDeTreino = (dia) => planejadosDoDia(dia).map((p) => {
   const t = treinoDoPlano(p); const abrir = () => (t ? abrirTreino({ treino: t }) : abrirPlano(p));
   return { titulo: p.nome, detalhe: detalheDoPlano(p), feito: !!t, marcar: abrir, abrir };
 });
 
-// ---------- Exercícios de um treino: [{ exercicio_id, exercicio, grupo, linhas: [{ tipo, series, repeticoes, carga_kg }] }] ----------
+// ---------- Textos que viram números: "8 a 10", "30 a 45 s", "26 cada lado", "2 a 3 min" ----------
+// { repeticoes, repeticoes_max, medida }, ou null se não der para entender. Sem faixa, repeticoes_max fica vazio
+function lerFaixa(txt) {
+  const un = '(s|seg|segs|segundos?|min|mins|minutos?|x|rep|reps|repeticoes|repeticao)?\\.?';
+  const m = new RegExp('^(\\d{1,4})\\s*' + un + '(?:\\s*(?:a|ate|-|–|—)\\s*(\\d{1,4})\\s*' + un + ')?$').exec(semAcento(txt).trim()); if (!m) return null;
+  const de = Number(m[1]), ate = m[3] ? Number(m[3]) : de; const u = m[4] || m[2] || ''; if (!de || ate < de || ate > 1000) return null;
+  return { repeticoes: de, repeticoes_max: ate > de ? ate : '', medida: /^s/.test(u) ? 's' : /^min/.test(u) ? 'min' : '' };
+}
+const textoDaFaixa = (l) => (l.repeticoes ? l.repeticoes + (l.repeticoes_max ? ' a ' + l.repeticoes_max : '') + (l.medida ? ' ' + l.medida : '') : '');
+// descanso: sem unidade, até 9 são minutos. Devolve o texto arrumado, ou null
+function lerDescanso(txt) {
+  const t = semAcento(txt).trim().replace(/\s+/g, ' '); if (!t) return '';
+  const r = /^(\d{1,2})[:'](\d{2})"?$/.exec(t); if (r) return Number(r[1]) * 60 + Number(r[2]) + ' s';
+  const q = lerFaixa(t); if (q) return textoDaFaixa(Object.assign(q, { medida: q.medida || (q.repeticoes < 10 ? 'min' : 's') }));
+  const d = /^(\d),5 ?min/.exec(t.replace('.', ',')); return d ? Number(d[1]) * 60 + 30 + ' s' : null;
+}
+function segundosDeDescanso(txt) { const q = txt && lerFaixa(txt); return q ? (q.repeticoes + (q.repeticoes_max || q.repeticoes)) / 2 * (q.medida === 'min' ? 60 : 1) : 90; }
+// carga: { carga_kg, lado }, ou null
+function lerCarga(txt) {
+  const t = semAcento(txt).trim(); if (!t || t === '-') return { carga_kg: '', lado: '' };
+  const m = /^(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:kg)?\s*(?:\(?(?:(?:de |em |por |p\/ ?)?(?:cada )?(?:lado|mao|halter)|cada)\)?)?$/.exec(t); if (!m || !lerNumero(m[1]) || lerNumero(m[1]) > 2000) return null;
+  return { carga_kg: lerNumero(m[1]), lado: /lado|mao|halter|cada/.test(t) ? 'sim' : '' };
+}
+
+// ---------- Ritmo de uma semana: muda só as séries de trabalho ----------
+const RITMOS = {
+  '': { nome: 'Normal', conta: (n) => n, dica: 'séries como no treino' },
+  leve: { nome: 'Leve', conta: (n) => Math.max(Math.min(n, 2), n - 1), dica: 'uma série a menos, com mínimo de 2' },
+  metade: { nome: 'Metade', conta: (n) => Math.ceil(n / 2), dica: 'metade das séries' },
+  mais: { nome: 'Mais uma', conta: (n) => n + 1, dica: 'uma série a mais' },
+};
+const ritmoDe = (r) => RITMOS[r] || RITMOS[''];
+function comRitmo(linhas, ritmo) {
+  const l = copiaLinhas(linhas), trabalho = l.filter((x) => x.tipo !== 'aquecimento' && Number(x.series) > 0); if (!trabalho.length) return l;
+  const total = trabalho.reduce((s, x) => s + Number(x.series), 0); let falta = ritmoDe(ritmo).conta(total) - total; const fim = trabalho[trabalho.length - 1];
+  if (falta > 0) fim.series = Number(fim.series) + falta;
+  for (let i = trabalho.length - 1; i >= 0 && falta < 0; i--) { const tira = Math.min(-falta, Number(trabalho[i].series)); trabalho[i].series -= tira; falta += tira; }
+  return l.filter((x) => x.series !== 0);
+}
+
+// ---------- Exercícios de um treino: [{ exercicio_id, exercicio, grupo, descanso, obs, linhas: [{ tipo, series, repeticoes, repeticoes_max, medida, carga_kg, lado }] }] ----------
 function exerciciosDe(paiId) {
   const itens = [];
   estado.treinosEx.filter((x) => x.pai_id === paiId).sort((a, b) => a.ordem - b.ordem).forEach((x) => {
-    const l = { tipo: x.tipo_serie, series: x.series, repeticoes: x.repeticoes, carga_kg: x.carga_kg }; const u = itens[itens.length - 1];
-    if (u && u.item === x.item) u.linhas.push(l); else itens.push({ item: x.item, exercicio_id: x.exercicio_id, exercicio: x.exercicio, grupo: x.grupo, linhas: [l] });
+    const l = { tipo: x.tipo_serie, series: x.series, repeticoes: x.repeticoes, repeticoes_max: x.repeticoes_max || '', medida: x.medida || '', carga_kg: x.carga_kg, lado: x.lado || '' }; const u = itens[itens.length - 1];
+    if (u && u.item === x.item) u.linhas.push(l); else itens.push({ item: x.item, exercicio_id: x.exercicio_id, exercicio: x.exercicio, grupo: x.grupo, descanso: x.descanso || '', obs: x.obs || '', linhas: [l] });
   });
   return itens;
 }
@@ -49,6 +90,7 @@ function salvarExerciciosDe(paiId, itens) {
   itens.forEach((g, i) => g.linhas.forEach((l) => registrar('TreinosExercicios', {
     id: novoId(), pai_id: paiId, item: i + 1, ordem: ++ordem, exercicio_id: g.exercicio_id || '', exercicio: nomeDoExercicio(g), grupo: g.grupo || '',
     tipo_serie: l.tipo, series: l.series, repeticoes: l.repeticoes, carga_kg: l.carga_kg, registrado_em: agora,
+    repeticoes_max: l.repeticoes_max || '', medida: l.medida || '', lado: l.lado || '', descanso: g.descanso || '', obs: g.obs || '',
   })));
 }
 const contarExercicios = (paiId) => { const n = paiId ? exerciciosDe(paiId).length : 0; return n ? plural(n, 'exercício', 'exercícios') : ''; };
@@ -56,8 +98,10 @@ const copiaLinhas = (linhas) => linhas.map((l) => Object.assign({}, l));
 const linhaNova = (tipo, base) => Object.assign(tipo === 'aquecimento' ? { series: 1, repeticoes: 15, carga_kg: '' } : { series: 3, repeticoes: 10, carga_kg: '' }, base, { tipo });
 // "aquecimento 1×15 (20 kg) + 3×10 (40 kg)"
 const textoLinhas = (linhas) => linhas.map((l) => [l.tipo === 'aquecimento' ? 'aquecimento' : '',
-  l.series && l.repeticoes ? l.series + '×' + l.repeticoes : l.series ? plural(l.series, 'série', 'séries') : l.repeticoes ? l.repeticoes + ' rep.' : '',
-  l.carga_kg ? '(' + textoNumero(l.carga_kg) + ' kg)' : ''].filter(Boolean).join(' ')).filter(Boolean).join(' + ');
+  l.series && l.repeticoes ? l.series + '×' + textoDaFaixa(l) : l.series ? plural(l.series, 'série', 'séries') : l.repeticoes ? textoDaFaixa(l) + (l.medida ? '' : ' rep.') : '',
+  l.carga_kg ? '(' + textoNumero(l.carga_kg) + ' kg' + (l.lado ? ' cada lado' : '') + ')' : ''].filter(Boolean).join(' ')).filter(Boolean).join(' + ');
+const chaveDasLinhas = (linhas) => JSON.stringify(linhas.map((l) => ['tipo', 'series', 'repeticoes', 'repeticoes_max', 'medida', 'carga_kg', 'lado'].map((c) => l[c] || '')));
+const linhasDeTrabalho = (linhas) => linhas.filter((l) => l.tipo !== 'aquecimento');
 // as vezes em que a pessoa fez o exercício, da mais recente para a mais antiga: [{ dia, linhas }]
 function vezesDoExercicio(id, menos) {
   const pais = {}; estado.treinosEx.forEach((x) => { if (x.exercicio_id === id) pais[x.pai_id] = 1; });
@@ -66,12 +110,29 @@ function vezesDoExercicio(id, menos) {
 }
 
 /* Editor dos exercícios, usado no treino do dia e no treino salvo. Mexe direto em "itens" e chama mudou() a cada alteração.
- * Item com "previsto" (veio de um treino salvo) aparece fechado, para validar: ok = feito; aberto = mostrando os campos. */
-function editorExercicios(box, itens, mudou, menos) {
-  const igual = (g) => JSON.stringify(g.linhas) === JSON.stringify(g.previsto);
+ * Item com "previsto" (veio de um treino salvo) aparece fechado, para validar: ok = feito; aberto = mostrando os campos.
+ * modelo = é um treino salvo: as repetições aceitam faixa, e cada exercício tem descanso e observação. */
+function editorExercicios(box, itens, mudou, menos, modelo) {
+  const igual = (g) => chaveDasLinhas(g.linhas) === chaveDasLinhas(g.previsto);
   const num = (onde, l, c, rotulo, max) => {
     const i = campo(onde, rotulo, 'input', { inputmode: c === 'carga_kg' ? 'decimal' : 'numeric', autocomplete: 'off', placeholder: '—' }, l[c] ? String(l[c]).replace('.', ',') : '');
     i.oninput = () => { const v = lerNumero(semMilhar(i.value)); l[c] = v ? Math.min(max, c === 'carga_kg' ? v : Math.round(v)) : ''; mudou(); };
+  };
+  // no treino salvo, "10", "8 a 10" ou "30 a 45 s"
+  const faixa = (onde, l) => {
+    const i = campo(onde, l.medida ? 'Tempo' : 'Repetições', 'input', { autocomplete: 'off', placeholder: l.medida ? '30 a 45 s' : '8 a 10' }, textoDaFaixa(l));
+    i.oninput = () => { const q = lerFaixa(i.value); if (q) Object.assign(l, q, { medida: q.medida || l.medida }); else if (!i.value.trim()) Object.assign(l, { repeticoes: '', repeticoes_max: '' }); mudou(); };
+    i.onchange = () => { if (i.value.trim() && !lerFaixa(i.value)) avisar('Escreva como 10, 8 a 10 ou 30 a 45 s', 4000); i.value = textoDaFaixa(l); };
+  };
+  // os números da faixa prevista, para dizer com um toque quanto fez. De 5 em 5 quando são muitos
+  const botoesDaFaixa = (g, refazer) => {
+    const p = linhasDeTrabalho(g.previsto), feitas = linhasDeTrabalho(g.linhas), q = p[0]; if (!q || !q.repeticoes_max || !p.every((l) => textoDaFaixa(l) === textoDaFaixa(q))) return null;
+    const de = Number(q.repeticoes), ate = Number(q.repeticoes_max), passo = ate - de > 10 ? 5 : 1; const unico = feitas.every((l) => l.repeticoes === feitas[0].repeticoes) ? Number(feitas[0].repeticoes) : 0;
+    const ns = new Set([ate]); for (let n = de; n <= ate; n += passo) ns.add(n); if (unico >= de && unico <= ate) ns.add(unico);
+    const d = el('div', 'tr-faixa'); d.appendChild(el('small', '', q.medida === 's' ? 'Quantos segundos?' : q.medida === 'min' ? 'Quantos minutos?' : 'Quantas fez?'));
+    const bs = el('div', 'escolhas'); d.appendChild(bs);
+    [...ns].sort((a, b) => a - b).forEach((n) => { const b = el('button', '', String(n)); b.type = 'button'; b.setAttribute('aria-pressed', String(n === unico)); b.onclick = () => { feitas.forEach((l) => { l.repeticoes = n; }); g.ok = true; refazer(); }; bs.appendChild(b); });
+    return d;
   };
   const link = (txt, fn) => { const b = el('button', 'link', txt); b.type = 'button'; b.onclick = fn; return b; };
   function cartao(g, k) {
@@ -84,6 +145,7 @@ function editorExercicios(box, itens, mudou, menos) {
     else topo.appendChild(el('span', 'tr-ex-num', String(k + 1)));
     const t = el('div', 'item-txt'); t.appendChild(el('span', 'ml', nome));
     const sobre = detalheDoExercicio(exercicioPorId(g.exercicio_id) || g); if (sobre) t.appendChild(el('small', '', sobre));
+    if (!modelo && (g.descanso || g.obs)) t.appendChild(el('small', '', [g.descanso ? 'Descanso de ' + g.descanso : '', g.obs].filter(Boolean).join(' · ')));
     if (g.previsto) t.appendChild(el('small', '', 'Previsto: ' + (textoLinhas(g.previsto) || 'sem séries definidas')));
     if (g.previsto && g.ok && !g.aberto) t.appendChild(el('small', 'tr-feito', igual(g) ? 'Feito como previsto' : 'Feito: ' + (textoLinhas(g.linhas) || 'sem séries')));
     const u = g.exercicio_id && !g.ok && vezesDoExercicio(g.exercicio_id, menos)[0];
@@ -96,6 +158,7 @@ function editorExercicios(box, itens, mudou, menos) {
       const x = el('button', '', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Tirar ' + nome); x.onclick = () => { itens.splice(k, 1); mudou(); desenharEditor(); }; ac.appendChild(x);
     }
     topo.appendChild(ac); li.appendChild(topo);
+    const daFaixa = g.previsto && !g.aberto && g.linhas.length && linhasDeTrabalho(g.linhas).length && botoesDaFaixa(g, refazer); if (daFaixa) li.appendChild(daFaixa);
     if (!g.previsto || g.aberto) {
       // cada bloco de séries na própria caixa: aquecimento ou trabalho
       g.linhas.forEach((l, j) => {
@@ -104,14 +167,25 @@ function editorExercicios(box, itens, mudou, menos) {
           const b = el('button', '', txt); b.type = 'button'; b.setAttribute('aria-pressed', String(l.tipo === v)); b.onclick = () => { l.tipo = v; refazer(); }; tipos.appendChild(b);
         });
         if (g.linhas.length > 1) { const x = el('button', 'link', 'Tirar'); x.type = 'button'; x.setAttribute('aria-label', 'Tirar estas séries'); x.onclick = () => { g.linhas.splice(j, 1); refazer(); }; cab.appendChild(x); }
-        const n = el('div', 'tr-nums'); num(n, l, 'series', 'Séries', 50); num(n, l, 'repeticoes', 'Repetições', 1000); num(n, l, 'carga_kg', 'Carga (kg)', 2000);
+        const n = el('div', 'tr-nums'); num(n, l, 'series', 'Séries', 50); if (modelo) faixa(n, l); else num(n, l, 'repeticoes', l.medida === 's' ? 'Segundos' : l.medida === 'min' ? 'Minutos' : 'Repetições', 1000); num(n, l, 'carga_kg', l.lado ? 'Kg cada lado' : 'Carga (kg)', 2000);
         caixa.appendChild(cab); caixa.appendChild(n); li.appendChild(caixa);
+        const trocas = el('div', 'tr-mais tr-trocas'); caixa.appendChild(trocas);
+        trocas.appendChild(link(l.medida ? 'Contar repetições' : 'Contar segundos', () => { l.medida = l.medida ? '' : 's'; refazer(); }));
+        trocas.appendChild(link(l.lado ? 'Carga total' : 'Carga cada lado', () => { l.lado = l.lado ? '' : 'sim'; refazer(); }));
+        // para anotar 10, 9 e 8: cada série vira um bloco
+        if (!modelo && l.series > 1 && l.series <= 10) trocas.appendChild(link('Uma por série', () => { g.linhas.splice(j, 1, ...Array.from({ length: l.series }, () => Object.assign({}, l, { series: 1 }))); refazer(); }));
       });
       const mais = el('div', 'tr-mais');
       // o aquecimento novo entra depois dos outros aquecimentos, antes do trabalho
       mais.appendChild(link('+ Aquecimento', () => { let q = 0; while (q < g.linhas.length && g.linhas[q].tipo === 'aquecimento') q++; g.linhas.splice(q, 0, linhaNova('aquecimento')); refazer(); }));
       mais.appendChild(link('+ Trabalho', () => { g.linhas.push(linhaNova('trabalho', g.linhas.filter((l) => l.tipo === 'trabalho').pop())); refazer(); }));
       li.appendChild(mais);
+      if (modelo) {
+        const d = el('div', 'tr-extras'); li.appendChild(d); const desc = campo(d, 'Descanso', 'input', { autocomplete: 'off', placeholder: 'ex.: 90 s' }, g.descanso);
+        desc.oninput = () => { const v = lerDescanso(desc.value); if (v !== null) { g.descanso = v; mudou(); } };
+        desc.onchange = () => { if (lerDescanso(desc.value) === null) avisar('Escreva como 90 s ou 2 a 3 min', 4000); desc.value = g.descanso || ''; };
+        const ob = campo(d, 'Observação', 'input', { maxlength: 200, autocomplete: 'off', placeholder: 'ex.: parar com 2 sobrando' }, g.obs); ob.oninput = () => { g.obs = ob.value.trim(); mudou(); };
+      }
     }
     return li;
   }
@@ -182,10 +256,38 @@ function edicaoEmAndamento() {
 }
 
 // ---------- Registrar ----------
-const doModelo = (m) => ({
-  nome: m.nome, atividade: m.atividade, minutos: m.minutos, modelo_id: m.id,
-  itens: exerciciosDe(m.id).map((g) => ({ exercicio_id: g.exercicio_id, exercicio: g.exercicio, grupo: g.grupo, linhas: g.linhas, previsto: copiaLinhas(g.linhas) })),
+// previsto = o que o treino pede no ritmo do dia; linhas = o que vai ser salvo. Na faixa, começa marcado o que foi feito da última vez;
+// sem carga no treino, vale a última usada
+const doModelo = (m, ritmo) => ({
+  nome: m.nome, atividade: m.atividade, minutos: m.minutos_max ? minutosDaUltimaVez(m) : m.minutos, modelo_id: m.id, ritmo: ritmo || '',
+  itens: exerciciosDe(m.id).map((g) => {
+    const previsto = comRitmo(g.linhas, ritmo), vez = g.exercicio_id && vezesDoExercicio(g.exercicio_id)[0], u = vez && linhasDeTrabalho(vez.linhas).pop();
+    const linhas = previsto.map((l) => {
+      const f = Object.assign({}, l, { repeticoes_max: '' }); if (!u || l.tipo === 'aquecimento') return f;
+      if (l.repeticoes_max && (u.medida || '') === l.medida && u.repeticoes >= l.repeticoes && u.repeticoes <= l.repeticoes_max) f.repeticoes = u.repeticoes;
+      if (!l.carga_kg && u.carga_kg) { f.carga_kg = u.carga_kg; f.lado = u.lado || ''; }
+      return f;
+    });
+    return { exercicio_id: g.exercicio_id, exercicio: g.exercicio, grupo: g.grupo, descanso: g.descanso, obs: g.obs, linhas, previsto };
+  }),
 });
+function minutosDaUltimaVez(m) {
+  const t = estado.treinos.filter((x) => x.modelo_id === m.id).sort((a, b) => (a.dia + a.registrado_em < b.dia + b.registrado_em ? 1 : -1))[0];
+  return t && t.minutos >= m.minutos && t.minutos <= m.minutos_max ? t.minutos : m.minutos;
+}
+/* O treino feito, como ficaria no treino salvo: a faixa continua faixa, e carga em branco continua em branco (vale a última).
+ * Num dia de ritmo diferente, as séries do treino salvo não mudam: só a carga. */
+function itensParaModelo(d, modelo) {
+  const salvos = exerciciosDe(modelo.id); const salvo = (g) => { const i = salvos.findIndex((x) => x.exercicio_id === g.exercicio_id && x.exercicio === g.exercicio); return i < 0 ? null : salvos.splice(i, 1)[0]; };
+  return d.itens.map((g) => {
+    const o = salvo(g); if (g.previsto && !g.ok) return o || Object.assign({}, g, { linhas: g.previsto });
+    if (!g.previsto) return g;
+    const feitas = linhasDeTrabalho(g.linhas), pedidas = linhasDeTrabalho(g.previsto), series = (l) => l.reduce((s, x) => s + (Number(x.series) || 0), 0); const u = feitas[feitas.length - 1];
+    const dentro = pedidas.length === 1 && feitas.length && series(feitas) === series(pedidas) && feitas.every((l) => l.medida === pedidas[0].medida && l.repeticoes >= pedidas[0].repeticoes && l.repeticoes <= (pedidas[0].repeticoes_max || pedidas[0].repeticoes));
+    if (o && u && (d.ritmo || dentro)) return Object.assign({}, o, { linhas: o.linhas.map((l) => (l.tipo !== 'aquecimento' && l.carga_kg && u.carga_kg ? Object.assign({}, l, { carga_kg: u.carga_kg, lado: u.lado || '' }) : l)) });
+    return d.ritmo && o ? o : g;
+  });
+}
 /* o = { treino } para editar | { plano } para validar um planejado | { dia } para um novo */
 function abrirTreino(o) {
   const planoId = o.plano ? o.plano.id : '', r = o.treino ? edicaoEmAndamento() && estado.rascunhoEdicao : estado.rascunhoTreino;
@@ -201,7 +303,7 @@ function abrirTreino(o) {
     Object.keys(d).forEach((k) => { if (TABELAS.Treinos.includes(k)) d[k] = o.treino[k] === undefined ? '' : o.treino[k]; }); d.treino_id = o.treino.id;
     d.kcal = o.treino.kcal_estimada === 'sim' ? 'estimar' : 'relogio'; d.itens = exerciciosDe(o.treino.id);
   } else if (o.plano) {
-    const m = modeloPorId(o.plano.modelo_id); Object.assign(d, m ? doModelo(m) : {}, { nome: o.plano.nome, dia: o.plano.dia > hoje() ? hoje() : o.plano.dia });
+    const m = modeloPorId(o.plano.modelo_id); Object.assign(d, m ? doModelo(m, o.plano.ritmo) : {}, { nome: o.plano.nome, dia: o.plano.dia > hoje() ? hoje() : o.plano.dia });
   }
   formularioTreino(d, o);
 }
@@ -227,9 +329,10 @@ function formularioTreino(d, o) {
       const s = campo(f, 'Usar um treino salvo (opcional)', 'select', { opcoes: [['', 'Não, vou preencher']].concat(estado.meusTreinos.slice().sort(porNome).map((m) => [m.id, m.nome])) }, d.modelo_id);
       s.onchange = () => {
         if (d.itens.length && !confirm('Trocar os exercícios que já estão neste treino?')) { s.value = d.modelo_id; return; }
-        const m = modeloPorId(s.value); Object.assign(d, m ? doModelo(m) : { nome: '', modelo_id: '', itens: [] }); redesenhar();
+        const m = modeloPorId(s.value); Object.assign(d, m ? doModelo(m) : { nome: '', modelo_id: '', ritmo: '', itens: [] }); redesenhar();
       };
     }
+    if (d.ritmo && d.itens.length) f.appendChild(el('p', 'previa-meta', 'Ritmo ' + ritmoDe(d.ritmo).nome.toLowerCase() + ': ' + ritmoDe(d.ritmo).dica + '.'));
     if (!p) {
       const a = campo(f, 'Tipo de treino', 'select', { opcoes: Object.keys(ATIVIDADES) }, d.atividade);
       a.onchange = () => { d.atividade = a.value; if (!atividadeDe(d.atividade).distancia) d.distancia_km = ''; redesenhar(); };
@@ -237,6 +340,7 @@ function formularioTreino(d, o) {
     const duas = el('div', 'duas'); f.appendChild(duas);
     const min = ligar(campo(duas, 'Duração (min)', 'input', { inputmode: 'numeric', autocomplete: 'off' }, d.minutos), 'minutos', true);
     const dia = ligar(campo(duas, 'Dia', 'input', { type: 'date', max: hoje() }, d.dia), 'dia');
+    const salvoDoDia = !t && modeloPorId(d.modelo_id); if (salvoDoDia && salvoDoDia.minutos_max) f.appendChild(el('p', 'muted pequeno dica-campo', 'Previsto: ' + textoMinutos(salvoDoDia) + '. Mude para o que você fez.'));
     const peloTempo = el('button', 'link dica-campo'); peloTempo.type = 'button'; peloTempo.onclick = () => { d.minutos = minutosPelasSeries(feitos()); min.value = d.minutos; mudou(); }; f.appendChild(peloTempo);
 
     let ativas = null, totais = null, fc = null, km = null;
@@ -283,14 +387,14 @@ function formularioTreino(d, o) {
     const resumo = el('div', 'previa-meta'); resumo.setAttribute('role', 'status'); f.appendChild(resumo);
 
     const feitos = () => d.itens.filter((g) => !g.previsto || g.ok);
-    const linhasIguais = (a, b) => JSON.stringify(a.map((g) => [g.exercicio_id, g.linhas])) === JSON.stringify(b.map((g) => [g.exercicio_id, g.linhas]));
+    const linhasIguais = (a, b) => JSON.stringify(a.map((g) => [g.exercicio_id, chaveDasLinhas(g.linhas)])) === JSON.stringify(b.map((g) => [g.exercicio_id, chaveDasLinhas(g.linhas)]));
     // só pelos exercícios, a duração pode ficar em branco: vale o tempo das séries
     const soExercicios = () => !relogio && !porTempo(d.kcal_por); const duracao = () => Math.round(Number(d.minutos)) || (soExercicios() ? minutosPelasSeries(feitos()) : 0);
     function recalcular() {
       const l = feitos(); const pelasSeries = !d.minutos && l.length ? minutosPelasSeries(l) : 0;
       min.placeholder = soExercicios() ? (pelasSeries ? pelasSeries + ', pelas séries' : 'opcional') : 'ex.: 60';
       peloTempo.classList.toggle('escondido', !pelasSeries || soExercicios()); peloTempo.textContent = 'Usar ' + pelasSeries + ' min, estimados pelas séries';
-      dicaPor.textContent = soExercicios() ? 'Conta só o tempo das séries: 3 segundos por repetição e 90 de descanso.'
+      dicaPor.textContent = soExercicios() ? 'Conta só o tempo das séries: 3 segundos por repetição e 90 de descanso, ou o descanso do exercício.'
         : porExercicios(d.kcal_por) ? 'Conta a duração uma vez só: o tempo das séries pelos exercícios e o resto pelo tipo de treino.' : 'Conta a duração inteira pelo tipo de treino e pelo esforço.';
       resumo.innerHTML = '';
       if (!relogio) {
@@ -307,7 +411,7 @@ function formularioTreino(d, o) {
       if (agua) resumo.appendChild(el('div', '', 'Água: meta recomendada ' + (d.dia === hoje() ? 'de hoje' : 'do dia') + ' com mais ' + ml(agua) + (outros.some((x) => x.dia === d.dia) ? ', somando os treinos do dia' : '') + '.'));
       resumo.classList.toggle('escondido', !resumo.children.length);
       // só oferece guardar quando há o que guardar
-      const mudouModelo = modelo && l.length && !linhasIguais(d.itens.map((g) => (g.previsto && !g.ok ? { exercicio_id: g.exercicio_id, linhas: g.previsto } : g)), exerciciosDe(modelo.id));
+      const mudouModelo = modelo && l.length && !linhasIguais(itensParaModelo(d, modelo), exerciciosDe(modelo.id));
       const oferecer = !t && (modelo ? mudouModelo : l.length > 0); rotGuardar.classList.toggle('escondido', !oferecer);
       if (!oferecer) { guardarModelo.checked = false; boxNome.classList.add('escondido'); }
     }
@@ -349,7 +453,7 @@ function formularioTreino(d, o) {
         if (estado.treinos.some((x) => x.id === novo.id)) substituirVarios('Treinos', [novo]); else registrar('Treinos', novo);
         salvarExerciciosDe(novo.id, feitos());
         if (plano && plano.dia !== novo.dia) substituirVarios('TreinosPlanejados', [Object.assign({}, plano, { dia: novo.dia, registrado_em: agora })]); // feito em outro dia: a tarefa vai junto
-        if (guardarModelo.checked && modelo) salvarExerciciosDe(modelo.id, d.itens.map((g) => (g.previsto && !g.ok ? Object.assign({}, g, { linhas: g.previsto }) : g))); // o que não foi feito hoje continua no treino
+        if (guardarModelo.checked && modelo) salvarExerciciosDe(modelo.id, itensParaModelo(d, modelo)); // o que não foi feito hoje continua no treino
         else if (guardarModelo.checked) { registrar('MeusTreinos', { id: novo.modelo_id, nome: nomeNovo, atividade: novo.atividade, minutos, obs: '', registrado_em: agora }); salvarExerciciosDe(novo.modelo_id, feitos()); }
         if (!t && pref('treino_kcal', '') !== d.kcal) definirPref('treino_kcal', d.kcal);
         if (!t && !relogio && pref('treino_kcal_por', '') !== d.kcal_por) definirPref('treino_kcal_por', d.kcal_por);
@@ -378,7 +482,8 @@ function abrirPlano(p) {
   if (p.dia <= hoje()) { abrirTreino({ plano: p }); return; }
   abrirFolha(p.nome + ' · ' + nomeDia(p.dia), (c) => {
     if (p.programa) c.appendChild(el('p', 'muted pequeno', 'Programa ' + p.programa));
-    grupo(c, 'Previsto', exerciciosDe(p.modelo_id).map((g) => { const li = el('li'); const t = el('div', 'item-txt'); t.appendChild(el('span', 'ml', nomeDoExercicio(g))); t.appendChild(el('small', '', textoLinhas(g.linhas))); li.appendChild(t); return li; }));
+    const m = modeloPorId(p.modelo_id) || {}; const sobre = [textoMinutos(m), p.ritmo && contarExercicios(m.id) ? 'Ritmo ' + ritmoDe(p.ritmo).nome.toLowerCase() : '', m.obs].filter(Boolean).join(' · '); if (sobre) c.appendChild(el('p', 'muted pequeno', sobre));
+    grupo(c, 'Previsto', exerciciosDe(p.modelo_id).map((g) => { const li = el('li'); const t = el('div', 'item-txt'); t.appendChild(el('span', 'ml', nomeDoExercicio(g))); t.appendChild(el('small', '', textoLinhas(comRitmo(g.linhas, p.ritmo)))); li.appendChild(t); return li; }));
     const b = el('button', 'primario largo espaco-cima', 'Fazer hoje'); b.type = 'button'; b.onclick = () => abrirTreino({ plano: p }); c.appendChild(b);
     acoesDoPlano(c, p);
   });
