@@ -41,16 +41,16 @@ Tocar num dia troca o treino ou o ritmo só nele. O começo pode estar no passad
 
 ## Ficha padrão
 
-Em Programas, "Baixar o modelo" e "Subir uma ficha" (.xlsx ou .csv, lidos no aparelho por `nucleo/planilha.js`). Os modelos ficam em `modelos/` e saem de `modelos/gerar.py`.
+Em Treinos salvos, "Baixar o modelo" e "Subir uma ficha" (.xlsx ou .csv, lidos no aparelho por `nucleo/planilha.js`). A ficha cadastra exercícios e treinos. O programa é montado depois, no app, e o botão "Montar o programa" aparece ao salvar. O modelo fica em `modelos/` e sai de `modelos/gerar.py`.
 
-- **Diária:** sem dia; os dias são escolhidos no app. **Semanal:** com Dia. **Mensal:** com Semana e Dia.
 - **Colunas do treino:** Treino, Exercício, Séries e Repetições ou tempo. Opcionais: Carga, Descanso, Séries de aquecimento e Observação.
 - **Colunas do cadastro, opcionais:** Grupo muscular, Equipamento, Variação / posição, Nível, Pegada e Favorito. Vale a primeira preenchida de cada exercício. Não mudam um exercício que já existe no app.
-- Semana, Dia e Treino em branco valem os da linha de cima. Linha só com o treino repete um treino já descrito. Sem exercício e com minutos, é um treino só de tempo (cardio).
-- Treino igual em mais de um dia é um só. Se for diferente, vira outro, com o dia ou a semana no nome.
+- Treino em branco vale o da linha de cima. Sem exercício e com minutos, é um treino só de tempo (cardio).
+- Ficha da 1.24.0, com Dia ou Semana, continua abrindo: essas colunas só separam os treinos. O que se repete igual entra uma vez; diferente, vira outro, com número no nome.
 - Erro de preenchimento, inclusive número que a planilha transformou em data, é corrigido na tela.
 - Exercício com o mesmo nome já vem associado. Parecido espera a pessoa decidir. As associações ficam na preferência `ficha_nomes`, para a próxima ficha.
-- Nada é gravado antes de "Criar o programa".
+- Treino com o mesmo nome: atualizar o daqui, usar sem mudar ou criar outro. Atualizar mantém o lugar dele nos programas.
+- Nada é gravado antes de "Salvar os treinos".
 
 ## Regras
 

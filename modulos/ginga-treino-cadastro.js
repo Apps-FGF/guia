@@ -132,11 +132,12 @@ function abrirModelo(m, aoSalvar) {
   }, aoSairDoRascunho);
 }
 function desenharModelosCad() {
+  $('tr-subir-ficha').textContent = fichaAberta ? 'Continuar a ficha' : 'Subir uma ficha';
   const box = $('tr-c-modelos'); box.innerHTML = ''; const r = estado.rascunhoModelo, dele = r && r.id ? modeloPorId(r.id) : null;
   if (r && r.id && !dele) descartarRascunho('rascunhoModelo'); // o treino foi apagado em outro aparelho
   else if (r) { const av = el('div'); desenharAvisos(av, [{ texto: 'Em andamento: ' + (r.nome || 'treino sem nome'), acao: ['Continuar', () => abrirModelo(dele)] }]); box.appendChild(av); }
   grupo(box, 'Treinos salvos', estado.meusTreinos.slice().sort(porNome).map((m) => linhaCadastro(m.nome, [m.atividade, textoMinutos(m), contarExercicios(m.id)].filter(Boolean).join(' · '), () => abrirModelo(m))));
-  if (!estado.meusTreinos.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum treino ainda. Junte os exercícios que você faz no mesmo dia e dê um nome, como "Superiores completo".'));
+  if (!estado.meusTreinos.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum treino ainda. Junte os exercícios que você faz no mesmo dia e dê um nome, como "Superiores completo". Ou suba uma ficha pronta.'));
 }
 
 // ---------- Programas ----------
@@ -295,13 +296,12 @@ function aplicarPrograma(p) {
 }
 function desenharProgramasCad() {
   const box = $('tr-c-programas'); box.innerHTML = '';
-  $('tr-subir-ficha').textContent = fichaAberta ? 'Continuar a ficha ' + fichaAberta.nome : 'Subir uma ficha';
   grupo(box, 'Programas', estado.programas.slice().sort(porNome).map((p) => {
     const atual = programaEmAndamento(p.id); const n = treinosDoPrograma(p.id).length;
     const li = linhaCadastro(p.nome, duracaoDe(p).nome + ' · ' + plural(n, 'treino', 'treinos') + (atual ? ' · em andamento até ' + diaCurto(atual.ate) : ''), () => abrirPrograma(p));
     const b = el('button', 'editar', 'Aplicar'); b.type = 'button'; b.setAttribute('aria-label', 'Aplicar ' + p.nome); b.onclick = (ev) => { ev.stopPropagation(); aplicarPrograma(p); }; li.lastChild.replaceWith(b); return li;
   }));
-  if (!estado.programas.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum programa ainda. Coloque os seus treinos nos dias da semana, ou suba uma ficha pronta, e escolha quando começar: eles vão para as tarefas do dia.'));
+  if (!estado.programas.length) box.appendChild(el('p', 'muted pequeno nada-hoje', 'Nenhum programa ainda. Coloque os seus treinos nos dias da semana e escolha quando começar: eles vão para as tarefas do dia.'));
 }
 
 // ---------- Exemplo, só se a pessoa pedir. Os ids são fixos: pedir em dois aparelhos não cria dois ----------

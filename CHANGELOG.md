@@ -2,6 +2,14 @@
 
 Todas as mudanças do Gênese (até a 0.6.0, G•uia), por versão. A versão aparece no Perfil e no nome do cache do `sw.js`.
 
+## 1.25.0 · 02/01/2027
+
+**A ficha agora cadastra os treinos**, e não mais o programa.
+
+- "Subir uma ficha" e "Baixar o modelo" foram para **Treinos salvos**. O modelo é um só, sem dia nem semana.
+- Ao salvar, o app oferece montar o programa com os treinos que acabaram de entrar. A teimosinha continua igual, ao aplicar.
+- Programas criados por ficha na 1.24.0 continuam como estão, e as fichas daquele modelo ainda abrem.
+
 ## 1.24.0 · 02/01/2027
 
 **Ficha padrão e teimosinha**, no Treino.

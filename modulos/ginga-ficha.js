@@ -1,25 +1,25 @@
-/* Ficha padrão do Treino, no módulo G/inga: uma planilha que vira exercícios, treinos e programa.
+/* Ficha padrão do Treino, no módulo G/inga: uma planilha que vira exercícios e treinos salvos. O programa é montado depois, no app.
  *
  * 1. lerFicha(abas): acha a aba pelos títulos das colunas e devolve as linhas como texto.
- * 2. conferirFicha(linhas): { erros, exercicios, treinos, semanas }. Erro tem a linha e a coluna, e é corrigido na tela.
+ * 2. conferirFicha(linhas): { erros, exercicios, treinos }. Erro tem a linha e a coluna, e é corrigido na tela.
  * 3. A pessoa valida: cada exercício fica com um do cadastro ou entra como novo; cada treino, com o daqui, atualizado ou outro.
- * 4. gravarFicha(): só aqui algo é salvo. Depois vem o "Aplicar", a teimosinha (ginga-treino-cadastro.js).
- * O formato está em docs/treino.md, e os modelos em modelos/. Os arquivos dividem as mesmas variáveis.
+ * 4. gravarFicha(): só aqui algo é salvo. Depois o app oferece montar o programa (ginga-treino-cadastro.js).
+ * O formato está em docs/treino.md, e o modelo em modelos/. Os arquivos dividem as mesmas variáveis.
  */
 'use strict';
 
-// campo: [título no modelo, outros títulos aceitos (sem acento)]
+// campo: [título no modelo, outros títulos aceitos (sem acento)]. Semana e Dia eram das fichas da 1.24.0: só separam os treinos, sem virar programa
 const COLUNAS_FICHA = {
   semana: ['Semana'], dia: ['Dia', 'dia da semana'], treino: ['Treino', 'nome do treino'], exercicio: ['Exercício', 'nome do exercicio'], series: ['Séries', 'serie'],
   repeticoes: ['Repetições ou tempo', 'repeticoes', 'reps', 'tempo'], carga: ['Carga (kg)', 'carga', 'peso'], descanso: ['Descanso'], aquecimento: ['Séries de aquecimento', 'aquecimento'],
   grupo: ['Grupo muscular', 'grupo'], equipamento: ['Equipamento'], variacao: ['Variação / posição', 'variacao', 'posicao', 'variacao/posicao'], nivel: ['Nível'], pegada: ['Pegada'], obs: ['Observação', 'observacoes', 'obs'], favorito: ['Favorito'],
 };
 const DO_CADASTRO = ['grupo', 'equipamento', 'variacao', 'nivel', 'pegada'];
-const LISTAS_FICHA = { grupo: GRUPOS_MUSCULARES, equipamento: EQUIPAMENTOS, nivel: NIVEIS_EXERCICIO, pegada: PEGADAS, dia: DIAS_DA_SEMANA };
+const LISTAS_FICHA = { grupo: GRUPOS_MUSCULARES, equipamento: EQUIPAMENTOS, nivel: NIVEIS_EXERCICIO, pegada: PEGADAS };
 const chaveNome = (s) => semAcento(s).replace(/[^a-z0-9]+/g, ' ').trim();
 
 // ---------- 1. Ler ----------
-// a linha de títulos é a primeira que tem Treino e Exercício. Devolve { linhas: [{ n, campo: texto }], temDia, temSemana } ou { erro }
+// a linha de títulos é a primeira que tem Treino e Exercício. Devolve { linhas: [{ n, campo: texto }] } ou { erro }
 function lerFicha(abas) {
   const porTitulo = {}; Object.keys(COLUNAS_FICHA).forEach((c) => COLUNAS_FICHA[c].forEach((t) => { porTitulo[chaveNome(t)] = c; }));
   let achou = false;
@@ -31,8 +31,8 @@ function lerFicha(abas) {
       colunas.forEach((c, j) => { if (!c || x[c]) return; x[c] = typeof l[j] === 'number' ? String(l[j]).replace('.', ',') : String(l[j] === undefined ? '' : l[j]).trim().replace(/\s+/g, ' '); if (x[c]) tem = true; });
       Object.keys(COLUNAS_FICHA).forEach((c) => { x[c] = x[c] || ''; }); if (tem) linhas.push(x);
     });
-    if (linhas.length > 1000) return { erro: 'A ficha passa de 1.000 linhas. Ponha só as semanas que são diferentes: o app repete.' };
-    if (linhas.length) return { linhas, temDia: colunas.includes('dia'), temSemana: colunas.includes('semana') };
+    if (linhas.length > 1000) return { erro: 'A ficha passa de 1.000 linhas.' };
+    if (linhas.length) return { linhas };
   }
   return { erro: achou ? 'A ficha está vazia. Preencha a aba Ficha do modelo e suba de novo.' : 'Não achei as colunas Treino e Exercício. Use o modelo do app.' };
 }
@@ -42,19 +42,14 @@ const daLista = (l, txt) => { const q = chaveNome(nomeAtual(txt)); return l.find
 const VIROU_DATA = 'A planilha transformou isto em data.';
 const pareceData = (t) => /^\d{5}(,\d+)?$/.test(t) || /^\d{1,2}\/(\d{1,2}|[a-z]{3})(\/\d{2,4})?$/i.test(t);
 function conferirFicha(ficha) {
-  const erros = [], exercicios = {}, blocos = []; let antes = {}, semanas = 1;
+  const erros = [], exercicios = {}, blocos = []; let antes = {};
   const erro = (x, c, texto) => { if (!erros.some((e) => e.x === x && e.campo === c)) erros.push({ x, campo: c, texto }); };
   ficha.linhas.forEach((x) => {
-    // Semana, Dia e Treino em branco valem os da linha de cima
-    const semanaTxt = x.semana || antes.semana || '1', semana = Number(/^(?:semana )?(\d+)$/i.exec(semanaTxt) ? /\d+/.exec(semanaTxt)[0] : 0);
-    if (ficha.temSemana && !(semana >= 1 && semana <= MAX_SEMANAS)) erro(x, 'semana', 'A semana é um número de 1 a ' + MAX_SEMANAS + '.');
-    const diaTxt = x.dia || (!x.semana || x.semana === antes.semana ? antes.dia : '') || ''; const q = chaveNome(diaTxt).slice(0, 3); const dia = q.length === 3 ? DIAS_DA_SEMANA.findIndex((d) => chaveNome(d).startsWith(q)) : -1;
-    if (ficha.temDia && dia < 0) erro(x, 'dia', diaTxt ? 'Não reconheci o dia.' : 'Falta o dia.');
-    const mesmoDia = !x.dia || x.dia === antes.dia; const treino = x.treino || (mesmoDia ? antes.treino : '') || '';
+    // Treino em branco vale o da linha de cima
+    const onde = [x.semana || antes.semana, x.dia || antes.dia].map(chaveNome).join('|'), treino = x.treino || antes.treino || '';
     if (!treino) erro(x, 'treino', 'Falta o nome do treino.'); else if (treino.length > 60) erro(x, 'treino', 'O nome passa de 60 letras.');
-    antes = { semana: semanaTxt, dia: diaTxt, treino }; semanas = Math.max(semanas, Math.min(MAX_SEMANAS, semana || 1));
-    const onde = ficha.temDia ? ((ficha.temSemana ? semana : 1) - 1) * 7 + dia + 1 : 0;
-    let b = blocos.find((y) => y.chave === chaveNome(treino) && y.dia === onde); if (!b) { b = { chave: chaveNome(treino), nome: treino, dia: onde, itens: [], minutos: '', minutos_max: '', obs: '', semana, diaNome: DIAS_DA_SEMANA[dia] || '' }; blocos.push(b); }
+    antes = { semana: x.semana || antes.semana, dia: x.dia || antes.dia, treino };
+    let b = blocos.find((y) => y.chave === chaveNome(treino) && y.onde === onde); if (!b) { b = { chave: chaveNome(treino), nome: treino, onde, itens: [], minutos: '', minutos_max: '', obs: '' }; blocos.push(b); }
 
     const ruim = (c, lido, dica) => { if (lido === null) erro(x, c, (pareceData(x[c]) ? VIROU_DATA + ' ' : '') + dica); return lido; };
     const rep = x.repeticoes ? ruim('repeticoes', lerFaixa(x.repeticoes), 'Escreva como 10, 8 a 10, 30 a 45 s ou 30 min.') : { repeticoes: '', repeticoes_max: '', medida: '' };
@@ -79,18 +74,17 @@ function conferirFicha(ficha) {
     linhas.push(Object.assign({ tipo: 'trabalho', series }, rep, carga)); b.itens.push({ chave: k, descanso, obs: x.obs.slice(0, 200), linhas });
   });
 
-  // um treino que aparece em mais de um dia é um só, se for igual. Diferente, vira outro, com o dia ou a semana no nome
+  // numa ficha com dias, o treino que se repete é um só, se for igual. Diferente, vira outro, com número no nome
   const treinos = []; const conteudo = (b) => JSON.stringify([b.itens, b.minutos, b.minutos_max]); const vazio = (b) => !b.itens.length && !b.minutos;
   blocos.filter((b) => !vazio(b)).forEach((b) => {
-    const iguais = treinos.filter((t) => t.chave === b.chave); const t = iguais.find((y) => conteudo(y) === conteudo(b)); if (t) { if (b.dia) t.dias.push(b.dia); return; }
-    let nome = b.nome; if (iguais.length) { nome += iguais.some((y) => y.semana === b.semana) ? ', ' + b.diaNome.toLowerCase() : ', semana ' + b.semana; for (let n = 2; treinos.some((y) => chaveNome(y.nome) === chaveNome(nome)); n++) nome = b.nome + ' ' + n; }
-    treinos.push(Object.assign({}, b, { nome, dias: b.dia ? [b.dia] : [] }));
+    const iguais = treinos.filter((t) => t.chave === b.chave); const t = iguais.find((y) => conteudo(y) === conteudo(b)); if (t) return;
+    let nome = b.nome; for (let n = 2; treinos.some((y) => chaveNome(y.nome) === chaveNome(nome)); n++) nome = b.nome + ' ' + n;
+    treinos.push(Object.assign({}, b, { nome }));
   });
-  blocos.filter(vazio).forEach((b) => {
-    const t = treinos.find((y) => y.chave === b.chave); const x = ficha.linhas.find((y) => chaveNome(y.treino) === b.chave && !y.exercicio);
-    if (t) t.dias.push(b.dia); else if (x) erro(x, 'exercicio', 'Escreva os exercícios ou, se for cardio, a duração em Repetições ou tempo.');
+  blocos.filter((b) => vazio(b) && !treinos.some((y) => y.chave === b.chave)).forEach((b) => {
+    const x = ficha.linhas.find((y) => chaveNome(y.treino) === b.chave); if (x && !erros.length) erro(x, 'exercicio', 'Escreva os exercícios ou, se for cardio, a duração em Repetições ou tempo.');
   });
-  return { erros, exercicios: Object.values(exercicios), treinos, semanas: ficha.temSemana ? semanas : 1, temDia: ficha.temDia };
+  return { erros, exercicios: Object.values(exercicios), treinos };
 }
 
 // ---------- 3. Validar ----------
@@ -126,12 +120,12 @@ function tipoDoTreino(t) {
 }
 const nomeLivre = (nome, lista) => { let n = nome; for (let i = 2; nomeRepetido(lista, n); i++) n = nome + ' ' + i; return n; };
 
-let fichaAberta = null; // o que está sendo validado: { nome, ficha, lida }. Fechar a folha não perde, enquanto o app estiver aberto
+let fichaAberta = null; // o que está sendo validado: { ficha, lida }. Fechar a folha não perde, enquanto o app estiver aberto
 async function subirFicha(arquivo) {
   let ficha; avisar('Lendo a ficha…');
   try { ficha = lerFicha(await lerPlanilha(arquivo)); } catch (e) { avisar(e.message && e.message.length > 12 && e.name === 'Error' ? e.message : 'Não consegui abrir esse arquivo. Salve como .xlsx ou .csv.', 6000); return; }
   if (ficha.erro) { avisar(ficha.erro, 6000); return; }
-  fichaAberta = { nome: arquivo.name.replace(/\.[a-z]+$/i, '').replace(/[_-]+/g, ' ').trim().slice(0, 60), ficha, lida: null }; continuarFicha();
+  fichaAberta = { ficha, lida: null }; continuarFicha();
 }
 function continuarFicha() {
   const a = fichaAberta; if (!a.lida) { const r = conferirFicha(a.ficha); if (r.erros.length) { telaErros(r.erros); return; } prepararExercicios(r.exercicios); r.treinos.forEach((t) => { t.atividade = tipoDoTreino(t); t.como = ''; }); a.lida = r; }
@@ -143,7 +137,7 @@ function telaErros(erros) {
     const f = el('form', 'formulario'); f.noValidate = true; const l = erros.slice(0, 40);
     l.forEach((e) => {
       const box = el('div', 'fi-item'); f.appendChild(box); box.appendChild(el('b', '', 'Linha ' + e.x.n + (e.x.exercicio || e.x.treino ? ' · ' + (e.x.exercicio || e.x.treino) : ''))); box.appendChild(el('small', '', e.texto + (e.x[e.campo] ? ' Está escrito "' + e.x[e.campo] + '".' : '')));
-      const op = LISTAS_FICHA[e.campo]; const i = op ? campo(box, COLUNAS_FICHA[e.campo][0], 'select', { opcoes: [['', e.campo === 'dia' ? 'Escolha' : '—']].concat(op) }, '') : campo(box, COLUNAS_FICHA[e.campo][0], 'input', { autocomplete: 'off' }, pareceData(e.x[e.campo]) ? '' : e.x[e.campo]);
+      const op = LISTAS_FICHA[e.campo]; const i = op ? campo(box, COLUNAS_FICHA[e.campo][0], 'select', { opcoes: [['', '—']].concat(op) }, '') : campo(box, COLUNAS_FICHA[e.campo][0], 'input', { autocomplete: 'off' }, pareceData(e.x[e.campo]) ? '' : e.x[e.campo]);
       e.ler = () => { e.x[e.campo] = umaLinha(i); };
     });
     if (erros.length > l.length) f.appendChild(el('p', 'muted pequeno', 'E mais ' + (erros.length - l.length) + ', que aparecem em seguida.'));
@@ -160,8 +154,9 @@ function telaValidar() {
   // um exercício pode ter sido apagado, ou um treino criado, desde que a folha fechou
   r.exercicios.forEach((x) => { if (x.escolha && x.escolha !== 'novo' && !exercicioPorId(x.escolha)) x.escolha = 'novo'; if (!exercicioPorId(x.sugestao)) x.sugestao = ''; if (!x.escolha && !x.sugestao) x.escolha = 'novo'; });
   abrirFolha('Conferir a ficha', (c) => {
-    const f = el('form', 'formulario'); f.noValidate = true; c.appendChild(f); const nome = campo(f, 'Nome do programa', 'input', { maxlength: 60, autocomplete: 'off' }, a.nome); nome.oninput = () => { a.nome = nome.value; };
-    const boxEx = el('div'), boxTr = el('div'); f.appendChild(boxEx); f.appendChild(boxTr); const ok = el('button', 'primario largo', 'Criar o programa'); ok.type = 'submit';
+    const f = el('form', 'formulario'); f.noValidate = true; c.appendChild(f);
+    f.appendChild(el('p', 'muted pequeno sem-margem', plural(r.treinos.length, 'treino', 'treinos') + ' e ' + plural(r.exercicios.length, 'exercício', 'exercícios') + ' na ficha. Nada é salvo antes do botão no fim.'));
+    const boxEx = el('div'), boxTr = el('div'); f.appendChild(boxEx); f.appendChild(boxTr); const ok = el('button', 'primario largo', 'Salvar os treinos'); ok.type = 'submit';
     const cadastro = estado.exercicios.slice().sort(porNome).map((e) => [e.id, e.nome]);
     const linhaEx = (x) => {
       const li = el('li', 'fi-item'); li.appendChild(el('span', 'ml', x.nome)); const sug = exercicioPorId(x.sugestao);
@@ -181,17 +176,13 @@ function telaValidar() {
       }
       const dobra = (titulo, l) => { if (!l.length) return; const d = el('details', 'registros'); d.appendChild(el('summary', '', titulo + ' (' + l.length + ')')); const ul = el('ul'); l.forEach((x) => ul.appendChild(linhaEx(x))); d.appendChild(ul); boxEx.appendChild(d); };
       dobra('Exercícios novos', r.exercicios.filter((x) => x.escolha === 'novo')); dobra('Já no seu cadastro', r.exercicios.filter((x) => x.escolha && x.escolha !== 'novo'));
-      ok.textContent = falta.length ? 'Falta conferir ' + plural(falta.length, 'exercício', 'exercícios') : 'Criar o programa';
+      ok.textContent = falta.length ? 'Falta conferir ' + plural(falta.length, 'exercício', 'exercícios') : 'Salvar os treinos';
     }
     function desenharTr() {
       boxTr.innerHTML = '';
       grupo(boxTr, 'Treinos', r.treinos.map((t) => {
         const li = el('li', 'fi-item'); const daqui = estado.meusTreinos.find((m) => semAcento(m.nome) === semAcento(t.nome)); li.appendChild(el('span', 'ml', t.nome));
-        const dias = t.dias.map((d) => DIAS_DA_SEMANA[(d - 1) % 7].toLowerCase()); li.appendChild(el('small', '', [t.itens.length ? plural(t.itens.length, 'exercício', 'exercícios') : textoMinutos(t), r.semanas > 1 ? plural(t.dias.length, 'dia', 'dias') : dias.join(', ')].filter(Boolean).join(' · ')));
-        if (!r.temDia) {
-          const ds = el('div', 'escolhas'); ds.setAttribute('aria-label', 'Dias de ' + t.nome); li.appendChild(ds);
-          DIAS_DA_SEMANA.forEach((d, i) => { const b = el('button', '', d.slice(0, 3)); b.type = 'button'; b.setAttribute('aria-pressed', String(t.dias.includes(i + 1))); b.onclick = () => { t.dias = t.dias.includes(i + 1) ? t.dias.filter((n) => n !== i + 1) : t.dias.concat(i + 1).sort(); desenharTr(); }; ds.appendChild(b); });
-        }
+        li.appendChild(el('small', '', t.itens.length ? plural(t.itens.length, 'exercício', 'exercícios') : textoMinutos(t)));
         if (daqui) { li.appendChild(el('small', '', 'Você já tem um treino com esse nome.')); t.como = t.como || 'atualizar'; const s = campo(li, 'O que fazer', 'select', { opcoes: [['atualizar', 'Atualizar o daqui com a ficha'], ['usar', 'Usar o daqui, sem mudar'], ['outro', 'Criar outro']] }, t.como); s.onchange = () => { t.como = s.value; }; } else t.como = '';
         if (!t.itens.length) { const s = campo(li, 'Tipo', 'select', { opcoes: Object.keys(ATIVIDADES) }, t.atividade); s.onchange = () => { t.atividade = s.value; }; }
         return li;
@@ -200,19 +191,16 @@ function telaValidar() {
     desenharEx(); desenharTr(); f.appendChild(ok);
     f.appendChild(descartarFicha());
     f.onsubmit = (ev) => {
-      ev.preventDefault(); const n = umaLinha(nome);
+      ev.preventDefault();
       if (r.exercicios.some((x) => !x.escolha)) { avisar('Confira os exercícios parecidos'); $('folha-corpo').scrollTop = 0; return; }
-      if (!n) { avisar('Dê um nome ao programa'); nome.focus(); return; }
-      if (nomeRepetido(estado.programas, n)) { avisar('Já existe um programa com esse nome'); nome.focus(); return; }
-      if (!r.treinos.some((t) => t.dias.length)) { avisar('Escolha em que dias treinar'); return; }
-      const p = gravarFicha(r, n); fichaAberta = null; fecharFolha(); salvou('Programa criado'); aplicarPrograma(p);
+      gravarFicha(r); fichaAberta = null; fecharFolha(); salvou('Treinos salvos'); oferecerPrograma(r.treinos.length);
     };
   }, desenhar);
 }
 
 // ---------- 4. Gravar ----------
-function gravarFicha(r, nome) {
-  const agora = new Date().toISOString(); const ids = {}, lembrados = nomesLembrados(); let lembrar = false; const p = { id: novoId(), nome, duracao: duracaoPorSemanas(r.semanas), registrado_em: agora, ritmos: '', conta_de: 'segunda' };
+function gravarFicha(r) {
+  const agora = new Date().toISOString(); const ids = {}, lembrados = nomesLembrados(); let lembrar = false;
   emLoteDe(() => {
     r.exercicios.forEach((x) => {
       if (x.escolha === 'novo') { ids[x.chave] = novoId(); registrar('Exercicios', { id: ids[x.chave], nome: nomeLivre(x.nome, estado.exercicios), grupo: x.grupo || '', equipamento: x.equipamento || '', obs: x.obs, registrado_em: agora, variacao: x.variacao || '', nivel: x.nivel || '', pegada: x.pegada || '', favorito: x.favorito }); }
@@ -220,7 +208,6 @@ function gravarFicha(r, nome) {
       const igual = chaveNome((exercicioPorId(ids[x.chave]) || {}).nome) === x.chave; if (!igual && lembrados[x.chave] !== ids[x.chave]) { lembrados[x.chave] = ids[x.chave]; lembrar = true; }
     });
     if (lembrar) definirPref('ficha_nomes', JSON.stringify(lembrados));
-    registrar('Programas', p); const ordem = {};
     r.treinos.forEach((t) => {
       const daqui = t.como && t.como !== 'outro' ? estado.meusTreinos.find((m) => semAcento(m.nome) === semAcento(t.nome)) : null; const id = daqui ? daqui.id : novoId();
       if (t.como !== 'usar' || !daqui) {
@@ -228,25 +215,25 @@ function gravarFicha(r, nome) {
         if (daqui) substituirVarios('MeusTreinos', [m]); else registrar('MeusTreinos', m);
         salvarExerciciosDe(id, t.itens.map((g) => { const e = exercicioPorId(ids[g.chave]); return { exercicio_id: e.id, exercicio: e.nome, grupo: e.grupo, descanso: g.descanso, obs: g.obs, linhas: g.linhas }; }));
       }
-      t.dias.forEach((d) => { ordem[d] = (ordem[d] || 0) + 1; registrar('ProgramasTreinos', { id: novoId(), programa_id: p.id, dia_n: d, ordem: ordem[d], treino_id: id, registrado_em: agora }); });
     });
   });
-  return p;
 }
-
-// ---------- Modelos ----------
-const MODELOS_FICHA = [['semanal', 'Semanal', 'Uma semana, que o app repete. É a mais usada.'], ['diaria', 'Diária', 'Um treino só. Os dias da semana você escolhe no app.'], ['mensal', 'Mensal', 'Com a coluna Semana, para quem faz semanas diferentes.']];
-function escolherModelo() {
-  abrirFolha('Baixar o modelo', (c) => {
-    c.appendChild(el('p', 'muted pequeno', 'São planilhas .xlsx, com um exemplo e as instruções. É mais fácil preencher no computador.'));
-    grupo(c, 'Tipo de ficha', MODELOS_FICHA.map(([id, nome, detalhe]) => linhaCadastro(nome, detalhe, async () => {
-      try {
-        const r = await fetch('modelos/ficha-' + id + '.xlsx'); if (!r.ok) throw new Error('rede');
-        if (await compartilharArquivo(await r.blob(), 'Ficha ' + nome.toLowerCase() + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Ficha de treino')) { fecharFolha(); avisar('Modelo pronto'); }
-      } catch (e) { avisar('Não consegui baixar o modelo. Confira a internet.'); }
-    })));
+// os treinos estão no cadastro; falta pôr nos dias
+function oferecerPrograma(n) {
+  abrirFolha('Treinos salvos', (c) => {
+    c.appendChild(el('p', 'muted', (n === 1 ? 'O treino da ficha já está' : 'Os ' + n + ' treinos da ficha já estão') + ' no seu cadastro. Agora é só dizer em que dias fazer cada um.'));
+    const a = el('button', 'primario largo espaco-cima', 'Montar o programa'); a.type = 'button'; a.onclick = () => { irPara('tr-programas'); abrirPrograma(); }; c.appendChild(a);
+    const b = el('button', 'cinza largo espaco-cima', 'Depois'); b.type = 'button'; b.onclick = fecharFolha; c.appendChild(b);
   });
 }
-$('tr-baixar-ficha').onclick = escolherModelo;
+
+// ---------- Modelo ----------
+async function baixarModelo() {
+  try {
+    const r = await fetch('modelos/ficha-treinos.xlsx'); if (!r.ok) throw new Error('rede');
+    if (await compartilharArquivo(await r.blob(), 'Ficha de treinos.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Ficha de treinos')) avisar('Modelo pronto');
+  } catch (e) { avisar('Não consegui baixar o modelo. Confira a internet.'); }
+}
+$('tr-baixar-ficha').onclick = baixarModelo;
 $('tr-subir-ficha').onclick = () => { if (fichaAberta) { continuarFicha(); return; } $('tr-arq-ficha').value = ''; $('tr-arq-ficha').click(); };
 $('tr-arq-ficha').onchange = () => { const a = $('tr-arq-ficha').files[0]; if (a) subirFicha(a); };

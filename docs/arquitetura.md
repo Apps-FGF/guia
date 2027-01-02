@@ -26,8 +26,8 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `modulos/ginga-sono.js` | Sono, no G/inga: noites, nota e meta pela idade |
 | `modulos/ginga-treino.js` | Treino, no G/inga: registrar e validar o treino do dia (veja [treino.md](treino.md)) |
 | `modulos/ginga-treino-cadastro.js` | Exercícios, treinos salvos e programas |
-| `modulos/ginga-ficha.js` | Ficha padrão: a planilha que vira exercícios, treinos e programa |
-| `modelos/` | Os modelos da ficha (.xlsx) e o `gerar.py`, que os cria |
+| `modulos/ginga-ficha.js` | Ficha padrão: a planilha que vira exercícios e treinos salvos |
+| `modelos/` | O modelo da ficha (.xlsx) e o `gerar.py`, que o cria |
 | `nucleo/planilha.js` | Lê .xlsx e .csv no aparelho, sem biblioteca |
 | `modulos/ginga-calorias.js` | Estimativa de calorias e adicional de água dos treinos |
 | `modulos/giro.js` | Módulo G+iro: apresentação, Resumo e Lançamentos (veja [giro.md](giro.md)) |

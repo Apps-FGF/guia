@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.24.0';
+const VERSAO = '1.25.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));

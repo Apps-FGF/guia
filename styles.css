@@ -904,4 +904,4 @@ input.imp-check { width: 22px; height: 22px; flex: none; accent-color: var(--acc
 .fi-item small { color: var(--muted); }
 .fi-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .fi-botoes button { white-space: normal; font-size: 14px; }
-#tr-c-programas .nada-hoje { margin-top: 14px; }
+#tr-c-programas .nada-hoje, #tr-c-modelos .nada-hoje { margin-top: 14px; }
