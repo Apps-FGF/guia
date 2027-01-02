@@ -36,6 +36,8 @@ Mesma base do G/inga e do G+iro. Sem build: os arquivos do branch `gh-pages` sã
 | `modulos/giro-faturas.js`, `modulos/giro-importar.js` | Faturas do cartão e a leitura do PDF |
 | `vendor/pdfjs/` | pdf.js, da Mozilla, sem alterações. Só baixa quando a pessoa importa um PDF, e aí fica guardado |
 | `modulos/gomo.js` | Módulo G)omo: suplementos e estoque. Até a 1.12.0 era a Nutrição do G/inga |
+| `modulos/gomo-alimentos.js` | Tabela de alimentos pronta, cadastro da pessoa e a busca |
+| `modulos/gomo-nutricao.js` | Nutrição: refeições do dia, gasto estimado e metas de proteína e fibra |
 | `modulos/grifo.js` | Apresentação do módulo G_rifo: junta os submódulos (`SUBMODULOS_GRIFO`) |
 | `modulos/grifo-repositorio.js` | Repositório, no G_rifo: o que era o app G_rifo (veja [repositorio.md](repositorio.md)) |
 | `modulos/grifo-texto.js` | Editor de texto dos grifos e conversão Markdown ↔ HTML, igual ao do app G_rifo |

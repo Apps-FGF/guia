@@ -90,6 +90,7 @@ const SECOES = {
   'cad-categoria': ['Categorias', 'financas', 'giro', 'giro-cadastro'],
   suplementacao: ['Suplementação', '', 'gomo'],
   nutricao: ['Nutrição', '', 'gomo'],
+  alimentos: ['Alimentos', 'nutricao', 'gomo'],
   repositorio: ['Repositório', '', 'grifo'],
   grifos: ['Todos os grifos', 'repositorio', 'grifo'],
   colecoes: ['Coleções', 'repositorio', 'grifo'],
