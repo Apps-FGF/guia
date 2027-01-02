@@ -415,13 +415,26 @@
     </section>
   </div>
 
-  <!-- ===== G)omo: nutrição: ainda sem conteúdo ===== -->
+  <!-- ===== G)omo: nutrição (modulos/gomo-nutricao.js) e alimentos (modulos/gomo-alimentos.js) ===== -->
   <div data-secao="nutricao" class="escondido">
-    <section class="card vazio">
-      <svg class="ic-grande"><use href="#i-nutricao"/></svg>
-      <b>Nutrição</b>
-      <p class="muted pequeno">Em breve.</p>
-    </section>
+    <div class="seletor-dia" data-dia-de="nutricao"></div>
+    <div class="anel-centro" id="nt-anel"></div>
+    <div class="sob-anel">
+      <div class="rotulo">Últimos 7 dias</div>
+      <section class="semana" id="nt-semana"></section>
+    </div>
+    <div class="ag-meta" id="nt-saldo"></div>
+    <section id="nt-metas"></section>
+    <section class="nt-nums" id="nt-nums"></section>
+    <div id="nt-refeicoes"></div>
+    <div class="rotulo" id="nt-rot-novas"></div>
+    <div class="escolhas nt-novas" id="nt-novas"></div>
+    <button class="cinza largo" type="button" id="nt-ir-alimentos">Alimentos</button>
+  </div>
+  <div data-secao="alimentos" class="escondido">
+    <button class="primario largo com-icone" type="button" id="nt-novo-alimento"><svg><use href="#i-mais"/></svg>Novo alimento</button>
+    <p class="muted pequeno legenda">A tabela já vem com alimentos comuns. Toque em um para ver, mudar ou dar uma medida caseira.</p>
+    <div id="nt-alimentos"></div>
   </div>
 
   <!-- ===== G_rifo: Repositório (modulos/grifo-repositorio.js) ===== -->
@@ -622,6 +635,8 @@
 <script src="modulos/giro-importar.js"></script>
 <script src="modulos/giro.js"></script>
 <script src="modulos/gomo.js"></script>
+<script src="modulos/gomo-alimentos.js"></script>
+<script src="modulos/gomo-nutricao.js"></script>
 <script src="modulos/grifo-biblioteca.js"></script>
 <script src="modulos/grifo-texto.js"></script>
 <script src="modulos/grifo-repositorio.js"></script>

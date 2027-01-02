@@ -81,7 +81,7 @@ function deGinga(d) {
   const comDia = (t) => lista(t).filter((x) => ehDia(String(x.dia))); const n = valorNumero; const fora = [];
   const nosso = (t, x) => listaDe(t).some((y) => y.id === x.id);
   const idsDe = (l) => { const r = {}; l.forEach((x) => { r[x.id] = 1; }); return r; };
-  const s = { Agua: [], Treinos: [], MeusTreinos: [], Exercicios: [], TreinosExercicios: [], Suplementos: [], SuplementosDia: [], EstoqueSuplementos: [], Sono: [], Perfil: [] };
+  const s = { Agua: [], Treinos: [], MeusTreinos: [], Exercicios: [], TreinosExercicios: [], Suplementos: [], SuplementosDia: [], EstoqueSuplementos: [], Alimentos: [], Refeicoes: [], Sono: [], Perfil: [] };
 
   // quem usou os dois apps no mesmo dia pode ter anotado a mesma coisa nos dois: no dia que já tem água registrada aqui, fica a daqui
   const idsAgua = idsDe(lista('Agua')); const diasAgua = {}; estado.agua.forEach((x) => { if (!idsAgua[x.id]) diasAgua[x.dia] = 1; });
@@ -130,6 +130,17 @@ function deGinga(d) {
   s.SuplementosDia = Object.values(doses);
   s.EstoqueSuplementos = lista('Estoque Suplementos').filter((x) => medida[x.suplemento_id] && (x.unidade === 'g') === (medida[x.suplemento_id][0] === 'g'));
 
+  // refeições: o mesmo cuidado da água, pelo dia. Dos alimentos prontos de lá, que são os mesmos daqui, só os que a pessoa mudou
+  const idsComida = idsDe(lista('Refeicoes')); const comDiaAqui = {}; estado.refeicoes.forEach((x) => { if (!idsComida[x.id]) comDiaAqui[x.dia] = 1; });
+  s.Refeicoes = comDia('Refeicoes').filter((x) => nosso('Refeicoes', x) || !comDiaAqui[x.dia]);
+  const comidaFora = comDia('Refeicoes').length - s.Refeicoes.length;
+  if (comidaFora) fora.push(plural(comidaFora, 'alimento comido', 'alimentos comidos') + ' em dias que já têm refeição aqui');
+  s.Alimentos = lista('Cad Alimentos').map((x) => Object.assign({}, x, { porcao_g: n(x.porcao_g) || n((/^\s*(\d+(?:[.,]\d+)?)\s*(?:g|gr|gramas?|ml)\b/i.exec(x.porcao) || [])[1]) })).filter((x) => {
+    if (!(x.porcao_g > 0)) return false; // versão antiga, sem dizer para quantos gramas são os valores
+    const pronto = ALIMENTOS_PRONTOS.find((a) => a.id === x.id);
+    return !pronto || x.nome !== pronto.nome || n(x.porcao_g) !== 100 || NUTRIENTES.some(([c]) => n(x[c]) !== n(pronto[c]) && !(c === 'acucar_add_g' && n(x[c]) === ''));
+  });
+
   s.Sono = comDia('Sono').map((x) => Object.assign({}, x, { id: 'sono@' + x.dia, minutos: Math.round(n(x.horas) * 60) || '' }));
 
   // perfil: o G/inga guarda a idade, não o nascimento, e não tem nome nem massa muscular. Ele só preenche dias sem perfil aqui,
@@ -141,14 +152,14 @@ function deGinga(d) {
     s.Perfil.push(Object.assign(novo, { id: 'perfil@' + dia, dia }));
   });
 
-  const sem = [[['Refeicoes'], 'registro de refeição', 'registros de refeição'], [['Alcool'], 'registro de bebida alcoólica', 'registros de bebida alcoólica']]
+  const sem = [[['Alcool'], 'registro de bebida alcoólica', 'registros de bebida alcoólica']]
     .map(([t, um, varios]) => { const q = lista(t[0]).length; return q ? plural(q, um, varios) : ''; }).filter(Boolean);
   if (sem.length) fora.push(sem.join(' e ') + ' (sem lugar no Gênese por enquanto)');
   return { dados: s, fora };
 }
 
 // ---------- 2. Comparar ----------
-/* O mesmo exercício ou suplemento pode ter sido cadastrado aqui e no arquivo, com ids diferentes. Os registros do arquivo
+/* O mesmo exercício, alimento ou suplemento pode ter sido cadastrado aqui e no arquivo, com ids diferentes. Os registros do arquivo
  * passam a apontar para o daqui, e o cadastro não se repete. Suplemento em outra medida não é o mesmo. */
 function unirCadastros(listas) {
   const de = (t, igual) => {
@@ -163,8 +174,9 @@ function unirCadastros(listas) {
   const todosEx = listas.Exercicios.slice();
   // exercício: igual em tudo ou, se o nome só aparece uma vez de cada lado, sem nada diferente
   const umSo = (l, nome) => l.filter((y) => semAcento(y.nome).trim() === semAcento(nome).trim()).length === 1;
-  const ex = de('Exercicios', (x, y) => chaveDoExercicio(x) === chaveDoExercicio(y) || (umSo(todosEx, x.nome) && umSo(estado.exercicios, y.nome) && combina(x, y))); const sup = de('Suplementos', (x, y) => x.unidade === y.unidade);
+  const ex = de('Exercicios', (x, y) => chaveDoExercicio(x) === chaveDoExercicio(y) || (umSo(todosEx, x.nome) && umSo(estado.exercicios, y.nome) && combina(x, y))); const ali = de('Alimentos'); const sup = de('Suplementos', (x, y) => x.unidade === y.unidade);
   listas.TreinosExercicios.forEach((x) => { x.exercicio_id = ex[x.exercicio_id] || x.exercicio_id; });
+  listas.Refeicoes.forEach((x) => { x.alimento_id = ali[x.alimento_id] || x.alimento_id; });
   listas.SuplementosDia.forEach((x) => { const id = sup[x.suplemento_id]; if (id) { x.suplemento_id = id; x.id = id + '@' + x.dia; } });
   listas.Metas.forEach((m) => { Object.keys(sup).forEach((id) => { if (m.fonte === FONTE_SUPLEMENTO + '.' + id) m.fonte = FONTE_SUPLEMENTO + '.' + sup[id]; }); });
   // o estoque daqui continua sendo o daqui: duas contagens misturadas não dariam um número certo

@@ -21,7 +21,7 @@ Submódulo do G/inga. Código em `modulos/ginga-treino.js` (o treino do dia), `g
 - **Variação** é um texto com vírgulas. Os botões (`VARIACOES`) aparecem conforme o grupo e o equipamento, e de cada conjunto vale um: marcar Inclinado tira Reto. O resto vai em "Outra variação".
 - **Mesmo nome** pode se repetir se equipamento, acessório, variação ou pegada forem diferentes (`chaveDoExercicio`).
 - **Como medir** (`mede`): repetições, tempo ou distância. É o começo de cada série nova; dá para trocar no treino.
-- **Nomes antigos:** o que foi cadastrado até a 1.27.0 não é regravado. `arrumarEquipamento` lê "Cross Over + Corda" como Polia / cabo com corda, e o nome novo só é salvo se a pessoa editar. Os grupos de até a 1.20.0 seguem em `NOMES_ANTIGOS`.
+- **Nomes antigos:** o que foi cadastrado até a 1.25.0 não é regravado. `arrumarEquipamento` lê "Cross Over + Corda" como Polia / cabo com corda, e o nome novo só é salvo se a pessoa editar. Os grupos de até a 1.20.0 seguem em `NOMES_ANTIGOS`.
 
 ## Registrar
 
