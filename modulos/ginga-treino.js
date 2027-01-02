@@ -1,7 +1,7 @@
 /* Treino, no módulo G/inga: o treino do dia. Os cadastros (exercícios, treinos salvos e programas) estão em ginga-treino-cadastro.js.
  *
  *   Exercício -> faz parte de um treino salvo (MeusTreinos) -> que entra nos dias de um programa (Programas + ProgramasTreinos).
- *   Aplicar um programa a partir de um dia cria uma linha por treino em TreinosPlanejados: é ela que vira a meta do dia.
+ *   Salvar um programa já o ativa: cria uma linha por treino em TreinosPlanejados: é ela que vira a meta do dia.
  *   Não fez no dia? Ou adia o programa, e o dia adiado continua com a meta de treinar (outro treino a cumpre), ou ajusta o programa à mão.
  *   O que a pessoa fez fica em Treinos. Com plano_id, ele cumpre aquele planejado; apagar o treino devolve o planejado.
  *   TreinosExercicios guarda as séries dos dois: pai_id = treino salvo ou treino feito. Cada linha é um bloco de séries iguais.
@@ -624,7 +624,7 @@ function desenharTreino() {
   else { const b = el('button', (planos.some((p) => !treinoDoPlano(p)) || treinos.length ? 'cinza' : 'primario') + ' largo espaco-cima', planos.length || treinos.length ? 'Registrar outro treino' : 'Registrar treino'); b.type = 'button'; b.onclick = () => abrirTreino({ dia }); box.appendChild(b); }
 
   const atual = programaEmAndamento();
-  $('tr-qtd-programas').textContent = atual ? atual.programa + ', até ' + diaCurto(atual.ate) : estado.programas.length || '';
+  $('tr-qtd-programas').textContent = atual ? atual.programa + ', até ' + diaCurto(atual.ate) : estado.programas.length ? 'nenhum ativo' : '';
   $('tr-qtd-modelos').textContent = estado.meusTreinos.length || ''; $('tr-qtd-exercicios').textContent = estado.exercicios.length || '';
   $('tr-exemplo').classList.toggle('escondido', !!(estado.exercicios.length || estado.meusTreinos.length || estado.programas.length));
 }

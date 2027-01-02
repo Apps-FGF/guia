@@ -30,7 +30,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 | `MeusTreinos` | id, nome, atividade, minutos, obs, registrado_em, minutos_max | 1.19.0 (minutos_max: 1.24.0) |
 | `Treinos` | id, dia, nome, atividade, minutos, esforco, kcal_ativas, kcal_totais, kcal_estimada, distancia_km, hora, local, fc_media, obs, modelo_id, plano_id, registrado_em, kcal_por | 1.19.0 (kcal_por: 1.21.0) |
 | `TreinosExercicios` | id, pai_id, item, ordem, exercicio_id, exercicio, grupo, tipo_serie, series, repeticoes, carga_kg, registrado_em, repeticoes_max, medida, lado, descanso, obs | 1.19.0 (repeticoes_max em diante: 1.24.0) |
-| `Programas` | id, nome, duracao, registrado_em, ritmos, conta_de | 1.19.0 (ritmos em diante: 1.24.0) |
+| `Programas` | id, nome, duracao, registrado_em, ritmos, conta_de, inicio, semanas | 1.19.0 (ritmos em diante: 1.24.0; inicio e semanas: 1.30.0) |
 | `ProgramasTreinos` | id, programa_id, dia_n, ordem, treino_id, registrado_em | 1.19.0 |
 | `TreinosPlanejados` | id, dia, modelo_id, nome, programa_id, programa, registrado_em, ritmo, adiado_de, pulado | 1.19.0 (ritmo: 1.24.0; adiado_de e pulado: 1.27.0) |
 | `Contas` | id, apelido, banco, agencia, conta, registrado_em, saldo_inicial, saldo_desde, tipo | 1.23.0 |

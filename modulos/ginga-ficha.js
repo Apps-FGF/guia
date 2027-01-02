@@ -3,7 +3,7 @@
  * 1. lerFicha(abas): acha a aba pelos títulos das colunas e devolve as linhas como texto.
  * 2. conferirFicha(linhas): { erros, exercicios, treinos }. Erro tem a linha e a coluna, e é corrigido na tela.
  * 3. A pessoa valida: cada exercício fica com um do cadastro ou entra como novo; cada treino, com o daqui, atualizado ou outro.
- * 4. gravarFicha(): só aqui algo é salvo. Depois o app oferece montar o programa (ginga-treino-cadastro.js).
+ * 4. gravarFicha(): só aqui algo é salvo. Depois abre o programa, com os treinos já nos dias (ginga-treino-cadastro.js).
  * O formato está em docs/treino.md, e o modelo em modelos/. Os arquivos dividem as mesmas variáveis.
  */
 'use strict';
@@ -46,6 +46,8 @@ const pareceData = (t) => /^\d{5}(,\d+)?$/.test(t) || /^\d{1,2}\/(\d{1,2}|[a-z]{
 const equipamentoDaFicha = (txt) => { const v = daLista(EQUIPAMENTOS, txt); if (v) return { equipamento: v, acessorio: '' }; const q = arrumarEquipamento(txt); return EQUIPAMENTOS.includes(q.equipamento) ? q : null; };
 // nada diferente entre os dois; em branco combina com qualquer um
 const combina = (a, b) => QUE_SEPARAM.concat('acessorio').every((c) => { const x = c === 'equipamento' || c === 'acessorio' ? equipamentoDe(a)[c] : a[c], y = c === 'equipamento' || c === 'acessorio' ? equipamentoDe(b)[c] : b[c]; return !x || !y || chaveNome(x) === chaveNome(y); });
+// ficha com a coluna Dia (1.24.0): 1 = segunda. Com semanas, os dias ficam para a pessoa
+const diaDaFicha = (onde) => { const [semana, dia] = onde.split('|'); return semana || !dia || dia.length < 3 ? 0 : DIAS_DA_SEMANA.findIndex((d) => semAcento(d).startsWith(dia.slice(0, 3))) + 1; };
 function conferirFicha(ficha) {
   const erros = [], exercicios = {}, blocos = []; let antes = {};
   const erro = (x, c, texto) => { if (!erros.some((e) => e.x === x && e.campo === c)) erros.push({ x, campo: c, texto }); };
@@ -85,9 +87,9 @@ function conferirFicha(ficha) {
   // numa ficha com dias, o treino que se repete é um só, se for igual. Diferente, vira outro, com número no nome
   const treinos = []; const conteudo = (b) => JSON.stringify([b.itens, b.minutos, b.minutos_max]); const vazio = (b) => !b.itens.length && !b.minutos;
   blocos.filter((b) => !vazio(b)).forEach((b) => {
-    const iguais = treinos.filter((t) => t.chave === b.chave); const t = iguais.find((y) => conteudo(y) === conteudo(b)); if (t) return;
+    const iguais = treinos.filter((t) => t.chave === b.chave); const t = iguais.find((y) => conteudo(y) === conteudo(b)); const dia = diaDaFicha(b.onde); if (t) { if (dia && !t.dias.includes(dia)) t.dias.push(dia); return; }
     let nome = b.nome; for (let n = 2; treinos.some((y) => chaveNome(y.nome) === chaveNome(nome)); n++) nome = b.nome + ' ' + n;
-    treinos.push(Object.assign({}, b, { nome }));
+    treinos.push(Object.assign({}, b, { nome, dias: dia ? [dia] : [] }));
   });
   blocos.filter((b) => vazio(b) && !treinos.some((y) => y.chave === b.chave)).forEach((b) => {
     const x = ficha.linhas.find((y) => chaveNome(y.treino) === b.chave); if (x && !erros.length) erro(x, 'exercicio', 'Escreva os exercícios ou, se for cardio, a duração em Repetições ou tempo.');
@@ -212,16 +214,16 @@ function telaValidar() {
     f.onsubmit = (ev) => {
       ev.preventDefault();
       if (r.exercicios.some((x) => !x.escolha)) { avisar('Confira os exercícios parecidos'); $('folha-corpo').scrollTop = 0; return; }
-      gravarFicha(r); fichaAberta = null; fecharFolha(); salvou('Treinos salvos'); oferecerPrograma(r.treinos.length);
+      const treinos = gravarFicha(r); fichaAberta = null; fecharFolha(); salvou('Treinos salvos'); programaDaFicha(treinos);
     };
   }, desenhar);
 }
 
-// ---------- 4. Gravar ----------
+// ---------- 4. Gravar: devolve os treinos da ficha, [{ id, dias }] ----------
 // se a ficha mede o exercício por tempo ou distância, o cadastro também
 function medidaNaFicha(r, chave) { const l = r.treinos.flatMap((t) => t.itens).filter((g) => g.chave === chave).flatMap((g) => linhasDeTrabalho(g.linhas)), m = l.length ? l[0].medida : ''; return m === 'min' ? 's' : m || ''; }
 function gravarFicha(r) {
-  const agora = new Date().toISOString(); const ids = {}, lembrados = nomesLembrados(); let lembrar = false;
+  const agora = new Date().toISOString(); const ids = {}, salvos = [], lembrados = nomesLembrados(); let lembrar = false;
   emLoteDe(() => {
     r.exercicios.forEach((x) => {
       const ja = x.escolha === 'novo' && exercicioIgual(estado.exercicios, x); // ficou igual a um do cadastro: é ele
@@ -232,7 +234,7 @@ function gravarFicha(r) {
     });
     if (lembrar) definirPref('ficha_nomes', JSON.stringify(lembrados));
     r.treinos.forEach((t) => {
-      const daqui = t.como && t.como !== 'outro' ? estado.meusTreinos.find((m) => semAcento(m.nome) === semAcento(t.nome)) : null; const id = daqui ? daqui.id : novoId();
+      const daqui = t.como && t.como !== 'outro' ? estado.meusTreinos.find((m) => semAcento(m.nome) === semAcento(t.nome)) : null; const id = daqui ? daqui.id : novoId(); salvos.push({ id, dias: t.dias });
       if (t.como !== 'usar' || !daqui) {
         const m = { id, nome: daqui ? daqui.nome : nomeLivre(t.nome, estado.meusTreinos), atividade: t.atividade, minutos: t.minutos || (daqui && daqui.minutos) || '', obs: t.obs || (daqui && daqui.obs) || '', registrado_em: agora, minutos_max: t.minutos ? t.minutos_max : (daqui && daqui.minutos_max) || '' };
         if (daqui) substituirVarios('MeusTreinos', [m]); else registrar('MeusTreinos', m);
@@ -240,14 +242,12 @@ function gravarFicha(r) {
       }
     });
   });
+  return salvos;
 }
-// os treinos estão no cadastro; falta pôr nos dias
-function oferecerPrograma(n) {
-  abrirFolha('Treinos salvos', (c) => {
-    c.appendChild(el('p', 'muted', (n === 1 ? 'O treino da ficha já está' : 'Os ' + n + ' treinos da ficha já estão') + ' no seu cadastro. Agora é só dizer em que dias fazer cada um.'));
-    const a = el('button', 'primario largo espaco-cima', 'Montar o programa'); a.type = 'button'; a.onclick = () => { irPara('tr-programas'); abrirPrograma(); }; c.appendChild(a);
-    const b = el('button', 'cinza largo espaco-cima', 'Depois'); b.type = 'button'; b.onclick = fecharFolha; c.appendChild(b);
-  });
+// os treinos estão no cadastro; falta pôr nos dias: abre o programa já preenchido. Ficha que só atualizou treinos de um programa ativo não pergunta
+function programaDaFicha(treinos) {
+  const ativos = new Set(planosPendentes(hoje()).filter((p) => p.programa_id).map((p) => p.modelo_id)); if (treinos.every((t) => ativos.has(t.id))) return;
+  irPara('tr-programas'); abrirPrograma(null, programaSugerido(treinos));
 }
 
 // ---------- Modelo ----------
