@@ -62,6 +62,7 @@ Criada pelo app no Drive da pessoa, com a permissão `drive.file` (o app só enx
 - **Grifos, Fontes, Colecoes e Pastas:** as mesmas colunas do app G_rifo, explicadas em [repositorio.md](repositorio.md).
 - **Exercicios, MeusTreinos, Treinos, TreinosExercicios, Programas, ProgramasTreinos e TreinosPlanejados:** veja [treino.md](treino.md). Não têm ligação com a planilha do app G/inga.
 - **Contas, Cartoes, Categorias, Lancamentos, Faturas e Financiamentos:** as mesmas colunas do app G+iro, explicadas em [giro.md](giro.md). Não têm ligação com a planilha dele.
+- **Fixas e Orcamentos** (desde a 1.28.0): contas fixas e limites de gasto do G+iro. Não existem no app G+iro. Regras em [giro.md](giro.md).
 - **Reunioes:** `tipo` = texto livre. `repete` = vazio, `semanal`, `quinzenal`, `mensal` ou `anual`, contado a partir de `dia`; `repete_ate` vazio = sem fim; `pular` = dias cancelados, separados por vírgula. `hora_fim` antes de `hora` = termina no dia seguinte. Veja [agenda.md](agenda.md).
 - **Evolucao:** histórico de XP e níveis, uma linha por ação reconhecida. `id` = `tipo:ref`, montado a partir do registro de origem (a mesma ação não conta duas vezes). `situacao` = `vale` ou `desfeito` (só `vale` soma). `nota` explica quando o XP foi zero ou menor: `limite do dia`, `marcada com atraso`, `já pontuou`. As linhas `nivel.alcancado:N` guardam o dia em que o nível chegou e, em `ref`, o XP que ele exigia.
 
