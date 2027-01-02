@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSAO = '1.27.0';
+const VERSAO = '1.28.0';
 
 // app travado sem zoom (o iOS ignora user-scalable=no no Safari, então bloqueia o gesto de pinça aqui)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
@@ -85,14 +85,14 @@ const TABELAS = {
   Cartoes: ['id', 'apelido', 'bandeira', 'final', 'vencimento', 'registrado_em', 'conta_id'], // final = só os 4 últimos dígitos; vencimento = dia do mês
   Categorias: ['id', 'nome', 'tipo', 'registrado_em'], // tipo = despesa | receita
   // valor sempre positivo; tipo = despesa | receita; meio = conta | cartao | vazio; status = pago ou previsto (no cartão, confirmado ou previsto);
-  // dia = vencimento ou data da compra; fatura = mês em que vence (AAAA-MM); natureza = vazio | investimento | financiamento | saldo_fatura | transferencia | ajuste (as duas desde 1.27.0)
+  // dia = vencimento ou data da compra; fatura = mês em que vence (AAAA-MM); natureza = vazio | investimento | financiamento | saldo_fatura | transferencia | ajuste (as duas desde 1.28.0)
   Lancamentos: ['id', 'dia', 'tipo', 'descricao', 'valor', 'categoria_id', 'categoria', 'meio', 'conta_id', 'cartao_id', 'meio_nome', 'obs', 'registrado_em', 'status', 'pago_em', 'valor_previsto', 'fatura', 'compra_id', 'parcela', 'parcelas', 'serie_id', 'natureza', 'destino_id', 'financiamento_id', 'tags', 'descricao_banco', 'juros'],
   Faturas: ['id', 'cartao_id', 'mes', 'status', 'valor_fechado', 'valor_banco', 'fechada_em', 'valor_pago', 'conta_id', 'pago_em', 'registrado_em', 'restante', 'modo_restante'], // só a fechada ou paga; sem linha = aberta
   Financiamentos: ['id', 'nome', 'tipo', 'credor', 'saldo_inicial', 'saldo_desde', 'parcela_inicial', 'parcelas', 'valor_parcela', 'vencimento', 'conta_id', 'registrado_em'],
   // o que se repete sem fim (modulos/giro-planejar.js): inicio e fim = mês (AAAA-MM); a_cada = de quantos em quantos meses; meio = conta | cartao | vazio;
-  // pular = meses tirados, separados por vírgula. Os previstos dela ficam em Lancamentos, com id = fixa-<id>-<mês>. Desde 1.27.0
+  // pular = meses tirados, separados por vírgula. Os previstos dela ficam em Lancamentos, com id = fixa-<id>-<mês>. Desde 1.28.0
   Fixas: ['id', 'tipo', 'descricao', 'valor', 'categoria_id', 'categoria', 'dia_mes', 'a_cada', 'meio', 'conta_id', 'cartao_id', 'tags', 'inicio', 'fim', 'pular', 'registrado_em'],
-  // limite de gasto por mês: id = categoria_id@inicio; categoria_id = total vale para tudo; vale do mês inicio em diante; valor 0 = sem limite. Desde 1.27.0
+  // limite de gasto por mês: id = categoria_id@inicio; categoria_id = total vale para tudo; vale do mês inicio em diante; valor 0 = sem limite. Desde 1.28.0
   Orcamentos: ['id', 'categoria_id', 'valor', 'inicio', 'registrado_em'],
   // reuniões e eventos (modulos/galera-reunioes.js). tipo = texto livre; repete = vazio | semanal | quinzenal | mensal | anual, contado de dia;
   // repete_ate vazio = sem fim; pular = dias cancelados de uma que se repete, separados por vírgula. Desde 1.22.0

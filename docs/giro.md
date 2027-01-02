@@ -7,7 +7,7 @@ O que o app G+iro 0.6.1 faz, dentro do Gênese. Começa sem dados, por escolha d
 - **Resumo:** o anel mostra quanto do que entrou no mês já foi gasto (sem receita, o valor gasto). Depois, os gastos dos 7 dias, o que vence, os saldos, os cartões, os empréstimos e o mês.
 - **Lançamentos:** um mês por vez. Compra no cartão conta no mês da fatura.
 - **Faturas:** uma fatura por vez. O anel é a parte já confirmada.
-- **Análise** (desde a 1.27.0): um mês por vez, com 6 meses de entradas e gastos, limites, categorias com a média dos 3 meses anteriores, previsão de saldo e patrimônio.
+- **Análise** (desde a 1.28.0): um mês por vez, com 6 meses de entradas e gastos, limites, categorias com a média dos 3 meses anteriores, previsão de saldo e patrimônio.
 - **Organizar**, no Resumo: contas, cartões, contas fixas, limites, empréstimos e categorias.
 
 ## Regras
